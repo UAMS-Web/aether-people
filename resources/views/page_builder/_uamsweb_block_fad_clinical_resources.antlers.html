@@ -37,9 +37,9 @@
 			}}
 			{{ if clinical_resources }}
 				{{# Editor-curated selection - render exactly the picked resources. #}}
-				<div class="card-list card-list-left" itemscope itemtype="https://schema.org/ItemList">
+				<div class="card-list" itemscope itemtype="https://schema.org/ItemList">
 					{{ clinical_resources }}
-						{{ partial:clinical_resources/card fad_facet="true" }}
+						{{ partial:clinical_resources/card fad_facet="true" card_align="left" }}
 					{{ /clinical_resources }}
 				</div>
 			{{ else }}
@@ -48,9 +48,9 @@
 					{{ if no_results }}
 						<p class="resources-empty">No clinical resources found.</p>
 					{{ else }}
-						<div class="card-list card-list-left" itemscope itemtype="https://schema.org/ItemList">
+						<div class="card-list" itemscope itemtype="https://schema.org/ItemList">
 							{{ resources }}
-								{{ partial:clinical_resources/card fad_facet="true" }}
+								{{ partial:clinical_resources/card fad_facet="true" card_align="left" }}
 							{{ /resources }}
 						</div>
 					{{ /if }}

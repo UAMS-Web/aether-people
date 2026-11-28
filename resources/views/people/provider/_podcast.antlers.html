@@ -53,8 +53,8 @@
 			    404 page use, and the one `cta-bar.scss` / `entry-content.scss` `@extend`.
 			    WordPress wraps this sentence in its `lead` + centered wrapper classes;
 			    the centering is NOT carried over (UAMS-Web/uams-statamic-archive#1695). Every other block on this
-			    profile is left-aligned - the location and resource card lists are
-			    explicitly `card-list-left` - so a centered lede here would be the only
+			    profile is left-aligned - the location and resource card lists pass
+			    `card_align="left"` to their cards - so a centered lede here would be the only
 			    centered text on the page. Settled against the design system rather than
 			    by copying the legacy classes. #}}
 			<p class="lead provider-podcast-lede">Listen to the episodes featuring {{ display_name_short_with_prefix.text | strip_tags | sanitize }}.</p>
