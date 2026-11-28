@@ -370,8 +370,8 @@ it('renders Areas of Expertise for a provider no removal rule matches', function
 });
 
 it('renders Areas of Expertise when the suppression flag is absent entirely', function (): void {
-    // The gate must fail OPEN. The flag is a computed on `people` and
-    // `clinical_providers`, and this partial is reachable from scopes that carry no such
+    // The gate must fail OPEN. The flag is a computed on `people`, and this partial is
+    // reachable from scopes that carry no such
     // key - a preview, a test scope, a future lens. An absent key hiding real clinical
     // content would be a silent content outage rather than a visible error.
     $html = renderProviderLensBody(providerIdentityScope() + [

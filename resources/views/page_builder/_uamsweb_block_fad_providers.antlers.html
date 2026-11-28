@@ -73,7 +73,7 @@
 					    filtering blocks on one page from colliding (UAMS-Web/uams-statamic-archive#1481). #}}
 					<div x-data="fadFilter" data-fad-namespace="{{ $fad_namespace }}">
 						{{ partial:page_builder/components/block_fad_filter
-							fad_filter_collection="clinical_providers"
+							fad_filter_collection="people"
 							fad_filter_title_plural="Providers"
 							fad_filter_namespace="{{ $fad_namespace }}"
 							:fad_filter_title_ids="items | clinical_titles_carried"

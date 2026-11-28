@@ -17,21 +17,20 @@ use UAMSWeb\Aether\People\ComputedFields\ProviderPeople\ResearchPublicationSelec
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 
 /**
- * Registers shared computed fields for the `clinical_providers` and `people` collections
+ * Registers shared computed fields for the `people` collection
  * (person-name variants, locations-derived values, PubMed publications, separation,
  * searchability).
  */
 final readonly class ProvidersPeopleSharedCollectionComputedsRegistrar
 {
     /**
-     * Collection handles that receive the same providers-style computed field set.
+     * Collection handles that receive the providers-style computed field set.
      *
      * @return list<string>
      */
     private static function collectionHandles(): array
     {
         return [
-            'clinical_providers',
             PeopleCollection::handle(),
         ];
     }

@@ -10,8 +10,7 @@ use Statamic\Events\EntrySaving;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 
 /**
- * Strips virtual computed-only fields from providers and people entries before
- * save.
+ * Strips virtual computed-only fields from people entries before save.
  *
  * Removes values that are injected at augment time (PubMed HTML on publication
  * sets; certification activity computeds) so they are not persisted with the
@@ -27,7 +26,6 @@ class StripProviderPeopleVirtualFieldsOnEntrySaving
     private static function collectionHandles(): array
     {
         return [
-            'clinical_providers',
             PeopleCollection::handle(),
         ];
     }
