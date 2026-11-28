@@ -1,4 +1,4 @@
-Written against v0.6.1.
+Written against v0.7.0.
 
 With the provider layer on, the add-on registers computed fields on the `people` collection and on the `clinical_providers` collection. A computed field is derived when the entry is read or indexed and is not stored. The field declarations a blueprint imports are in the `uamsweb_computed_person` fieldset.
 
