@@ -1,4 +1,4 @@
-Written against v0.5.4.
+Written against v0.6.0.
 
 The add-on ships five fieldtypes. Statamic discovers them from `src/Fieldtypes/`, and each one's handle is its component name.
 

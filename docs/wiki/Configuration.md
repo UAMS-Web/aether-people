@@ -1,4 +1,4 @@
-Written against v0.5.4.
+Written against v0.6.0.
 
 Every setting the add-on reads. The provider merges six config files under their own keys, so a host overrides a value in its own `config/` directory or through the environment variable named below. The seventh file, `config/aether-people.php`, is the add-on's own settings file: it holds no settings, and `php artisan vendor:publish --tag=aether-people-config` copies that empty file to the host.
 
