@@ -105,6 +105,9 @@ class ServiceProvider extends AddonServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/find_a_doc_api.php', 'find_a_doc_api');
         $this->mergeConfigFrom(__DIR__.'/../config/role_title.php', 'role_title');
 
+        // One registry for the whole request, so a lens another add-on registers is the one the routes read
+        $this->app->singleton(PeopleLensRegistry::class);
+
         // Limit `people` entries to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182)
         $this->app->bind(EntryPolicy::class, ScopedEntryPolicy::class);
 

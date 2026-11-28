@@ -35,3 +35,29 @@ The `people_lens_url` tag builds the URL for a lens on the current site. See [Ta
 ## Adding or changing a lens
 
 Override `people_lenses.lenses` in the host's `config/people_lenses.php`. Each entry takes `template`, `gate` (a class implementing `UAMSWeb\Aether\People\Lenses\LensGate`, or `null`), `route` (a pattern containing `{slug}`) and `sites`.
+
+## Registering a lens from another add-on
+
+An add-on adds a lens without editing the host's config by calling `register` on the lens registry while it boots, before the routes are read:
+
+```php
+use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
+
+$this->app->make(PeopleLensRegistry::class)->register('clinical', [
+    'template' => 'clinical/show',
+    'gate' => ClinicalLensGate::class,
+    'route' => 'clinical/{slug}',
+    'sites' => ['health'],
+]);
+```
+
+The descriptor takes the same keys as a config entry and is checked the same way. Lenses are merged by handle:
+
+- A `people_lenses.lenses` entry for the same handle replaces the registration as a whole, not key by key.
+- Setting that entry to `false` disables the lens.
+- Registering a handle a second time replaces the first registration.
+- An empty handle throws an `InvalidArgumentException`.
+
+The registration is held in memory, so `php artisan config:cache` neither stores nor drops it: the add-on registers on every boot.
+
+Note that a host that sets `people_lenses.lenses` replaces the add-on's whole default list, because the config merges one level deep, so a host that lists its own lenses also lists any shipped lens it still wants.
