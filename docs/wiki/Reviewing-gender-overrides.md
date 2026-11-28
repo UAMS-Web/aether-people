@@ -1,4 +1,4 @@
-Written against v0.6.1.
+Written against v0.7.0.
 
 An editor changed a person's `gender` after Workday supplied a different value, and someone with edit access decides whether the override stands.
 

@@ -1,4 +1,4 @@
-Written against v0.6.1.
+Written against v0.7.0.
 
 What the add-on adds to the Control Panel: the merge screen, two dashboard widgets, the people editing scope and the locks on Workday-managed fields.
 
