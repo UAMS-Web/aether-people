@@ -60,7 +60,7 @@ final class PersonNameComposite
     /**
      * The combined name of an entry, or null when it has no `person_name`.
      *
-     * @param  Entry  $entry  The `people` or `clinical_providers` entry
+     * @param  Entry  $entry  The `people` entry
      * @return array<string, mixed>|null
      */
     public static function fromEntry(Entry $entry): ?array

@@ -129,7 +129,7 @@ it('registers every shared provider/people computed exactly once on both collect
 
     // Each shared computed targets exactly both consumer collections.
     foreach (PP_SHARED_HANDLES as $handle) {
-        expect($captured[$handle])->toBe(['clinical_providers', 'people']);
+        expect($captured[$handle])->toBe(['people']);
     }
 
     // The eligibility flag is for people alone
@@ -148,7 +148,7 @@ it('targets the configured people collection handle', function (): void {
 
     app(ProvidersPeopleSharedCollectionComputedsRegistrar::class)->register();
 
-    expect($targets['searchable'])->toBe(['clinical_providers', 'staff'])
+    expect($targets['searchable'])->toBe(['staff'])
         ->and($targets['clinical_provider_profile_eligible_query'])->toBe('staff');
 });
 

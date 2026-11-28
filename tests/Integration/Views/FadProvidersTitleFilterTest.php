@@ -76,7 +76,7 @@ function fadTitleEntry(string $collection, ?string $id, string $slug, array $dat
  * @param  list<string>  $ids  The title ids the block's providers carry.
  * @return list<string> The slugs of the title options, in order.
  */
-function titleOptionSlugs(array $ids, string $collection = 'clinical_providers'): array
+function titleOptionSlugs(array $ids, string $collection = 'people'): array
 {
     $html = (string) Antlers::parse(
         '{{ partial:page_builder/components/block_fad_filter fad_filter_collection="'.$collection.'" :fad_filter_title_ids="ids" }}',
@@ -155,7 +155,7 @@ it('derives the ids from a provider list the way the Providers block passes them
     $provider = fn (array $titles): Entry => fadTitleEntry('people', null, 'p', ['clinical_specializations' => $titles]);
 
     $html = (string) Antlers::parse(
-        '{{ partial:page_builder/components/block_fad_filter fad_filter_collection="clinical_providers" :fad_filter_title_ids="items | clinical_titles_carried" }}',
+        '{{ partial:page_builder/components/block_fad_filter fad_filter_collection="people" :fad_filter_title_ids="items | clinical_titles_carried" }}',
         ['items' => [$provider(['ct-urology']), $provider(['ct-urology', 'ct-oncology'])]],
         true,
     );

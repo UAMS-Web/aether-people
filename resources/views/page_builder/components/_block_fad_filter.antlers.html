@@ -21,7 +21,7 @@
 
 		{{# Areas of Expertise #}}
 		{{ $filter_expertise_show = switch(
-			( fad_filter_collection == 'clinical_providers' && !filter_expertise_hide ) => true,
+			( fad_filter_collection == 'people' && !filter_expertise_hide ) => true,
 			( fad_filter_collection == 'clinical_locations' && !filter_expertise_hide ) => false,
 			( fad_filter_collection == 'clinical_expertise' && !filter_expertise_hide ) => false,
 			( fad_filter_collection == 'clinical_resources' && !filter_expertise_hide ) => false
@@ -29,7 +29,7 @@
 
 		{{# Provider Clinical Title #}}
 		{{ $filter_provider_title_show = switch(
-			( fad_filter_collection == 'clinical_providers' && !filter_provider_title_hide ) => true,
+			( fad_filter_collection == 'people' && !filter_provider_title_hide ) => true,
 			( fad_filter_collection == 'clinical_locations' && !filter_provider_title_hide ) => false,
 			( fad_filter_collection == 'clinical_expertise' && !filter_provider_title_hide ) => false,
 			( fad_filter_collection == 'clinical_resources' && !filter_provider_title_hide ) => false
@@ -37,7 +37,7 @@
 
 		{{# Location Type #}}
 		{{ $filter_location_type_show = switch(
-			( fad_filter_collection == 'clinical_providers' && !filter_location_type_hide ) => false,
+			( fad_filter_collection == 'people' && !filter_location_type_hide ) => false,
 			( fad_filter_collection == 'clinical_locations' && !filter_location_type_hide ) => true,
 			( fad_filter_collection == 'clinical_expertise' && !filter_location_type_hide ) => false,
 			( fad_filter_collection == 'clinical_resources' && !filter_location_type_hide ) => false
@@ -45,7 +45,7 @@
 
 		{{# Clinical Resource Type #}}
 		{{ $filter_clinical_resource_type_show = switch(
-			( fad_filter_collection == 'clinical_providers' && !filter_clinical_resource_type_hide ) => false,
+			( fad_filter_collection == 'people' && !filter_clinical_resource_type_hide ) => false,
 			( fad_filter_collection == 'clinical_locations' && !filter_clinical_resource_type_hide ) => false,
 			( fad_filter_collection == 'clinical_expertise' && !filter_clinical_resource_type_hide ) => false,
 			( fad_filter_collection == 'clinical_resources' && !filter_clinical_resource_type_hide ) => true
@@ -53,7 +53,7 @@
 
 		{{# Region #}}
 		{{ $filter_region_show = switch(
-			( fad_filter_collection == 'clinical_providers' && !filter_region_hide ) => true,
+			( fad_filter_collection == 'people' && !filter_region_hide ) => true,
 			( fad_filter_collection == 'clinical_locations' && !filter_region_hide ) => true,
 			( fad_filter_collection == 'clinical_expertise' && !filter_region_hide ) => false,
 			( fad_filter_collection == 'clinical_resources' && !filter_region_hide ) => false
@@ -65,7 +65,7 @@
 
 		{{# Areas of Expertise #}}
 		{{ $filter_expertise_class = switch(
-			( fad_filter_collection == 'clinical_providers' ) => '',
+			( fad_filter_collection == 'people' ) => '',
 			( fad_filter_collection == 'clinical_locations' ) => '',
 			( fad_filter_collection == 'clinical_expertise' ) => '',
 			( fad_filter_collection == 'clinical_resources' ) => ''
@@ -73,7 +73,7 @@
 
 		{{# Provider Clinical Title #}}
 		{{ $filter_provider_title_class = switch(
-			( fad_filter_collection == 'clinical_providers' ) => '',
+			( fad_filter_collection == 'people' ) => '',
 			( fad_filter_collection == 'clinical_locations' ) => '',
 			( fad_filter_collection == 'clinical_expertise' ) => '',
 			( fad_filter_collection == 'clinical_resources' ) => ''
@@ -81,7 +81,7 @@
 
 		{{# Location Type #}}
 		{{ $filter_location_type_class = switch(
-			( fad_filter_collection == 'clinical_providers' ) => '',
+			( fad_filter_collection == 'people' ) => '',
 			( fad_filter_collection == 'clinical_locations' ) => '',
 			( fad_filter_collection == 'clinical_expertise' ) => '',
 			( fad_filter_collection == 'clinical_resources' ) => ''
@@ -89,7 +89,7 @@
 
 		{{# Clinical Resource Type #}}
 		{{ $filter_clinical_resource_type_class = switch(
-			( fad_filter_collection == 'clinical_providers' ) => '',
+			( fad_filter_collection == 'people' ) => '',
 			( fad_filter_collection == 'clinical_locations' ) => '',
 			( fad_filter_collection == 'clinical_expertise' ) => '',
 			( fad_filter_collection == 'clinical_resources' ) => ''
@@ -97,7 +97,7 @@
 
 		{{# Region #}}
 		{{ $filter_region_class = switch(
-			( fad_filter_collection == 'clinical_providers' ) => '',
+			( fad_filter_collection == 'people' ) => '',
 			( fad_filter_collection == 'clinical_locations' ) => '',
 			( fad_filter_collection == 'clinical_expertise' ) => '',
 			( fad_filter_collection == 'clinical_resources' ) => ''

@@ -12,27 +12,28 @@ uses(MockeryPHPUnitIntegration::class);
 covers(StripProviderPeopleVirtualFieldsOnEntrySaving::class);
 
 /**
- * The listener that removes the computed fields' virtual values from a provider or person entry before
+ * The listener that removes the computed fields' virtual values from a person entry before
  * it is saved.
  *
  * @command  vendor/bin/pest tests/Integration/Listeners/StripProviderPeopleVirtualFieldsOnEntrySavingTest.php
  */
-it('strips pubmed_information from each publication select set on provider entry saving', function (): void {
-    // Mock a clinical_providers collection entry carrying virtual PubMed fields
+it('strips pubmed_information from each publication select set on people entry saving', function (): void {
+    // Mock a people entry carrying virtual PubMed fields and no certifications
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('collectionHandle')
-        ->andReturn('clinical_providers');
+        ->andReturn('people');
     $entry->shouldReceive('get')
-        ->with(
-            'research_publication_select',
-            []
-        )
-        ->andReturn([
-            [
-                'id' => 'a',
-                'pubmed_information' => 'virtual',
-            ],
-        ]);
+        ->andReturnUsing(
+            fn (string $key, mixed $default = null): mixed => match ($key) {
+                'research_publication_select' => [
+                    [
+                        'id' => 'a',
+                        'pubmed_information' => 'virtual',
+                    ],
+                ],
+                default => $default,
+            }
+        );
     $entry->shouldReceive('set')
         ->once()
         ->with(
@@ -84,7 +85,7 @@ it('strips virtual activity computeds from people certification sets on entry sa
     $listener->handle(new EntrySaving($entry));
 });
 
-it('leaves an entry outside the provider and people collections untouched', function (): void {
+it('leaves an entry outside the people collection untouched', function (): void {
     // An unsupported entry is never read or written, so a publication set it
     // carries keeps its PubMed field.
     $entry = Mockery::mock(Entry::class);
