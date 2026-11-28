@@ -1,4 +1,4 @@
-Written against v0.7.0.
+Written against v0.7.1.
 
 By the end of this page a researcher has a public profile page at `/researcher/<slug>`, and you will have seen the checks that decide whether that page appears.
 
