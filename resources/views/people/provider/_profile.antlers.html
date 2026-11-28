@@ -322,9 +322,9 @@
 			block_id="locations"
 		}}
 		<div class="col-12">
-			<div class="card-list card-list-left" itemscope itemtype="https://schema.org/ItemList">
+			<div class="card-list" itemscope itemtype="https://schema.org/ItemList">
 				{{ clinical_locations }}
-					{{ partial:clinical_locations/card }}
+					{{ partial:clinical_locations/card card_align="left" }}
 				{{ /clinical_locations }}
 			</div>
 		</div>
@@ -371,9 +371,9 @@
 			block_id="provider-resources"
 		}}
 		<div class="col-12">
-			<div class="card-list card-list-left" itemscope itemtype="https://schema.org/ItemList">
+			<div class="card-list" itemscope itemtype="https://schema.org/ItemList">
 				{{ clinical_resources }}
-					{{ partial:clinical_resources/card }}
+					{{ partial:clinical_resources/card card_align="left" }}
 				{{ /clinical_resources }}
 			</div>
 		</div>

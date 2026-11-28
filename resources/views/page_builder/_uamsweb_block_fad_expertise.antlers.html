@@ -27,9 +27,9 @@
 	}}
 		{{ if expertise }}
 			{{# Editor-curated selection - render exactly the picked Areas of Expertise. #}}
-			<div class="card-list card-list-left" itemscope itemtype="https://schema.org/ItemList">
+			<div class="card-list" itemscope itemtype="https://schema.org/ItemList">
 				{{ expertise }}
-					{{ partial:clinical_expertise/card }}
+					{{ partial:clinical_expertise/card card_align="left" }}
 				{{ /expertise }}
 			</div>
 		{{ else }}
@@ -38,9 +38,9 @@
 				{{ if no_results }}
 					<p class="expertise-empty">No areas of expertise found.</p>
 				{{ else }}
-					<div class="card-list card-list-left" itemscope itemtype="https://schema.org/ItemList">
+					<div class="card-list" itemscope itemtype="https://schema.org/ItemList">
 						{{ areas }}
-							{{ partial:clinical_expertise/card }}
+							{{ partial:clinical_expertise/card card_align="left" }}
 						{{ /areas }}
 					</div>
 				{{ /if }}
