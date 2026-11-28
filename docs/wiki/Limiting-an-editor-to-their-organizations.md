@@ -1,4 +1,4 @@
-Written against v0.7.0.
+Written against v0.7.1.
 
 A group of editors should change only the people linked to their own college, department or service line.
 
