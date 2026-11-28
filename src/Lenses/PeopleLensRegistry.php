@@ -16,7 +16,37 @@ namespace UAMSWeb\Aether\People\Lenses;
 final class PeopleLensRegistry
 {
     /**
-     * All configured lenses, keyed by handle.
+     * Lenses another add-on registered, keyed by handle (UAMS-Web/aether-people#180).
+     *
+     * @var array<string, mixed>
+     */
+    private array $registered = [];
+
+    /**
+     * Register a lens by handle, for an add-on to call while it boots.
+     *
+     * The descriptor takes the same keys as a `people_lenses.lenses` row and is validated the same way when the
+     * lenses are read. A `people_lenses.lenses` entry for the same handle replaces the registration as a whole,
+     * and `false` there disables the lens, so a host keeps the last word. The registration lives in memory, not
+     * in config, so it does not depend on the config cache. Registering a handle again replaces the earlier
+     * registration.
+     *
+     * @param  array<string, mixed>  $descriptor  The `template`, `gate`, `route` and `sites` of the lens.
+     *
+     * @throws \InvalidArgumentException When the handle is empty.
+     */
+    public function register(string $handle, array $descriptor): void
+    {
+        if ($handle === '') {
+            throw new \InvalidArgumentException('A lens needs a non-empty handle to register.');
+        }
+
+        $this->registered[$handle] = $descriptor;
+    }
+
+    /**
+     * All lenses, keyed by handle: the registered ones, with each configured entry replacing the registration
+     * of the same handle.
      *
      * @return array<string, LensDescriptor>
      */
@@ -25,12 +55,12 @@ final class PeopleLensRegistry
         $configured = \config('people_lenses.lenses', []);
 
         if (! \is_array($configured)) {
-            return [];
+            $configured = [];
         }
 
         $lenses = [];
 
-        foreach ($configured as $handle => $descriptor) {
+        foreach (\array_replace($this->registered, $configured) as $handle => $descriptor) {
             $built = $this->build((string) $handle, $descriptor);
 
             if ($built instanceof LensDescriptor) {
