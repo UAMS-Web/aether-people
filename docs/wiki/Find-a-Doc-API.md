@@ -1,4 +1,4 @@
-Written against v0.6.1.
+Written against v0.7.0.
 
 The clinical provider layer decides which people are clinical providers and serves them through a read-only JSON API. It mirrors the payload the UAMS Health native app reads. The layer is on by default and `PEOPLE_PROVIDER_LAYER=false` turns it off (see [Provider layer switch](Configuration.md#provider-layer-switch)).
 
