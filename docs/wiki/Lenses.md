@@ -1,4 +1,4 @@
-Written against v0.6.0.
+Written against v0.6.1.
 
 A lens is a site-specific rendering of one canonical `people` entry. Every person is stored once, on the canonical site (`people_lenses.canonical_site`, default `default`), and each lens decides which sites show that person, at which URL, with which template, and whether the person qualifies.
 
