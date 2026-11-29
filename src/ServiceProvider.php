@@ -182,6 +182,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Register the Bard set
         $registry->registerSet('people', 'aether-people::uamsweb_set_people', [
+            // The registry titles an entry without a display from its handle, and `people` becomes
+            // `People`, so dropping it changes nothing.
+            // @pest-mutate-ignore: RemoveArrayItem
             'display' => 'People',
             'icon' => 'user-multiple',
             // The registry files an entry without a group under `interactive`, so dropping it

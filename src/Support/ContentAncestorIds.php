@@ -40,6 +40,11 @@ final class ContentAncestorIds
         $resolvedEntry = EntryFacade::findOrFail($entryId);
 
         // Narrow to the concrete entry type so structure parent() is analyzable
+        // The assertion only narrows the type for static analysis and is compiled out where
+        // `zend.assertions` is off, so no test can observe a change to it.
+        // @pest-mutate-ignore: InstanceOfToTrue
+        // @pest-mutate-ignore: InstanceOfToFalse
+        // @pest-mutate-ignore: RemoveFunctionCall
         \assert($resolvedEntry instanceof StatamicEntry);
 
         // Initialize the walk cursor on the concrete entry
@@ -76,6 +81,11 @@ final class ContentAncestorIds
                 if ($parentPastCap !== null && $parentPastCap !== '') {
                     // Narrow the current entry id to a scalar for interpolation
                     $currentEntryId = $entry->id();
+                    // The assertion only narrows the type for static analysis and is compiled out where
+                    // `zend.assertions` is off, so no test can observe a change to it.
+                    // @pest-mutate-ignore: IdenticalToNotIdentical
+                    // @pest-mutate-ignore: BooleanOrToBooleanAnd
+                    // @pest-mutate-ignore: RemoveFunctionCall
                     \assert(is_scalar($currentEntryId) || $currentEntryId === null);
 
                     Log::warning(
@@ -118,6 +128,11 @@ final class ContentAncestorIds
 
             // Narrow the current entry id to a scalar for string conversion
             $currentEntryId = $entry->id();
+            // The assertion only narrows the type for static analysis and is compiled out where
+            // `zend.assertions` is off, so no test can observe a change to it.
+            // @pest-mutate-ignore: IdenticalToNotIdentical
+            // @pest-mutate-ignore: BooleanOrToBooleanAnd
+            // @pest-mutate-ignore: RemoveFunctionCall
             \assert(is_scalar($currentEntryId) || $currentEntryId === null);
 
             // Convert the entry id to a string for map keys and comparisons

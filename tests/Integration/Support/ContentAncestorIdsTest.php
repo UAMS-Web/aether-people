@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Log;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
-use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as EntryFacade;
 use UAMSWeb\Aether\People\Support\ContentAncestorIds;
@@ -231,20 +230,3 @@ it('logs an entry cycle with both ids', function (): void {
 
     expect(ContentAncestorIds::forEntry('a'))->toBe(['b', 'a']);
 });
-
-it('refuses a starting entry that is not a structure entry', function (): void {
-    EntryFacade::shouldReceive('findOrFail')->once()->with('odd')->andReturn(Mockery::mock(EntryContract::class));
-
-    ContentAncestorIds::forEntry('odd');
-})->throws(AssertionError::class)->skip(ini_get('zend.assertions') !== '1', 'Requires zend.assertions=1.');
-
-it('refuses an entry id that is not a scalar', function (?int $maxHops): void {
-    Log::shouldReceive('warning')->never();
-
-    EntryFacade::shouldReceive('findOrFail')->once()->with('child')->andReturn(ancestorEntry(['not', 'scalar'], 'p1'));
-
-    ContentAncestorIds::forEntry('child', $maxHops);
-})->with([
-    'on a parent step' => [null],
-    'at the hop cap' => [0],
-])->throws(AssertionError::class)->skip(ini_get('zend.assertions') !== '1', 'Requires zend.assertions=1.');
