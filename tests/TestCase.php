@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\FieldsetRepository;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
 use UAMSWeb\Aether\People\Contracts\LocationRegions;
 use UAMSWeb\Aether\People\Contracts\MergeRedirectWriter;
@@ -130,6 +131,10 @@ abstract class TestCase extends AddonTestCase
         // edition they require, are read per request and left to each test.
         $app['config']->set('statamic.api.enabled', true);
         $app['config']->set('statamic.graphql.enabled', true);
+
+        // Share one page builder registry, as the page builder's provider does, so the add-on's registrations
+        // land in the registry a test reads; that provider is not registered here
+        $app->singleton(BlockRegistry::class);
 
         // Bind the contracts the host binds, to stand-ins that return what the host returns for
         // content it has nothing for
