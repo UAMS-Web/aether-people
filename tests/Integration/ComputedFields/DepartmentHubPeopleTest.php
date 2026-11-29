@@ -384,3 +384,118 @@ it('matches an organization id exactly, not by loose numeric comparison', functi
 
     expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['exact']);
 });
+
+/**
+ * Create a `people` entry whose `job_title` is stored as given, in any shape.
+ */
+function deptRawPerson(string $id, mixed $jobTitle): void
+{
+    /** @var EntryObject $entry */
+    $entry = Entry::make();
+    /** @var EntryObject $entry */
+    $entry = $entry->collection('people');
+    /** @var EntryObject $entry */
+    $entry = $entry->id($id);
+    /** @var EntryObject $entry */
+    $entry = $entry->slug($id);
+    /** @var EntryObject $entry */
+    $entry = $entry->locale('default');
+    /** @var EntryObject $entry */
+    $entry = $entry->published(true);
+    /** @var EntryObject $entry */
+    $entry = $entry->data(['title' => 'Person '.$id, 'job_title' => $jobTitle]);
+    $entry->saveQuietly();
+}
+
+it('reads past a person whose job_title is not a list of rows', function (): void {
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+
+    deptPerson('a-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+    deptRawPerson('b-text', 'not a list of rows');
+    deptPerson('c-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['a-chair', 'c-chair']);
+});
+
+it('reads past a row that is not a map while matching a person', function (): void {
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+
+    deptRawPerson('mixed', [
+        'a stray string',
+        ['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']],
+    ]);
+
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['mixed']);
+});
+
+it('counts the rows after a malformed one while auditing role links', function (): void {
+    deptPerson('first', [['type' => 'faculty_role_title', 'department' => ['org-a']]]);
+    // A job_title that is not a list, then rows that are not maps, carry no type, or name an unmapped set
+    deptRawPerson('b-text', 'not a list of rows');
+    deptRawPerson('c-rows', [
+        'a stray string',
+        ['type' => 5, 'department' => ['org-a']],
+        ['type' => 'unmapped_set', 'department' => ['org-a']],
+        ['type' => 'faculty_role_title', 'department' => ['org-a']],
+        ['type' => 'faculty_role_title'],
+    ]);
+    deptPerson('last', [['type' => 'faculty_role_title', 'department' => ['org-a']]]);
+
+    $report = deptPeopleSvc()->auditRoleLinkCompleteness();
+
+    expect($report['faculty_role_title']['rows'])->toBe(4)
+        ->and($report['faculty_role_title']['linked'])->toBe(3);
+});
+
+it('keeps the well-formed descriptors of a role map that also holds malformed ones', function (): void {
+    config(['department_hub.people_role_map' => [
+        'department_academic' => [
+            'a stray string',
+            ['set' => 'faculty_role_title'],
+            ['set' => 5, 'link' => 'department'],
+            ['set' => 'faculty_role_title', 'link' => 7],
+            ['set' => 'faculty_role_title', 'link' => 'department', 'leadership' => false],
+        ],
+    ]]);
+
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+    deptPerson('prof', [['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']]]);
+
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['prof']);
+});
+
+it('reports every well-formed set of a role map that also holds malformed entries', function (): void {
+    config(['department_hub.people_role_map' => [
+        'not_a_list_of_descriptors' => 'oops',
+        'department_academic' => [
+            'a stray string',
+            ['set' => 'faculty_role_title'],
+            ['set' => 5, 'link' => 'department'],
+            ['set' => 'faculty_role_title', 'link' => 7],
+            ['set' => 'academic_leadership_role', 'link' => 'department', 'leadership' => true],
+        ],
+    ]]);
+
+    $report = deptPeopleSvc()->auditRoleLinkCompleteness();
+
+    expect($report)->toBe([
+        'academic_leadership_role' => ['link' => 'department', 'leadership' => true, 'rows' => 0, 'linked' => 0],
+    ]);
+});
+
+it('audits nothing when the role map is not a list', function (): void {
+    config(['department_hub.people_role_map' => 'not a map']);
+
+    deptPerson('chair', [['type' => 'academic_leadership_role', 'department' => ['org-a']]]);
+
+    expect(deptPeopleSvc()->auditRoleLinkCompleteness())->toBe([]);
+});
+
+it('derives no people when there is no people collection', function (): void {
+    mustBe(Collection::class, CollectionFacade::findByHandle('people'), 'the people collection')->delete();
+    expect(CollectionFacade::findByHandle('people'))->toBeNull();
+
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+
+    expect(deptPeopleSvc()->resolvePeople($org)->all())->toBe([]);
+});

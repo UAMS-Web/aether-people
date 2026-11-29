@@ -165,6 +165,9 @@ class ServiceProvider extends AddonServiceProvider
             'display' => 'People',
             'instructions' => 'List of people',
             'icon' => 'user-multiple',
+            // The registry files an entry without a group under `interactive`, so dropping it
+            // changes nothing.
+            // @pest-mutate-ignore: RemoveArrayItem
             'group' => 'interactive',
         ]);
 
@@ -181,6 +184,9 @@ class ServiceProvider extends AddonServiceProvider
         $registry->registerSet('people', 'aether-people::uamsweb_set_people', [
             'display' => 'People',
             'icon' => 'user-multiple',
+            // The registry files an entry without a group under `interactive`, so dropping it
+            // changes nothing.
+            // @pest-mutate-ignore: RemoveArrayItem
             'group' => 'interactive',
         ]);
     }

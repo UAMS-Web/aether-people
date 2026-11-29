@@ -429,6 +429,9 @@ class DepartmentHubPeopleComputedValues
      */
     private function normalizeIds(mixed $value): array
     {
+        // Without the early return a null is wrapped into a list and then filtered out as a
+        // non-string, which leaves the same empty list.
+        // @pest-mutate-ignore: RemoveEarlyReturn
         if ($value === null) {
             return [];
         }
