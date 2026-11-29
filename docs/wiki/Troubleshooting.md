@@ -51,7 +51,7 @@ A URL such as `/provider/<slug>` or `/researcher/<slug>` answers 404 although th
 
 **Cause:** the request is handed to Statamic's normal routing whenever any check fails, and a 404 follows when no page exists there. The checks are: the lens exists and is active on this site; the person is a published entry on the canonical site; `status_and_visibility` is not `private`; the person is not password protected; and the lens gate passes.
 
-**Fix:** check each in turn. For `provider`, confirm the person meets the [eligibility rules](Find-a-Doc-API.md#eligibility-rules) and that `PEOPLE_PROVIDER_LAYER` is not `false`. For `researcher`, confirm a [signal field](Configuration.md#researcher_profile) has a value. For `academic` and `institutional`, confirm the host binds `DepartmentHubRoster`, the site is a department hub, and the person is on its roster.
+**Fix:** check each in turn. For `provider`, confirm the person meets the [eligibility rules](Find-a-Doc-API.md#eligibility-rules) and that `PEOPLE_PROVIDER_LAYER` is not `false`. For `researcher`, confirm a [signal field](Configuration.md#researcher_profile) has a value. For `academic` and `institutional`, confirm the site is a department hub (its `uams_multisite_settings` global names a `department_organization`), and the person is on its roster.
 
 ## people_lens_url prints nothing
 

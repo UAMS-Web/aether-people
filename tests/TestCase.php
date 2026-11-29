@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\Tests;
 
 use Illuminate\Foundation\Application;
+use Statamic\Facades\Fieldset;
+use Statamic\Fields\FieldsetRepository;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
 use UAMSWeb\Aether\People\Contracts\LocationRegions;
 use UAMSWeb\Aether\People\Contracts\MergeRedirectWriter;
@@ -94,6 +97,25 @@ abstract class TestCase extends AddonTestCase
     }
 
     /**
+     * Stand in for the host's fieldsets, which the add-on's blueprints import by bare handle.
+     *
+     * The `organizations` blueprints the add-on serves import host schema fieldsets, so any test that
+     * saves an organization entry resolves them; a test that needs another directory sets its own.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Read the host fieldsets from the fixtures directory
+        app(FieldsetRepository::class)->setDirectory(__DIR__.'/Fixtures/HostFieldsets');
+
+        // Serve the page builder's fieldsets, which the add-on's block fieldsets import by namespace; Statamic
+        // registers that namespace only for an add-on in its manifest, and the page builder is not the one under test
+        Fieldset::addNamespace('aether-page-builder', __DIR__.'/../vendor/uams-web/aether-page-builder/resources/fieldsets');
+    }
+
+    /**
      * Give the application an encryption key, which a Control Panel request
      * needs for its session, and register the REST and GraphQL routes.
      *
@@ -109,6 +131,10 @@ abstract class TestCase extends AddonTestCase
         // edition they require, are read per request and left to each test.
         $app['config']->set('statamic.api.enabled', true);
         $app['config']->set('statamic.graphql.enabled', true);
+
+        // Share one page builder registry, as the page builder's provider does, so the add-on's registrations
+        // land in the registry a test reads; that provider is not registered here
+        $app->singleton(BlockRegistry::class);
 
         // Bind the contracts the host binds, to stand-ins that return what the host returns for
         // content it has nothing for

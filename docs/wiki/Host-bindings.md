@@ -12,8 +12,8 @@ All contracts are in `UAMSWeb\Aether\People\Contracts`.
 | `PublicationCitations` | `enrichResearchPublicationSelectSets(array)` | Citation HTML for the selected publications, from a cache only, with no HTTP request. | The default binding throws `MissingHostBindingException`. |
 | `EntryReferenceRepointer` | `repoint(array $idMap)`, `preview(array $idMap)` | Rewrites references to retired people entries in the host's blueprints, globals and terms, and returns a `ReferenceRepointSummary`. | A merge request fails with a container `BindingResolutionException`. The merge bulk action is still listed. |
 | `MergeRedirectWriter` | `count(array $plan)`, `write(array $plan)` | Writes a redirect from each retired URL to the survivor. A writer that writes nothing is a valid binding. | A merge stops before writing anything: "People merge cannot run: no redirect writer is bound." |
-| `OrganizationDisplayName` | `displayName(Entry)` | An organization's public name when it has no `formal_name`. Optional. | A linked scope unit without a `formal_name` has no name, and the role title rule refuses it. |
-| `DepartmentHubRoster` | `organization(string $siteHandle)`, `resolvePeople(Entry)` | The organization a hub site belongs to, and that organization's roster. | The academic and institutional lenses cannot resolve their gate. |
+
+`OrganizationDisplayName` and `DepartmentHubRoster` are not host contracts: the add-on owns the `organizations` collection, so it binds them to `OrganizationPublicLabelService` and `DepartmentHubPeopleRoster` itself, and a host supplies neither. The hub resolver reads the `department_organization` field of the `uams_multisite_settings` global set, so a site with no such global is no hub and the academic and institutional lenses stay dormant on it.
 
 `LocationRegions` and `PublicationCitations` are bound with `bindIf`, so the host's own binding replaces the add-on's refusing default. The add-on binds `EntryPolicy` to its `ScopedEntryPolicy`.
 

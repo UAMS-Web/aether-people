@@ -17,8 +17,15 @@ use Statamic\Providers\AddonServiceProvider;
 use Statamic\Sites\Site as SiteInstance;
 use Statamic\Sites\Sites;
 use Statamic\Statamic;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
+use UAMSWeb\Aether\People\ComputedFields\Registration\DepartmentHubPeopleComputedsRegistrar;
+use UAMSWeb\Aether\People\ComputedFields\Registration\OrganizationsReverseReferenceComputedsRegistrar;
+use UAMSWeb\Aether\People\ComputedFields\Registration\OrganizationTitleComputedsRegistrar;
 use UAMSWeb\Aether\People\ComputedFields\Registration\ProvidersPeopleSharedCollectionComputedsRegistrar;
+use UAMSWeb\Aether\People\ComputedFields\Registration\RecognitionListTaxonomyAugmentedRegistrar;
+use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Contracts\LocationRegions;
+use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Http\Controllers\Api\V1\FindADoc\ProviderIndexController;
@@ -27,6 +34,8 @@ use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
 use UAMSWeb\Aether\People\Jobs\RefreshProviderEligibilityForDatedLocations;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\Merge\PeopleMergeRegistrar;
+use UAMSWeb\Aether\People\Organizations\DepartmentHubPeopleRoster;
+use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Support\Features;
 use UAMSWeb\Aether\People\Support\UnboundLocationRegions;
@@ -53,10 +62,10 @@ class ServiceProvider extends AddonServiceProvider
      * @var list<string>
      */
     // PCOV attributes no coverage to a constant's initializer, so Pest selects no test for its
-    // mutants and reports them uncovered. Removing either entry, applied by hand, fails that
+    // mutants and reports them uncovered. Removing any entry, applied by hand, fails that
     // collection's case of "serves each collection blueprint under the collection's own namespace".
     // @pest-mutate-ignore: RemoveArrayItem
-    public const array COLLECTION_BLUEPRINT_DIRECTORIES = ['people', 'people_groups'];
+    public const array COLLECTION_BLUEPRINT_DIRECTORIES = ['people', 'people_groups', 'recognition_lists', 'organizations'];
 
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
@@ -104,6 +113,7 @@ class ServiceProvider extends AddonServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/researcher_profile.php', 'researcher_profile');
         $this->mergeConfigFrom(__DIR__.'/../config/find_a_doc_api.php', 'find_a_doc_api');
         $this->mergeConfigFrom(__DIR__.'/../config/role_title.php', 'role_title');
+        $this->mergeConfigFrom(__DIR__.'/../config/department_hub.php', 'department_hub');
 
         // One registry for the whole request, so a lens another add-on registers is the one the routes read
         $this->app->singleton(PeopleLensRegistry::class);
@@ -115,6 +125,11 @@ class ServiceProvider extends AddonServiceProvider
         // without bindings boots; a host binding replaces either one (UAMS-Web/aether-people#144)
         $this->app->bindIf(LocationRegions::class, UnboundLocationRegions::class);
         $this->app->bindIf(PublicationCitations::class, UnboundPublicationCitations::class);
+
+        // The add-on owns `organizations`, so it binds the two organization contracts itself (UAMS-Web/aether-people#183);
+        // bindIf leaves a host binding in place while a host still carries its own
+        $this->app->bindIf(DepartmentHubRoster::class, DepartmentHubPeopleRoster::class);
+        $this->app->bindIf(OrganizationDisplayName::class, OrganizationPublicLabelService::class);
     }
 
     /**
@@ -129,6 +144,54 @@ class ServiceProvider extends AddonServiceProvider
         if (Features::providerLayer()) {
             $this->registerFindADocApiRoutes();
         }
+
+        // Offer the people blocks and the people Bard set in the page builder, which reads its registry when a field loads
+        $this->registerPageBuilderEntries();
+    }
+
+    /**
+     * Register the people blocks and the `people` Bard set with the page builder (UAMS-Web/aether-people#183).
+     *
+     * Each takes the display, icon and group it had in the host's own `page_builder` and `article_with_sets`
+     * fieldsets, so the picker offers the same entries. The `uamsweb_block_bio` block is the page builder's own.
+     */
+    private function registerPageBuilderEntries(): void
+    {
+        // Read the registry the page builder binds
+        $registry = $this->app->make(BlockRegistry::class);
+
+        // Register the people block
+        $registry->registerBlock('uamsweb_block_people', 'aether-people::uamsweb_block_people', [
+            'display' => 'People',
+            'instructions' => 'List of people',
+            'icon' => 'user-multiple',
+            // The registry files an entry without a group under `interactive`, so dropping it
+            // changes nothing.
+            // @pest-mutate-ignore: RemoveArrayItem
+            'group' => 'interactive',
+        ]);
+
+        // Register the Find-a-Doc providers block
+        $registry->registerBlock('uamsweb_block_fad_providers', 'aether-people::uamsweb_block_fad_providers', [
+            'display' => 'Providers',
+            'instructions' => 'Filtered list of providers',
+            'icon' => 'user-avatar',
+            'group' => 'uams_health',
+            'order' => 40,
+        ]);
+
+        // Register the Bard set
+        $registry->registerSet('people', 'aether-people::uamsweb_set_people', [
+            // The registry titles an entry without a display from its handle, and `people` becomes
+            // `People`, so dropping it changes nothing.
+            // @pest-mutate-ignore: RemoveArrayItem
+            'display' => 'People',
+            'icon' => 'user-multiple',
+            // The registry files an entry without a group under `interactive`, so dropping it
+            // changes nothing.
+            // @pest-mutate-ignore: RemoveArrayItem
+            'group' => 'interactive',
+        ]);
     }
 
     /**
@@ -165,6 +228,14 @@ class ServiceProvider extends AddonServiceProvider
 
         // Serve the duplicate people merge: its permission and reconciliation screen; also not part of the provider layer
         $this->app->make(PeopleMergeRegistrar::class)->register();
+
+        // Label the recognition list series terms; moved in with the `recognition_lists` collection (UAMS-Web/aether-people#183)
+        $this->app->make(RecognitionListTaxonomyAugmentedRegistrar::class)->register();
+
+        // Compute the `organizations` title, reverse references and department people zone (UAMS-Web/aether-people#183)
+        $this->app->make(OrganizationTitleComputedsRegistrar::class)->register();
+        $this->app->make(OrganizationsReverseReferenceComputedsRegistrar::class)->register();
+        $this->app->make(DepartmentHubPeopleComputedsRegistrar::class)->register();
 
         // Register the clinical provider layer, unless the host turned it off
         if (Features::providerLayer()) {

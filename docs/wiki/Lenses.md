@@ -25,7 +25,7 @@ Notes:
 
 - `sites` of `['*']` means every site. An empty list means the lens is registered but active nowhere, which is how `general` ships. Do not add the `default` site to `general`: it would shadow the native `/people/{slug}` rendering.
 - A lens whose configuration lacks a non-empty `template` or `route` is skipped without an error, and a `gate` that is not a lens gate class is treated as no gate.
-- The academic and institutional gates need the host to bind `DepartmentHubRoster`. See [Host bindings](Host-bindings.md).
+- The academic and institutional gates read the department hubs from the `organizations` collection and the `department_organization` field of the `uams_multisite_settings` global set. A site with no such global is no hub. See [Host bindings](Host-bindings.md).
 - Lens templates live in `resources/views/people/`. A host copy of a view wins over the add-on's.
 
 ## Linking to a lens
