@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\Tests;
 
 use Illuminate\Foundation\Application;
+use Statamic\Facades\Fieldset;
+use Statamic\Fields\FieldsetRepository;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
 use UAMSWeb\Aether\People\Contracts\LocationRegions;
@@ -91,6 +93,25 @@ abstract class TestCase extends AddonTestCase
     public static function outpostCachePath(mixed $token): ?string
     {
         return is_string($token) || is_int($token) ? storage_path("framework/cache/outpost-data-{$token}") : null;
+    }
+
+    /**
+     * Stand in for the host's fieldsets, which the add-on's blueprints import by bare handle.
+     *
+     * The `organizations` blueprints the add-on serves import host schema fieldsets, so any test that
+     * saves an organization entry resolves them; a test that needs another directory sets its own.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Read the host fieldsets from the fixtures directory
+        app(FieldsetRepository::class)->setDirectory(__DIR__.'/Fixtures/HostFieldsets');
+
+        // Serve the page builder's fieldsets, which the add-on's block fieldsets import by namespace; Statamic
+        // registers that namespace only for an add-on in its manifest, and the page builder is not the one under test
+        Fieldset::addNamespace('aether-page-builder', __DIR__.'/../vendor/uams-web/aether-page-builder/resources/fieldsets');
     }
 
     /**

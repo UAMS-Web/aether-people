@@ -8,11 +8,11 @@ use Statamic\Entries\Entry;
 use Statamic\Entries\EntryCollection;
 
 /**
- * What the org-derived people lenses need from the host's department hubs.
+ * What the org-derived people lenses need from the department hubs.
  *
- * Organizations and their hub sites stay in the host application, so the host binds
- * this contract. It is a permanent seam, not a stand-in: the add-on never owns the
- * `organizations` collection (UAMS-Web/uams-statamic#281).
+ * The add-on owns the `organizations` collection and binds `DepartmentHubPeopleRoster` to this contract
+ * itself (UAMS-Web/aether-people#183), so a host binds nothing. The hub sites stay in the host: a site
+ * is a hub when its `uams_multisite_settings` global names a `department_organization`.
  */
 interface DepartmentHubRoster
 {

@@ -247,6 +247,8 @@ beforeEach(function (): void {
             'summary' => ['type' => 'text'],
             $field => ['type' => 'entries', 'collections' => ['people']],
         ]);
+        // Read this collection's fixture blueprint from the throwaway directory, as a collection the add-on serves is read from the add-on
+        Blueprint::addNamespace('collections.'.$handle, $directory.'/blueprints/collections/'.$handle);
         $blueprint->setHandle('sync_item');
         $blueprint->setNamespace('collections.'.$handle);
         $blueprint->save();

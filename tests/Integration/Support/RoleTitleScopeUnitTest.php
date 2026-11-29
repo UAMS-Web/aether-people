@@ -8,6 +8,7 @@ use Statamic\Entries\Entry;
 use Statamic\Facades\Collection;
 use Statamic\Facades\User;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
+use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Support\RoleTitleDefinition;
 use UAMSWeb\Aether\People\Support\RoleTitleScopeUnit;
 
@@ -79,13 +80,14 @@ it('names a unit by its formal name before its public name', function (): void {
         ->and(RoleTitleScopeUnit::displayName('missing'))->toBeNull();
 });
 
-it('has only the formal name when the host binds no public name', function (): void {
+it('names a unit by the add-on public label when it has no formal name', function (): void {
     roleTitleScopeUnitEntry('formal', 'organizations', ['formal_name' => 'College of Medicine']);
+    roleTitleScopeUnitEntry('labeled', 'organizations', ['public_label' => 'Public Name']);
     roleTitleScopeUnitEntry('no formal', 'organizations');
 
-    expect(app()->bound(OrganizationDisplayName::class))->toBeFalse()
+    expect(app(OrganizationDisplayName::class))->toBeInstanceOf(OrganizationPublicLabelService::class)
         ->and(RoleTitleScopeUnit::displayName('formal'))->toBe('College of Medicine')
-        ->and(RoleTitleScopeUnit::displayName('no formal'))->toBeNull();
+        ->and(RoleTitleScopeUnit::displayName('labeled'))->toBe('Public Name');
 });
 
 it('reads the formal name trimmed, or null when it is empty or not text', function (mixed $formalName, ?string $expected): void {

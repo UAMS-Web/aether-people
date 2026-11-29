@@ -8,6 +8,7 @@ use UAMSWeb\Aether\Enums\Isco08;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Fieldtypes\Isco_08;
 use UAMSWeb\Aether\People\Fieldtypes\RoleTitle;
+use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Rules\OnetSocOccupationCode;
 use UAMSWeb\Aether\People\Support\RoleTitleScopeUnit;
 
@@ -54,9 +55,9 @@ it('depends on no host code in the moved classes', function (): void {
     expect($offenders)->toBe([]);
 });
 
-it('uses the host-bound display name only when a unit has no formal name', function (): void {
+it('uses the add-on display name only when a unit has no formal name', function (): void {
     expect(RoleTitleScopeUnit::displayName(null))->toBeNull();
-    expect(app()->bound(OrganizationDisplayName::class))->toBeFalse();
+    expect(app(OrganizationDisplayName::class))->toBeInstanceOf(OrganizationPublicLabelService::class);
 });
 
 it('validates O*Net-SOC codes by format, skipping empty values and refusing arrays', function (): void {
