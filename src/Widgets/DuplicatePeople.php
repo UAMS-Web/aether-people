@@ -130,7 +130,7 @@ class DuplicatePeople extends Widget
 
         $editable = array_flip($scope->editableEntryIds($user));
 
-        // The rows are read in order and never by key, so the reindexing is not observable.
+        // The rows are read in order and never by key, so the renumbering is not observable.
         // @pest-mutate-ignore: UnwrapArrayValues
         return array_values(array_filter(
             $rows,

@@ -8,7 +8,7 @@ use Statamic\Entries\Entry;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 
 /**
- * Invokable Statamic computed callback for `research_publication_select` on providers
+ * Invocable Statamic computed callback for `research_publication_select` on providers
  * and people entries; enriches each set with PubMed-derived `pubmed_information`.
  */
 final readonly class ResearchPublicationSelectComputed

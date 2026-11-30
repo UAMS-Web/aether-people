@@ -108,6 +108,28 @@ jobs:
       - run: npm ci
       - run: npm run test:scripts
 
+  # The shared spell check (UAMS-Web/uams-claude-skills#173). `@statamic/cms` is a `file:` link into
+  # `vendor/statamic/cms`, so `npm ci` needs Composer's install first, as in `scripts` above.
+  spell:
+    name: Spell check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s
+      # engine-strict enforces, so `npm ci` refuses to run without this pin.
+      - name: Pin npm to the engines floor
+        run: npm install -g npm@^11.10.0
+
+      - run: npm ci
+      - run: npm run spell
+
   built-assets:
     name: Built assets (resources/dist matches source)
     runs-on: ubuntu-latest
@@ -248,6 +270,7 @@ jobs:
       - checks
       - decision-log
       - scripts
+      - spell
       - built-assets
       - parallel-safe
       - mutate-ignore-breadth

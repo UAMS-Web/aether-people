@@ -226,7 +226,7 @@ final class RoleTitleSchemaOutputComputer
             // Evaluate each rule row inside this subfield group
             foreach ($rules as $rule) {
                 // Reject malformed rule rows
-                // The body unsets $rule before returning, so falling through reads no operator and fails below too (RemoveEarlyReturn is equivalent)
+                // The body clears $rule before returning, so falling through reads no operator and fails below too (RemoveEarlyReturn is equivalent)
                 // @pest-mutate-ignore: RemoveEarlyReturn
                 if (! \is_array($rule)) {
                     // Unset local variables to free up memory
@@ -409,7 +409,7 @@ final class RoleTitleSchemaOutputComputer
     /**
      * Evaluate one condition rule against the resolved actual value.
      *
-     * @param  mixed  $actual  Scalar, null, or list-shaped checkbox actuals
+     * @param  mixed  $actual  Scalar, null, or list-shaped checkbox values
      * @param  string  $operator  Operator name from the schema rule row
      * @param  mixed  $expected  Operand stored under `value`
      * @param  string  $subfieldKey  Condition subfield handle
@@ -421,7 +421,7 @@ final class RoleTitleSchemaOutputComputer
         mixed $expected,
         string $subfieldKey
     ): bool {
-        // Route checkbox-map actuals through set-style operators
+        // Route checkbox-map values through set-style operators
         if (self::conditionSubfieldIsCheckboxMap($subfieldKey)) {
             // Reject non-list checkbox actual shapes
             // actualForConditionKey() always returns a list for a checkbox key, so this guard is unreachable
@@ -453,7 +453,7 @@ final class RoleTitleSchemaOutputComputer
     }
 
     /**
-     * Evaluate set-style operators for checkbox-map actuals.
+     * Evaluate set-style operators for checkbox-map values.
      *
      * @param  list<string>  $activeKeys  Truthy checkbox option keys
      * @param  string  $operator  Operator name from the schema rule row
@@ -724,7 +724,7 @@ final class RoleTitleSchemaOutputComputer
     }
 
     /**
-     * Compare two string multisets for equality ignoring order.
+     * Compare two string lists for equality ignoring order.
      *
      * @param  list<string>  $a  First operand list (typically active keys)
      * @param  list<string>  $b  Second operand list from config

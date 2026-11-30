@@ -53,7 +53,7 @@ final class ListNormalizer
     }
 
     /**
-     * Expand each query builder in a list to its results, reindexing the rest.
+     * Expand each query builder in a list to its results, renumbering the rest.
      *
      * @param  array<array-key, mixed>  $items  The items to flatten, under any keys.
      * @return list<mixed> The items with each builder replaced by its results.
