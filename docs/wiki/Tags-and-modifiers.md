@@ -1,4 +1,4 @@
-Written against v0.7.1.
+Written against v0.8.0.
 
 The Antlers tag, modifiers and query scope the add-on registers. Statamic discovers each from `src/Tags/`, `src/Modifiers/` and `src/Scopes/`.
 
