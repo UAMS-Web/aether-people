@@ -94,7 +94,7 @@ class PeopleDuplicateDetector
             $signals = $this->signalsFor($entry);
             $entrySignals[$id] = $signals;
 
-            // Index each non-empty signal value so entries sharing it can be unioned
+            // Index each non-empty signal value so entries sharing it can be merged
             foreach ($signals as $slot => $values) {
                 foreach ($values as $value) {
                     // The slot names are fixed words and none is the start of another, so the separator and its place

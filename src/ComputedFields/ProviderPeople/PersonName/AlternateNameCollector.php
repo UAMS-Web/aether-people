@@ -67,7 +67,7 @@ class AlternateNameCollector
      * Collect `person_name` arrays from the primary field and each
      * `alternate_name_set`.
      *
-     * @param  Entry  $entry  The providerss or people entry
+     * @param  Entry  $entry  The provider or people entry
      * @return list<array{raw: array<string, mixed>, from_primary: bool}> Primary and embedded `person_name` payloads tagged by whether they came from the root field
      */
     public function collectRawPersonNameFieldValuesFromEntry(

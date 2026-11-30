@@ -14,7 +14,42 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        {
+            // Fixture data, not prose: crew names from the Star Trek-themed people the tests build, other made-up
+            // or quoted personal names, and clinical terms inside fixture rows. Renaming them would change what
+            // the tests pin, and a dictionary entry would admit them in src/ as well.
+            "filename": "tests/**",
+            "words": ["accardv", "arbest", "assertable", "autoloads", "birc", "chekov", "cordrazine", "cowan", "creds", "dardi", "deleter", "essc", "fieldset", "gaile", "grene", "hikaru", "hille", "interventional", "killable", "memoriam", "mith", "moca", "modeless", "neuropressure", "nicu", "nonbinary", "nonced", "nyota", "pavel", "periop", "perioperative", "pmcs", "radiomd", "rashaun", "repointed", "rescanned", "roleless", "rostered", "routeless", "schmieding", "scotty", "searchables", "shaq", "shaqtus", "shaquille", "slugless", "smithe", "smithja", "starfleet", "telehealth", "telesane", "typeless", "uhura", "unrouted", "videographer", "vites", "widont", "zhang"]
+        },
+        {
+            // Names a script quotes or declares: PHP-Parser node kinds, shell terms, the `scanForAssertNarrowings` function and the package names the guard
+            // scripts search for.
+            "filename": "scripts/**",
+            "words": ["encapsed", "heredocs", "mitydigital", "narrowings", "nparatest", "nullsafe", "reroots", "sitemapamic", "vararg"]
+        },
+        {
+            // Phonetic (IPA), accented and other non-ASCII name fixtures that PersonNameDisplayFormats and its
+            // tests pin. A token holding a non-ASCII letter is skipped; ASCII words in these files stay checked.
+            "filename": [
+                "lang/en/fieldtypes.php",
+                "resources/js/components/fieldtypes/person-name/personNameComposite.test.js",
+                "src/ComputedFields/ProviderPeople/PersonName/PersonNamePrefixAndCredentialComputeds.php",
+                "src/Support/PersonNameDisplayFormats.php",
+                "tests/Integration/ComputedFields/AlternateNameListComputedTest.php",
+                "tests/Integration/ComputedFields/DisplayNameWithClinicalCredentialsTest.php",
+                "tests/Integration/ComputedFields/ProviderPeoplePersonNameComputedValuesTest.php",
+                "tests/Integration/ComputedFields/ProviderPeoplePersonNameFacadeTest.php",
+                "tests/Integration/ComputedFields/ProviderPeoplePersonNameHelpersTest.php",
+                "tests/Integration/Fieldtypes/PersonNameContractTest.php",
+                "tests/Integration/Support/PersonNameCompositeEntryTest.php",
+                "tests/Unit/Support/PersonNameCompositeTest.php",
+                "tests/Unit/Support/PersonNameDisplayFormatsAlternateExpansionTest.php",
+                "tests/Unit/Support/PersonNameDisplayFormatsTest.php"
+            ],
+            "ignoreRegExpList": ["/\\S*[^\\x00-\\x7F]\\S*/g"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
@@ -31,6 +66,8 @@
         "public/vendor/**",
         "build/**",
         "dist/**",
+        // The committed Vite build output (resources/dist); its spelling belongs to the sources in resources/js.
+        "resources/dist/**",
         "storage/**",
         "bootstrap/cache/**",
         "**/*.lock",

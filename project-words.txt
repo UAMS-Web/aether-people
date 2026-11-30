@@ -10,22 +10,93 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# Words this repository's own prose and identifiers need and the base dictionary does not know, each a name that cannot be
+# reworded (american-english-prose, first category): Statamic vocabulary (`fieldset`, `fieldtype`, `stache`), tool and package
+# names (`paratest`, `pestphp`, `testbench`, `cweagans`, `shivammathur`, `vitest`, `uniqid`, `startswith`), the repository's own
+# handles and class fragments (`uamsweb`, `computeds`, `repoint`, `repointer`, `exposable`, `renderable`, `validatable`,
+# `authorizable`, `ungated`, `unconfigured`), standards and registries it quotes (`isco`, `orcid`, `scopus`, `researcherid`,
+# `pubmed`, `pmid`, `esummary`, `nucc`, `nppes`, `acgme`, `postsecondary`), and the UAMS systems and org codes its data names
+# (`uamswp`, `uamsnow`, `uamshealth`, `mychart`, `healthevet`, `cavhs`, `hlth`, `innv`, `idhi`, `mitel`). `lede` is the word the
+# synced issue templates use. A word only tests or scripts use is an override in cspell.json instead.
+acgme
+aefhilmnorsx
+aeiou
 ampcode
+authorizable
+cavhs
 cntrl
+computeds
+crna
+cweagans
+deptweb
+esummary
+exposable
+externship
+fieldsets
+fieldtype
+fieldtypes
+freehtml
 frontmatter
+headshot
+healthevet
+hlth
+idhi
+innv
+isco
 Larastan
 laravel
+lede
 Livewire
+mitel
 multisite
+mychart
+nppes
+nucc
+oneil
+orcid
 Packagist
+paratest
 PCOV
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
+pmid
+pmids
+postsecondary
+pubmed
+queueable
+recertification
+removeformat
+renderable
+repoint
+repointer
+researcherid
+scopus
+shivammathur
+sortpriority
+sorttext
 sprintf
+stache
+startswith
 Statamic
+stillat
 strtolower
+testbench
+triweb
 UAMS
+uamshealth
+uamsnow
+uamsweb
+uamswp
+unconfigured
+ungated
+uniqid
+unorderedlist
+unparseable
+unpublishing
+validatable
+vitest
 wcag
 worktrees

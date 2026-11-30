@@ -15,7 +15,7 @@ namespace UAMSWeb\Aether\People\Support;
 final class ProviderNarrativeLanguage
 {
     /**
-     * Clinical/occupational titles whose leading letter mispredicts the article
+     * Clinical/occupational titles whose leading letter predicts the wrong article
      * under the plain vowel-letter rule (silent `h`, or a `u`/`o` that starts
      * with a consonant "y"/"w" sound).
      *
