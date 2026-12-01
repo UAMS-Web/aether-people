@@ -18,8 +18,7 @@ return [
     | PERSON-LEVEL: researchers are scattered across many sites with no single
     | research organization, and the org-role map (`config/department_hub.php`)
     | has no research role. So the lens gates on the person, not the site - it is
-    | registered on every site and this signal is the filter (mirroring the
-    | person-level clinical eligibility gate, `config/clinical_provider_profile`).
+    | registered on every site and this signal is the filter.
     |
     | Add a handle here to widen what counts as a researcher.
     |

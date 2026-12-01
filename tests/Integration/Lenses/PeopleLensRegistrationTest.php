@@ -43,7 +43,7 @@ it('keeps the shipped lenses beside a registered one', function (): void {
     app(PeopleLensRegistry::class)->register('clinical', registeredLensRow());
 
     expect(array_keys(app(PeopleLensRegistry::class)->all()))
-        ->toBe(['clinical', 'provider', 'academic', 'institutional', 'researcher', 'general']);
+        ->toBe(['clinical', 'academic', 'institutional', 'researcher', 'general']);
 });
 
 it('replaces a registration with the configured entry of the same handle', function (): void {

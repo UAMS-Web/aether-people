@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People;
 
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -28,16 +27,12 @@ use UAMSWeb\Aether\People\Contracts\LocationRegions;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
-use UAMSWeb\Aether\People\Http\Controllers\Api\V1\FindADoc\ProviderIndexController;
-use UAMSWeb\Aether\People\Http\Controllers\Api\V1\FindADoc\ProviderShowController;
 use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
-use UAMSWeb\Aether\People\Jobs\RefreshProviderEligibilityForDatedLocations;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\Merge\PeopleMergeRegistrar;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubPeopleRoster;
 use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
-use UAMSWeb\Aether\People\Support\Features;
 use UAMSWeb\Aether\People\Support\UnboundLocationRegions;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
@@ -109,9 +104,7 @@ class ServiceProvider extends AddonServiceProvider
         // Merge the add-on's defaults under the key the code reads
         $this->mergeConfigFrom(__DIR__.'/../config/people.php', 'people');
         $this->mergeConfigFrom(__DIR__.'/../config/people_lenses.php', 'people_lenses');
-        $this->mergeConfigFrom(__DIR__.'/../config/clinical_provider_profile.php', 'clinical_provider_profile');
         $this->mergeConfigFrom(__DIR__.'/../config/researcher_profile.php', 'researcher_profile');
-        $this->mergeConfigFrom(__DIR__.'/../config/find_a_doc_api.php', 'find_a_doc_api');
         $this->mergeConfigFrom(__DIR__.'/../config/role_title.php', 'role_title');
         $this->mergeConfigFrom(__DIR__.'/../config/department_hub.php', 'department_hub');
 
@@ -121,7 +114,7 @@ class ServiceProvider extends AddonServiceProvider
         // Limit `people` entries to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182)
         $this->app->bind(EntryPolicy::class, ScopedEntryPolicy::class);
 
-        // Default the contracts the provider layer builds at boot to refusals that name them, so a host
+        // Default the contracts the add-on reads at boot to refusals that name them, so a host
         // without bindings boots; a host binding replaces either one (UAMS-Web/aether-people#144)
         $this->app->bindIf(LocationRegions::class, UnboundLocationRegions::class);
         $this->app->bindIf(PublicationCitations::class, UnboundPublicationCitations::class);
@@ -133,17 +126,12 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
-     * Boot the provider, and register the Find-a-Doc API routes ahead of the host's own routes.
+     * Boot the provider, and offer its page builder entries.
      */
     #[\Override]
     public function boot(): void
     {
         parent::boot();
-
-        // The API routes go in now so they match before a host route does, unless the host turned the provider layer off
-        if (Features::providerLayer()) {
-            $this->registerFindADocApiRoutes();
-        }
 
         // Offer the people blocks and the people Bard set in the page builder, which reads its registry when a field loads
         $this->registerPageBuilderEntries();
@@ -169,15 +157,6 @@ class ServiceProvider extends AddonServiceProvider
             // changes nothing.
             // @pest-mutate-ignore: RemoveArrayItem
             'group' => 'interactive',
-        ]);
-
-        // Register the Find-a-Doc providers block
-        $registry->registerBlock('uamsweb_block_fad_providers', 'aether-people::uamsweb_block_fad_providers', [
-            'display' => 'Providers',
-            'instructions' => 'Filtered list of providers',
-            'icon' => 'user-avatar',
-            'group' => 'uams_health',
-            'order' => 40,
         ]);
 
         // Register the Bard set
@@ -213,7 +192,7 @@ class ServiceProvider extends AddonServiceProvider
         // Render the people search card, after a host's override of it
         $this->addStatamicViewsAfterHostOverrides(__DIR__.'/../resources/search-views', 'aether-search');
 
-        // Serve the people templates, the Find-a-Doc blocks and the people group page under their own
+        // Serve the people templates and the people group page under their own
         // names, after the host's views: a host that still carries a copy keeps its copy
         View::addLocation(__DIR__.'/../resources/views');
 
@@ -237,83 +216,8 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->make(OrganizationsReverseReferenceComputedsRegistrar::class)->register();
         $this->app->make(DepartmentHubPeopleComputedsRegistrar::class)->register();
 
-        // Register the clinical provider layer, unless the host turned it off
-        if (Features::providerLayer()) {
-            $this->registerProviderLayer();
-        }
-    }
-
-    /**
-     * Re-index provider eligibility for the people linked to practice locations whose date has passed.
-     *
-     * A scheduled location counts toward eligibility only from its date, and nothing is saved when that
-     * date arrives, so this job is what re-indexes it. The cadence is
-     * `clinical_provider_profile.location_date_refresh.cron`, read in the display timezone.
-     *
-     * @param  Schedule  $schedule  The application's scheduler.
-     */
-    #[\Override]
-    protected function schedule(Schedule $schedule): void
-    {
-        if (! Features::providerLayer() || config('clinical_provider_profile.location_date_refresh.enabled') !== true) {
-            return;
-        }
-
-        $schedule->job(new RefreshProviderEligibilityForDatedLocations)
-            ->cron(config()->string('clinical_provider_profile.location_date_refresh.cron'))
-            ->timezone(Statamic::displayTimezone());
-    }
-
-    /**
-     * Register the add-on's listeners, unless the host turned the provider layer off.
-     *
-     * Statamic finds every class under `src/Listeners` and subscribes it to the events its
-     * `handle()` method type-hints: the listener that strips the computed fields' virtual values
-     * before an entry is saved, and the one that re-indexes linked people's eligibility when a
-     * practice location is saved or deleted. Both belong to the provider layer, so with it off
-     * nothing is subscribed.
-     */
-    #[\Override]
-    public function bootEvents(): static
-    {
-        // Subscribe nothing with the layer off
-        if (Features::providerLayer()) {
-            parent::bootEvents();
-        }
-
-        return $this;
-    }
-
-    /**
-     * Register the clinical provider layer's computed values. Its listeners are subscribed by
-     * {@see self::bootEvents()}, and its Find-a-Doc read API routes by {@see self::boot()}.
-     */
-    private function registerProviderLayer(): void
-    {
-        // Register the providers and people shared computeds
+        // Compute the person-name, separation and search values shared by the people entries
         $this->app->make(ProvidersPeopleSharedCollectionComputedsRegistrar::class)->register();
-    }
-
-    /**
-     * Serve the Find-a-Doc read API under `/api/v1/find-a-doc`, as the host's API routes do.
-     *
-     * Registered from {@see self::boot()}, which runs while the providers boot, and not from
-     * `bootAddon()`, which Statamic runs once the application has booted. A host loads its own
-     * `routes/web.php` in between, and Laravel takes the first route that matches, so a greedy
-     * front-end route of the host's would otherwise take the index path
-     * (UAMS-Web/aether-people#116). The show route has the same place, and the same order among the API's own.
-     */
-    private function registerFindADocApiRoutes(): void
-    {
-        $rateLimit = config('find_a_doc_api.rate_limit_per_minute', 60);
-        $perMinute = \is_int($rateLimit) ? $rateLimit : 60;
-
-        Route::middleware(['api', \sprintf('throttle:%d,1', $perMinute)])
-            ->prefix('api/v1/find-a-doc')
-            ->group(function (): void {
-                Route::get('providers', ProviderIndexController::class);
-                Route::get('providers/{provider}', ProviderShowController::class);
-            });
     }
 
     /**

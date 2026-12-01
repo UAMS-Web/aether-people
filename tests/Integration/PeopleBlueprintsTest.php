@@ -114,13 +114,6 @@ it('shows each trainee-dependent field from the trainee type (UAMS-Web/aether-pe
     'the home country question for either trainee' => ['home_country_query', ['if' => ['trainee_type' => 'includes_any resident, fellow']]],
 ]);
 
-it('hides the clinical fields from both kinds of trainee (UAMS-Web/aether-people#58)', function (string $handle): void {
-    $conditions = personField($handle)->conditions()['if'] ?? null;
-
-    expect(is_array($conditions) ? ($conditions['trainee_type'] ?? null) : null)->toBe(['not resident', 'not fellow'])
-        ->and(is_array($conditions) ? ($conditions['clinical_role_query'] ?? null) : null)->toBe('equals true');
-})->with(['clinical_specializations', 'service_line']);
-
 it('names no per-type trainee field anywhere in the blueprints or fieldsets (UAMS-Web/aether-people#58)', function (): void {
     $files = array_merge(
         glob(__DIR__.'/../../resources/collection-blueprints/*/*.yaml') ?: [],

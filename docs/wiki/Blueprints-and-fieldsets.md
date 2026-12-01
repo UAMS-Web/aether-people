@@ -47,7 +47,6 @@ The blueprint `person` has these tabs:
 | `uamsweb_common_people_block_set` | The fields shared by the people page-builder block and its Bard set. |
 | `uamsweb_block_people` | The people page-builder block. |
 | `uamsweb_set_people` | The people Bard set. |
-| `uamsweb_block_fad_providers` | The Find a Doc providers block. |
 | `uamsweb_common_people_continuity` | Continuity of care: separation flags, new location and dates. |
 | `uamsweb_common_people_google_clinical` | Google Business Profile fields for clinical locations. |
 | `uamsweb_common_people_research` | Research interests, profile URL and publication selection. |
@@ -55,5 +54,5 @@ The blueprint `person` has these tabs:
 
 ## Views and Control Panel assets
 
-- A copy of a view in the host's `resources/views` wins over the add-on's. The add-on ships the lens templates under `people/`, the people and Find a Doc page-builder blocks, the `people_groups/show` archive, the public form field views for `person_name` and `text_phonetic_pair`, a people card for the search views and two dashboard widgets.
+- A copy of a view in the host's `resources/views` wins over the add-on's. The add-on ships the lens templates under `people/`, the people page-builder block, the `people_groups/show` archive, the public form field views for `person_name` and `text_phonetic_pair`, a people card for the search views and two dashboard widgets.
 - The Control Panel scripts and styles build from `resources/js/cp.js` and `resources/css/cp.css` into the committed `resources/dist` directory.

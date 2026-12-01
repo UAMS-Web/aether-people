@@ -6,6 +6,7 @@ use Statamic\Facades\Antlers;
 use Statamic\Facades\Site;
 use Statamic\Fields\Value;
 use Statamic\Sites\Sites;
+use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 
 /**
  * Coverage for `{{ people_lens_url }}` (UAMS-Web/uams-statamic-archive#571) — the tag that resolves a canonical
@@ -19,6 +20,13 @@ use Statamic\Sites\Sites;
  * @command vendor/bin/pest tests/Integration/Tags/PeopleLensUrlTagTest.php
  */
 beforeEach(function (): void {
+    // The clinical add-on registers the `provider` lens in a host; the tag reads whatever the registry holds
+    app(PeopleLensRegistry::class)->register('provider', [
+        'template' => 'people/probe/show',
+        'route' => 'provider/{slug}',
+        'sites' => ['health'],
+    ]);
+
     // The canonical site at the root and the clinical site under `/health`
     Site::setSites([
         'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => '/'],
@@ -101,7 +109,7 @@ it('tracks the configured route rather than a hard-coded path', function (): voi
     // The whole point of the tag: repoint the lens in config and the link follows.
     Site::setCurrent('health');
 
-    config(['people_lenses.lenses.provider.route' => 'clinician/{slug}']);
+    config(['people_lenses.lenses.provider' => ['template' => 'people/probe/show', 'route' => 'clinician/{slug}', 'sites' => ['health']]]);
 
     expect(renderLensUrl("{{ people_lens_url lens='provider' slug='leonard-mccoy' }}"))
         ->toBe('/health/clinician/leonard-mccoy');
@@ -136,7 +144,7 @@ it('joins a site prefix with a trailing slash and a route with a leading one wit
         'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => '/'],
         'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => '/health/'],
     ]);
-    config()->set('people_lenses.lenses.provider.route', '/provider/{slug}');
+    config()->set('people_lenses.lenses.provider', ['template' => 'people/probe/show', 'route' => '/provider/{slug}', 'sites' => ['health']]);
     Site::setCurrent('health');
 
     expect(renderLensUrl("{{ people_lens_url lens='provider' slug='x' }}"))->toBe('/health/provider/x');

@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\People\Lenses\Gates\ClinicalProviderLensGate;
 use UAMSWeb\Aether\People\Lenses\Gates\ResearcherLensGate;
 use UAMSWeb\Aether\People\Lenses\LensDescriptor;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 
 /**
  * Coverage for {@see PeopleLensRegistry} — the config-driven people lens registry
- * (UAMS-Web/uams-statamic-archive#1636). The clinical lens and every org-derived lens are expressed as
+ * (UAMS-Web/uams-statamic-archive#1636). Every shipped lens is expressed as
  * configuration; the registry validates each descriptor and skips malformed rows
  * rather than fatally breaking the lens routes.
  *
@@ -18,16 +17,12 @@ use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
  *
  * @command php artisan test --compact tests/Feature/Support/People/Lenses/PeopleLensRegistryTest.php
  */
-it('builds the shipped clinical provider lens descriptor from config', function (): void {
-    $provider = mustBe(LensDescriptor::class, app(PeopleLensRegistry::class)->get('provider'), 'provider');
+it('ships no provider lens, which the clinical add-on registers', function (): void {
+    $registry = app(PeopleLensRegistry::class);
 
-    expect($provider->handle)->toBe('provider')
-        ->and($provider->template)->toBe('people/provider/show')
-        ->and($provider->gate)->toBe(ClinicalProviderLensGate::class)
-        ->and($provider->route)->toBe('provider/{slug}')
-        ->and($provider->sites)->toBe(['health'])
-        ->and($provider->activeOnSite('health'))->toBeTrue()
-        ->and($provider->activeOnSite('default'))->toBeFalse();
+    // The researcher lens is the positive control: the registry reads the shipped config
+    expect($registry->get('researcher'))->toBeInstanceOf(LensDescriptor::class)
+        ->and($registry->get('provider'))->toBeNull();
 });
 
 it('builds the researcher lens descriptor from config (person-level gate, every site)', function (): void {

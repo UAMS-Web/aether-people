@@ -14,7 +14,7 @@ It is a stock `statamic/statamic` project with one change: `composer.json` carri
 
 ## What a host binds
 
-The clinical provider layer (`PEOPLE_PROVIDER_LAYER`, on by default) uses contracts the host supplies, and a stock host supplies none of them. The add-on still boots on a stock host: `LocationRegions` and `PublicationCitations`, the two contracts built while the layer registers, default to implementations that refuse with a message naming the contract and the flag, and a host binding replaces either one. The other host contracts (`EntryReferenceRepointer`, `MergeRedirectWriter`) are resolved when a lens gate, a role-title scope unit or a merge uses them, and a host that has not bound one fails at that point. A host that wants none of the layer sets `PEOPLE_PROVIDER_LAYER=false`.
+The add-on still boots on a stock host, and a host contract it does not have bound is refused by name where it is first used. `PublicationCitations` defaults to an implementation that refuses with a message naming the contract, and a host binding replaces it. `LocationRegions` is bound the same way but nothing in the add-on reads it since the provider layer moved to `aether-clinical`. The other host contracts (`EntryReferenceRepointer`, `MergeRedirectWriter`) are resolved when a lens gate, a role-title scope unit or a merge uses them, and a host that has not bound one fails at that point.
 
 ## Rebuilding the host
 

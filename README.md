@@ -1,11 +1,10 @@
 # People
 
-A Statamic add-on (`uams-web/aether-people`) for the `people` collection, its lenses and the clinical provider layer. It adds:
+A Statamic add-on (`uams-web/aether-people`) for the `people` collection and its lenses. It adds:
 
 - the `people` and `people_groups` collections, with their blueprints and fieldsets;
-- five lenses that give a person a public page (`provider`, `academic`, `institutional`, `researcher`, `general`);
-- five fieldtypes, computed fields, and a `people_lens_url` tag with two modifiers and a query scope;
-- the Find a Doc API (`/api/v1/find-a-doc/providers`);
+- four lenses that give a person a public page (`academic`, `institutional`, `researcher`, `general`), and a registry other add-ons use to add one;
+- five fieldtypes, computed fields, a `people_lens_url` tag and a recognition list query scope;
 - a merge screen for duplicate people, two dashboard widgets, an editing scope for user groups, and Workday field locks.
 
 Every area has a page in [the wiki](https://github.com/UAMS-Web/aether-people/wiki); its source is [`docs/wiki/`](docs/wiki/Home.md).
@@ -26,7 +25,7 @@ The service provider is discovered through `extra.laravel.providers`. The add-on
 php artisan vendor:publish --tag=aether-people-role-title-config
 ```
 
-The other settings (`people`, `people_lenses`, `clinical_provider_profile`, `researcher_profile` and `find_a_doc_api`) are overridden in the host's own config or environment; see [Configuration](https://github.com/UAMS-Web/aether-people/wiki/Configuration).
+The other settings (`people`, `people_lenses` and `researcher_profile`) are overridden in the host's own config or environment; see [Configuration](https://github.com/UAMS-Web/aether-people/wiki/Configuration).
 
 ## Development
 

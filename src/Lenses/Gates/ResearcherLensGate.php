@@ -19,7 +19,7 @@ use UAMSWeb\Aether\People\Support\ResearcherProfileEligibility;
  * ({@see OrgRoleLensGate}), the researcher gate ignores the site: researchers are
  * scattered across many sites and the org-to-people bridge has no research role, so
  * the lens is registered on every site and this person-level signal is the filter
- * (the same shape as {@see ClinicalProviderLensGate}).
+ * (a person-level gate, with no site roster behind it).
  */
 final readonly class ResearcherLensGate implements LensGate
 {

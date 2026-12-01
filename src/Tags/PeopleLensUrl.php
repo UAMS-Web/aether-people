@@ -20,8 +20,8 @@ use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
  *
  * A people lens is registered as `(template, gate, route, sites)` in
  * `config/people_lenses.php` and routed under each active site's own URL prefix
- * (see `ServiceProvider::registerLensRoutes()`). A template that wants to link to a lens - the clinical
- * directory card pointing at `/provider/{slug}`, say - must therefore not
+ * (see `ServiceProvider::registerLensRoutes()`). A template that wants to link to a lens - a directory card
+ * pointing at `/provider/{slug}`, say - must therefore not
  * hard-code the route, or a config change silently breaks the link. This tag
  * asks the registry instead, so the link and the route share one source.
  *

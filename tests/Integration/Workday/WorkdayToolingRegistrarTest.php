@@ -8,8 +8,7 @@ covers(WorkdayToolingRegistrar::class);
 
 /**
  * The two Control Panel routes the Workday tooling registrar serves for the gender override widget.
- * The listeners it subscribes are pinned, with their order and the provider layer flag, in
- * `ProviderLayerFlagTest`.
+ * The listeners it subscribes are pinned, with their order, in `PeopleBootRegistrationTest`.
  *
  * @command vendor/bin/pest tests/Integration/Workday/WorkdayToolingRegistrarTest.php
  */

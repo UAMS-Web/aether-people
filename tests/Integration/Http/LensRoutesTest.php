@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Statamic\Facades\Site;
 use Statamic\Sites\Sites;
 use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
+use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\ServiceProvider;
 
 covers(ServiceProvider::class);
@@ -47,7 +48,7 @@ function registerLensRoutesNow(): void
     $method->invoke($provider);
 }
 
-it('routes the every-site lenses at the root prefix on a single site, and not the clinical lens', function (): void {
+it('routes the every-site lenses at the root prefix on a single site, and no provider lens', function (): void {
     expect(registeredLensRoutes())->toBe([
         'faculty/{slug}' => 'academic',
         'staff/{slug}' => 'institutional',
@@ -61,6 +62,9 @@ it('routes each lens under the prefix of every site it is active on', function (
         'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => '/health/'],
     ]);
     Route::getRoutes()->refreshNameLookups();
+
+    // A lens another add-on registers is routed the same way as a shipped one
+    app(PeopleLensRegistry::class)->register('provider', ['template' => 'people/probe/show', 'route' => 'provider/{slug}', 'sites' => ['health']]);
 
     $before = array_keys(registeredLensRoutes());
     registerLensRoutesNow();
@@ -141,6 +145,7 @@ it('skips a site that is not a site, or has a handle or URL that is not a string
         }
     };
     app()->instance(Sites::class, $sites);
+    app(PeopleLensRegistry::class)->register('provider', ['template' => 'people/probe/show', 'route' => 'provider/{slug}', 'sites' => ['health']]);
 
     $before = array_keys(registeredLensRoutes());
     registerLensRoutesNow();

@@ -11,9 +11,8 @@ use Statamic\Sites\Site;
  * Decides whether a resolved canonical `people` entry may be rendered through a
  * particular lens on the site currently being requested (UAMS-Web/uams-statamic-archive#1636).
  *
- * A lens gate is the "gating association" half of a lens: the clinical provider
- * lens gates on UAMS-Web/uams-statamic-archive#919 eligibility; the org-derived lenses gate on the site's
- * organization membership via the org-to-people bridge. A lens with no gate
+ * A lens gate is the "gating association" half of a lens: the org-derived lenses gate on the site's
+ * organization membership via the org-to-people bridge, and the researcher lens on the person alone. A lens with no gate
  * (the general lens) has no `LensGate`.
  */
 interface LensGate

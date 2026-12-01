@@ -1,18 +1,6 @@
 {
     "findings": [
         {
-            "path": "src/ComputedFields/ProviderPeople/ProviderProfileBodyResolver.php",
-            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
-            "finding": "removes MORE than one mutant of a named mutator",
-            "detail": "RemoveArrayItem=6"
-        },
-        {
-            "path": "src/ComputedFields/ProviderPeople/ProviderProfileBodyResolver.php",
-            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
-            "finding": "removes MORE than one mutant of a named mutator",
-            "detail": "RemoveArrayItem=5"
-        },
-        {
             "path": "src/Duplicates/PeopleDuplicateDetector.php",
             "marker": "// @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
@@ -83,12 +71,6 @@
             "marker": "// @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
             "detail": "RemoveArrayItem=11"
-        },
-        {
-            "path": "src/Support/ProviderNarrativeLanguage.php",
-            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
-            "finding": "removes MORE than one mutant of a named mutator",
-            "detail": "RemoveArrayItem=9"
         },
         {
             "path": "src/Support/RoleTitleUnstructuredReplicatorSupport.php",

@@ -27,7 +27,7 @@ it('is active on every site when the sites list is a star wildcard', function ()
 it('is active only on listed site handles', function (): void {
     $lens = new LensDescriptor(
         'provider',
-        'people/provider/show',
+        'people/probe/show',
         null,
         'providers/{slug}',
         ['medicine', 'nursing'],
