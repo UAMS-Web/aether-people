@@ -75,3 +75,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping the flag so a host could run either copy: the two copies would diverge and the flag would decide which one answers. Removing the provider fields in a separate release: the person blueprint would show fields no code serves in between. Retiring the `LocationRegions` contract in the same change: nothing in the add-on reads it now, but a host class may implement it, so the removal waits for its own ticket.
 
 **Companion.** `UAMS-Web/aether-people#182`, with `UAMS-Web/aether-clinical#6` and `UAMS-Web/aether-clinical#9`.
+
+## 2026-12-01: Retire the `LocationRegions` contract and keep the clinical computed-fieldset entries until aether-clinical declares them (#209)
+
+**Decision.** The `LocationRegions` contract, its refusing default and its `bindIf` binding are removed, because nothing in this add-on reads it since the provider layer moved to `uams-web/aether-clinical`. The entries for `brand_organizations`, `regions`, `asp_filter`, `clinical_provider_profile_eligible_query` and `clinical_provider_entry` stay in `uamsweb_computed_person` for now.
+
+**Why.** The contract has no reader, so the refusing default guards nothing. The fieldset entries are different: `aether-clinical` registers those computed values but declares no person-blueprint field for them, so removing the entries here would drop their read-only display in the Control Panel until the clinical add-on supplies its own.
+
+**Rejected.** Removing the entries in the same change: the display disappears with nothing replacing it. Keeping the contract for hosts that implement it: a host class implementing a contract nothing calls is dead code, and the removal is a documented breaking change.
+
+**Companion.** `UAMS-Web/aether-people#209`.

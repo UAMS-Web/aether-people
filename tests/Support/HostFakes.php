@@ -8,32 +8,16 @@ use Illuminate\Support\Collection;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as EntryFacade;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
-use UAMSWeb\Aether\People\Contracts\LocationRegions;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\Support\ReferenceRepointSummary;
 
 /**
  * Stand-ins for the services the host application binds to the add-on's contracts.
  *
- * Each returns what the host returns for content it has nothing for: no regions, and the publication
- * sets unchanged. A test that needs more binds its own implementation.
+ * Each returns what the host returns for content it has nothing for: the publication sets unchanged. A test that needs more binds its own implementation.
  */
 final class HostFakes
 {
-    /**
-     * A location-regions service that finds no regions.
-     */
-    public static function locationRegions(): LocationRegions
-    {
-        return new class implements LocationRegions
-        {
-            public function resolveRegions(Entry $location): mixed
-            {
-                return null;
-            }
-        };
-    }
-
     /**
      * A publication-citations service that adds nothing to the sets.
      */
