@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use UAMSWeb\Aether\People\Lenses\Gates\AcademicLensGate;
-use UAMSWeb\Aether\People\Lenses\Gates\ClinicalProviderLensGate;
 use UAMSWeb\Aether\People\Lenses\Gates\InstitutionalLensGate;
 use UAMSWeb\Aether\People\Lenses\Gates\ResearcherLensGate;
 
@@ -18,7 +17,7 @@ return [
     | per-site localizations across the ~255 sites. Every public appearance is a
     | cross-site render of that one entry through a lens (see `lenses` below), so
     | this is the site the substrate resolves an entry from regardless of which
-    | site is rendering. The `people/provider/_listing` directory query pins the same site.
+    | site is rendering.
     |
     */
     'canonical_site' => 'default',
@@ -29,9 +28,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | A lens is a site-specific render of one canonical `people` entry -
-    | (template, gate, route, sites) - for a particular audience. The clinical
-    | provider lens is the first concrete instance (UAMS-Web/uams-statamic-archive#571); the org-gated lenses
-    | derive their audience from the org-to-people bridge (UAMS-Web/uams-statamic-archive#1556 / UAMS-Web/uams-statamic-archive#1557). Each
+    | (template, gate, route, sites) - for a particular audience. The org-gated lenses
+    | derive their audience from the org-to-people bridge (UAMS-Web/uams-statamic-archive#1556 / UAMS-Web/uams-statamic-archive#1557); another add-on
+    | registers its own through `PeopleLensRegistry`. Each
     | descriptor:
     |
     |   - `template`  Antlers view under `resources/views/people/<lens>/` rendered
@@ -42,18 +41,8 @@ return [
     |                 relative to each active site's own URL prefix.
     |   - `sites`     the site handles the lens is active on; `['*']` = every site.
     |
-    | The clinical lens fits this registry with no special-casing - it is just the
-    | descriptor whose gate is the UAMS-Web/uams-statamic-archive#919 eligibility filter.
-    |
     */
     'lenses' => [
-
-        'provider' => [
-            'template' => 'people/provider/show',
-            'gate' => ClinicalProviderLensGate::class,
-            'route' => 'provider/{slug}',
-            'sites' => ['health'],
-        ],
 
         // Org-derived lenses (UAMS-Web/uams-statamic-archive#1636). Active on every site (`['*']`); the gate is the
         // real per-site filter - it renders only on a hub site whose organization has

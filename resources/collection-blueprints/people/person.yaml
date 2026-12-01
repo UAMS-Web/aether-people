@@ -619,15 +619,6 @@ tabs:
                 institutional_video_url: 'not empty'
               localizable: false
       -
-        display: 'UAMS Health Talk Podcast'
-        collapsible: true
-        fields:
-          -
-            handle: podcast_guest_name_uams_health_talk
-            field: uamsweb_common_fad.podcast_guest_name_uams_health_talk
-            config:
-              localizable: false
-      -
         display: 'Reference Webpages'
         collapsible: true
         fields:
@@ -1005,50 +996,6 @@ tabs:
                 direct_patient_care_query: 'equals true'
                 epic_ser_id_query: 'equals true'
           -
-            handle: clinical_specializations
-            field: uamsweb_common_fad.clinical_specializations
-            config:
-              display: 'Clinical Specialization'
-              instructions: |-
-                The person's clinical occupation title is defined based on the person's clinical specialization.
-
-                The person's clinical specialization should be defined according to the primary taxonomy code currently defined by the person on their National Provider Identifier record in the National Plan and Provider Enumeration System.
-
-                The person's NPI record can be found at <a href='https://npiregistry.cms.hhs.gov/search' target='_blank'>https://npiregistry.cms.hhs.gov/search</a>. The taxonomy code(s) will be found at the bottom of the person's record. The primary taxonomy code will be indicated with a "Yes" in the "Primary Taxonomy" column.
-
-                If the primary taxonomy does not reflect the person's current classification or specialization, contact UAMS Provider Enrollment at <a href='mailto:enrollment@uams.edu'>enrollment@uams.edu</a>.
-
-                Copy the 10-character code for the primary taxonomy from the "Selected Taxonomy" column. Switch back to this person profile editor. Click this field to open the dropdown. Click the text input area at the top of the dropdown. Paste the primary taxonomy code into that input. Select the clinical specialization that is returned.
-
-                If no clinical specialization is returned using the primary taxonomy code, it may be that the primary taxonomy is not valid for our purposes (e.g., it is the taxonomy for a student or for a hospital). Contact UAMS Web Services for guidance.
-
-                <a href='https://communications.uams.edu/web/kb/provider-titles/#clinical-title' target='_blank' title='UAMS Web Services Knowledge Base, Provider Titles, Clinical Title'>Find more information about the Clinical Specialization and Occupation Title.</a>
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-                trainee_type:
-                  - 'not resident'
-                  - 'not fellow'
-              validate:
-                - 'required_unless:clinical_separated_query,true'
-                - sometimes
-          -
-            handle: service_line
-            field: uamsweb_common_fad.service_line
-            config:
-              instructions: 'If the provider does not belong to a UAMS Health service line, select the relevant option that begins with "None."'
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-                trainee_type:
-                  - 'not resident'
-                  - 'not fellow'
-              validate:
-                - 'required_unless:clinical_separated_query,true'
-                - sometimes
-          -
             handle: clinical_focus
             field: uamsweb_common.article
             config:
@@ -1136,18 +1083,6 @@ tabs:
         display: Locations
         fields:
           -
-            handle: clinical_locations
-            field: uamsweb_common_fad.clinical_locations
-            config:
-              instructions: "These locations will be displayed in the order they are arranged. You may click and drag to rearrange. Put the person's primary location first."
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-              validate:
-                - 'required_unless:clinical_separated_query,true'
-                - sometimes
-          -
             handle: clinical_hospital_affiliation
             field:
               create: false
@@ -1180,67 +1115,6 @@ tabs:
                 direct_patient_care_query: 'equals true'
                 appointments_query: 'equals true'
                 appointments_individual_query: 'equals true'
-          -
-            handle: expertise
-            field: uamsweb_common_fad.expertise
-            config:
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-          -
-            handle: special_interest_clinical_conditions
-            field: uamsweb_common_fad.special_interest_clinical_conditions
-            config:
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-          -
-            handle: special_interest_clinical_services
-            field: uamsweb_common_fad.special_interest_clinical_services
-            config:
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-      -
-        display: Conditions
-        fields:
-          -
-            handle: conditions
-            field: uamsweb_common_fad.conditions
-            config:
-              display: 'Conditions Treated'
-              instructions: 'Select any conditions this person treats or diagnoses. These items will be displayed in the order they are entered. You may click and drag to rearrange.'
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-      -
-        display: 'Treatments and Procedures'
-        fields:
-          -
-            handle: treatments
-            field: uamsweb_common_fad.treatments
-            config:
-              display: 'Treatments and Procedures'
-              instructions: 'Select any treatments or procedures this person performs or prescribes. These items will be displayed in the order they are entered. You may click and drag to rearrange.'
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
-      -
-        display: 'Clinical Resources'
-        fields:
-          -
-            handle: clinical_resources
-            field: uamsweb_common_fad.clinical_resources
-            config:
-              localizable: false
-              if:
-                clinical_role_query: 'equals true'
-                direct_patient_care_query: 'equals true'
       -
         display: 'Google Business Profile (Clinical Provider)'
         collapsible: true

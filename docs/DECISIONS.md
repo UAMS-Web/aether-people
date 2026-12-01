@@ -65,3 +65,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Turning the layer off in the host recipe only: the stock host boots but a real host missing a binding keeps the container error. A boot-time check that names the contracts: a better message, but the package still cannot boot without the host's bindings. Null-object defaults that return empty data: the package would work out of the box, but a missing binding would read as empty locations and citations.
 
 **Companion.** `UAMS-Web/aether-people#144`.
+
+## 2026-12-01: Remove the provider layer and the ten clinical person fields once aether-clinical serves them (#182)
+
+**Decision.** The provider layer (the Find a Doc API, the eligibility computeds, listeners and scheduled job, the provider lens and its templates, the Find a Doc blocks) and the ten `uamsweb_common_fad` fields of the person blueprint leave this add-on in one reviewed pull request, after `uams-web/aether-clinical` serves them. The `people.features.provider_layer` flag is retired, because installing `aether-clinical` is the switch. The person-name, separation and search computeds stay.
+
+**Why.** The provider layer is clinical code, and the same code in two add-ons would register each computed field, route and lens twice. The ruling of 2026-11-28 approved a single removal, ordered after the clinical add-on, so no release serves the layer from neither.
+
+**Rejected.** Keeping the flag so a host could run either copy: the two copies would diverge and the flag would decide which one answers. Removing the provider fields in a separate release: the person blueprint would show fields no code serves in between. Retiring the `LocationRegions` contract in the same change: nothing in the add-on reads it now, but a host class may implement it, so the removal waits for its own ticket.
+
+**Companion.** `UAMS-Web/aether-people#182`, with `UAMS-Web/aether-clinical#6` and `UAMS-Web/aether-clinical#9`.

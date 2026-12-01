@@ -1,6 +1,6 @@
 Written against v0.8.0.
 
-`uams-web/aether-people` is a Statamic add-on for UAMS sites. It holds the `people` collection and its blueprints, the lenses that render one canonical person differently on each site, the fieldtypes for names and role titles, the tools editors use to keep the collection clean, and the clinical provider layer behind the Find a Doc API.
+`uams-web/aether-people` is a Statamic add-on for UAMS sites. It holds the `people` collection and its blueprints, the lenses that render one canonical person differently on each site, the fieldtypes for names and role titles, and the tools editors use to keep the collection clean.
 
 This wiki holds the documentation: a walkthrough, guides by task, the reference and troubleshooting. The [README](https://github.com/UAMS-Web/aether-people#readme) keeps the requirements and installation.
 
@@ -28,7 +28,6 @@ This wiki holds the documentation: a walkthrough, guides by task, the reference 
 - [Tags and modifiers](Tags-and-modifiers.md): the Antlers tag, modifiers and query scope.
 - [Computed fields](Computed-fields.md): the derived people fields.
 - [Control Panel tools](Control-Panel-tools.md): merge, widgets, permissions, editing scope and Workday locks.
-- [Find a Doc API](Find-a-Doc-API.md): the provider endpoints and eligibility rules.
 - [Blueprints and fieldsets](Blueprints-and-fieldsets.md): the blueprints, tabs, fieldsets and views.
 - [Host bindings](Host-bindings.md): what the host application supplies.
 

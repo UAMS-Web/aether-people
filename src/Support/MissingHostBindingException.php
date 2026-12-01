@@ -7,7 +7,7 @@ namespace UAMSWeb\Aether\People\Support;
 use LogicException;
 
 /**
- * Raised when the clinical provider layer needs a host-bound contract and the host bound none
+ * Raised when the add-on needs a host-bound contract and the host bound none
  * (UAMS-Web/aether-people#144).
  *
  * The add-on binds a default that refuses with this exception, so the package boots without the
@@ -16,14 +16,14 @@ use LogicException;
 final class MissingHostBindingException extends LogicException
 {
     /**
-     * Name the unbound contract and the two ways out.
+     * Name the unbound contract.
      *
      * @param  class-string  $contract  The contract the host has not bound
      */
     public static function forContract(string $contract): self
     {
         return new self(sprintf(
-            'The clinical provider layer needs a host binding for %s, and none is bound. Bind it in the host, or set PEOPLE_PROVIDER_LAYER=false to turn the layer off.',
+            'The add-on needs a host binding for %s, and none is bound. Bind it in the host.',
             $contract,
         ));
     }

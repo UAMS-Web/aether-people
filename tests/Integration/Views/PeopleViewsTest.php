@@ -112,14 +112,12 @@ it('renders every moved lens template against the host stubs', function (string 
     'academic lens' => ['people/academic/show', '[host:'],
     'institutional lens' => ['people/institutional/show', '[host:'],
     'researcher lens' => ['people/researcher/show', '[host:'],
-    'clinical provider lens' => ['people/provider/show', '[host:'],
 ]);
 
 it('serves the moved templates under their own names', function (string $view): void {
     expect(View::exists($view))->toBeTrue();
 })->with([
     'general profile' => ['people.show'],
-    'clinical lens' => ['people.provider.show'],
     'people block' => ['page_builder._uamsweb_block_people'],
     'people group page' => ['people_groups.show'],
 ]);

@@ -15,7 +15,6 @@ On success the page is rendered with the lens template inside the site layout, a
 
 | Handle | Route | Template | Active on | Gate |
 | --- | --- | --- | --- | --- |
-| `provider` | `provider/{slug}` | `people/provider/show` | the `health` site | the person is clinical-provider eligible, and the provider layer is on |
 | `academic` | `faculty/{slug}` | `people/academic/show` | every site | the site is a department hub whose organization has the role `department_academic` or `division_academic`, and the person is on that hub's roster |
 | `institutional` | `staff/{slug}` | `people/institutional/show` | every site | the same test with the role `department_institutional` |
 | `researcher` | `researcher/{slug}` | `people/researcher/show` | every site | any `researcher_profile.signals` field is non-empty, on any site |
@@ -27,6 +26,7 @@ Notes:
 - A lens whose configuration lacks a non-empty `template` or `route` is skipped without an error, and a `gate` that is not a lens gate class is treated as no gate.
 - The academic and institutional gates read the department hubs from the `organizations` collection and the `department_organization` field of the `uams_multisite_settings` global set. A site with no such global is no hub. See [Host bindings](Host-bindings.md).
 - Lens templates live in `resources/views/people/`. A host copy of a view wins over the add-on's.
+- Another add-on adds a lens by registering it with `PeopleLensRegistry`; `uams-web/aether-clinical` registers the `provider` lens (`provider/{slug}` on the `health` site) that way. A `people_lenses.lenses` entry for the same handle replaces the registration.
 
 ## Linking to a lens
 

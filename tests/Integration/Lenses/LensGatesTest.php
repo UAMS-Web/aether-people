@@ -9,14 +9,11 @@ use Statamic\Facades\Site;
 use Statamic\Sites\Site as SiteInstance;
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Lenses\Gates\AcademicLensGate;
-use UAMSWeb\Aether\People\Lenses\Gates\ClinicalProviderLensGate;
 use UAMSWeb\Aether\People\Lenses\Gates\InstitutionalLensGate;
 use UAMSWeb\Aether\People\Lenses\Gates\ResearcherLensGate;
-use UAMSWeb\Aether\People\Support\ClinicalProviderProfileEligibility;
 use UAMSWeb\Aether\People\Support\ResearcherProfileEligibility;
 
 covers(
-    ClinicalProviderLensGate::class,
     ResearcherLensGate::class,
     AcademicLensGate::class,
     InstitutionalLensGate::class,
@@ -94,26 +91,6 @@ function lensGateOrganization(string $id, ?string $role): Entry
 
     return $entry;
 }
-
-it('admits a person to the clinical lens exactly when the eligibility rules pass and the provider layer is on', function (bool $qualifies, bool $layerOn, bool $admitted): void {
-    config([
-        'people.features.provider_layer' => $layerOn,
-        'clinical_provider_profile' => [
-            'base' => [['field' => 'clinical_flag', 'operator' => 'equals', 'value' => true]],
-            'paths' => [[['field' => 'clinical_flag', 'operator' => 'equals', 'value' => true]]],
-        ],
-    ]);
-
-    $person = lensGatePerson('p1');
-    $person->set('clinical_flag', $qualifies);
-
-    expect(new ClinicalProviderLensGate(new ClinicalProviderProfileEligibility)->passes($person, lensGateSite()))->toBe($admitted);
-})->with([
-    'qualifies, layer on' => [true, true, true],
-    'does not qualify, layer on' => [false, true, false],
-    'qualifies, layer off' => [true, false, false],
-    'does not qualify, layer off' => [false, false, false],
-]);
 
 it('admits a person to the researcher lens exactly when they carry a configured researcher signal', function (bool $qualifies): void {
     config(['researcher_profile.signals' => ['orcid_id']]);

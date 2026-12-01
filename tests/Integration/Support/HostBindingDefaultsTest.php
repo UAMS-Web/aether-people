@@ -15,7 +15,7 @@ use UAMSWeb\Aether\People\Tests\Support\HostFakes;
 covers(ServiceProvider::class, UnboundLocationRegions::class, UnboundPublicationCitations::class, MissingHostBindingException::class);
 
 /**
- * The provider layer builds two host-bound contracts at boot. A host that binds neither still boots,
+ * The add-on reads two host-bound contracts. A host that binds neither still boots,
  * and the missing contract is refused by name at first use (UAMS-Web/aether-people#144).
  *
  * @command  vendor/bin/pest tests/Integration/Support/HostBindingDefaultsTest.php
@@ -36,14 +36,14 @@ function hostWithoutProviderBindings(): void
     $provider?->register();
 }
 
-it('binds a refusing default for each contract the provider layer builds at boot', function (): void {
+it('binds a refusing default for each host-bound contract', function (): void {
     hostWithoutProviderBindings();
 
     expect(app(LocationRegions::class))->toBeInstanceOf(UnboundLocationRegions::class)
         ->and(app(PublicationCitations::class))->toBeInstanceOf(UnboundPublicationCitations::class);
 });
 
-it('builds the provider layer registrar on a host that binds neither contract', function (): void {
+it('builds the shared computeds registrar on a host that binds neither contract', function (): void {
     hostWithoutProviderBindings();
 
     expect(fn (): ProvidersPeopleSharedCollectionComputedsRegistrar => app(ProvidersPeopleSharedCollectionComputedsRegistrar::class))
@@ -54,14 +54,14 @@ it('refuses by name when the location regions are first needed', function (): vo
     hostWithoutProviderBindings();
 
     expect(fn (): mixed => app(LocationRegions::class)->resolveRegions(new Entry))
-        ->toThrow(MissingHostBindingException::class, 'The clinical provider layer needs a host binding for UAMSWeb\Aether\People\Contracts\LocationRegions, and none is bound. Bind it in the host, or set PEOPLE_PROVIDER_LAYER=false to turn the layer off.');
+        ->toThrow(MissingHostBindingException::class, 'The add-on needs a host binding for UAMSWeb\Aether\People\Contracts\LocationRegions, and none is bound. Bind it in the host.');
 });
 
 it('refuses by name when publication citations are first needed', function (): void {
     hostWithoutProviderBindings();
 
     expect(fn (): array => app(PublicationCitations::class)->enrichResearchPublicationSelectSets([]))
-        ->toThrow(MissingHostBindingException::class, 'The clinical provider layer needs a host binding for UAMSWeb\Aether\People\Contracts\PublicationCitations, and none is bound. Bind it in the host, or set PEOPLE_PROVIDER_LAYER=false to turn the layer off.');
+        ->toThrow(MissingHostBindingException::class, 'The add-on needs a host binding for UAMSWeb\Aether\People\Contracts\PublicationCitations, and none is bound. Bind it in the host.');
 });
 
 it('lets a host binding replace the default, bound before or after the add-on registers', function (): void {

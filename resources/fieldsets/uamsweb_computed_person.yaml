@@ -83,9 +83,15 @@ fields:
       visibility: computed
   -
     handle: portal
-    field: uamsweb_common_fad.portal
-    config:
+    field:
+      max_items: 1
+      create: false
+      taxonomies:
+        - portals
+      type: terms
       display: 'Patient Portal'
+      replicator_preview: false
+      mode: select
       localizable: false
       instructions: 'The value of this field is automatically defined by the patient portal value of the primary location entry associated with the provider.'
       visibility: computed

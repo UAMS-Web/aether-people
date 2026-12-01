@@ -1,6 +1,6 @@
 {
     "name": "uams-web/aether-people",
-    "description": "The people collection for Statamic, its lenses and the clinical provider layer.",
+    "description": "The people collection for Statamic and its lenses.",
     "keywords": [
         "statamic",
         "statamic-addon",
@@ -36,7 +36,7 @@
     "extra": {
         "statamic": {
             "name": "People",
-            "description": "The people collection, its lenses and the clinical provider layer."
+            "description": "The people collection and its lenses."
         },
         "laravel": {
             "providers": [

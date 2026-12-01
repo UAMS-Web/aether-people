@@ -15,9 +15,8 @@ use Statamic\Entries\Entry;
  * The signal is PERSON-LEVEL (a TRI research profile, a scholarly author
  * identifier, declared research interests) rather than a site's organization role,
  * because researchers are scattered across sites and the org-to-people bridge has
- * no research role. This mirrors {@see ClinicalProviderProfileEligibility} - the
- * clinical lens's person-level gate - so the researcher lens fits the registry
- * with the same shape.
+ * no research role. The researcher lens fits the registry with a gate that reads
+ * the person alone.
  */
 final class ResearcherProfileEligibility
 {
