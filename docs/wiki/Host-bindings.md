@@ -8,14 +8,13 @@ All contracts are in `UAMSWeb\Aether\People\Contracts`.
 
 | Contract | Method | The host supplies | Without a binding |
 | --- | --- | --- | --- |
-| `LocationRegions` | `resolveRegions(Entry $location)` | The stored region terms of a clinical location. | Nothing in the add-on reads it since the provider layer moved to `uams-web/aether-clinical`. The default binding stays until a follow-up retires the contract. |
 | `PublicationCitations` | `enrichResearchPublicationSelectSets(array)` | Citation HTML for the selected publications, from a cache only, with no HTTP request. | The default binding throws `MissingHostBindingException`. |
 | `EntryReferenceRepointer` | `repoint(array $idMap)`, `preview(array $idMap)` | Rewrites references to retired people entries in the host's blueprints, globals and terms, and returns a `ReferenceRepointSummary`. | A merge request fails with a container `BindingResolutionException`. The merge bulk action is still listed. |
 | `MergeRedirectWriter` | `count(array $plan)`, `write(array $plan)` | Writes a redirect from each retired URL to the survivor. A writer that writes nothing is a valid binding. | A merge stops before writing anything: "People merge cannot run: no redirect writer is bound." |
 
 `OrganizationDisplayName` and `DepartmentHubRoster` are not host contracts: the add-on owns the `organizations` collection, so it binds them to `OrganizationPublicLabelService` and `DepartmentHubPeopleRoster` itself, and a host supplies neither. The hub resolver reads the `department_organization` field of the `uams_multisite_settings` global set, so a site with no such global is no hub and the academic and institutional lenses stay dormant on it.
 
-`LocationRegions` and `PublicationCitations` are bound with `bindIf`, so the host's own binding replaces the add-on's refusing default. The add-on binds `EntryPolicy` to its `ScopedEntryPolicy`.
+`PublicationCitations` is bound with `bindIf`, so the host's own binding replaces the add-on's refusing default. The add-on binds `EntryPolicy` to its `ScopedEntryPolicy`.
 
 `MissingHostBindingException` reads: "The add-on needs a host binding for `<contract>`, and none is bound. Bind it in the host."
 

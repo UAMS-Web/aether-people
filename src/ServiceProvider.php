@@ -23,7 +23,6 @@ use UAMSWeb\Aether\People\ComputedFields\Registration\OrganizationTitleComputeds
 use UAMSWeb\Aether\People\ComputedFields\Registration\ProvidersPeopleSharedCollectionComputedsRegistrar;
 use UAMSWeb\Aether\People\ComputedFields\Registration\RecognitionListTaxonomyAugmentedRegistrar;
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
-use UAMSWeb\Aether\People\Contracts\LocationRegions;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
@@ -33,7 +32,6 @@ use UAMSWeb\Aether\People\Merge\PeopleMergeRegistrar;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubPeopleRoster;
 use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
-use UAMSWeb\Aether\People\Support\UnboundLocationRegions;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
 
@@ -114,9 +112,8 @@ class ServiceProvider extends AddonServiceProvider
         // Limit `people` entries to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182)
         $this->app->bind(EntryPolicy::class, ScopedEntryPolicy::class);
 
-        // Default the contracts the add-on reads at boot to refusals that name them, so a host
-        // without bindings boots; a host binding replaces either one (UAMS-Web/aether-people#144)
-        $this->app->bindIf(LocationRegions::class, UnboundLocationRegions::class);
+        // Default the contract the add-on reads to a refusal that names it, so a host without a binding
+        // boots; a host binding replaces it (UAMS-Web/aether-people#144)
         $this->app->bindIf(PublicationCitations::class, UnboundPublicationCitations::class);
 
         // The add-on owns `organizations`, so it binds the two organization contracts itself (UAMS-Web/aether-people#183);

@@ -2,32 +2,28 @@
 
 declare(strict_types=1);
 
-use Statamic\Entries\Entry;
 use UAMSWeb\Aether\People\ComputedFields\Registration\ProvidersPeopleSharedCollectionComputedsRegistrar;
-use UAMSWeb\Aether\People\Contracts\LocationRegions;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\ServiceProvider;
 use UAMSWeb\Aether\People\Support\MissingHostBindingException;
-use UAMSWeb\Aether\People\Support\UnboundLocationRegions;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Tests\Support\HostFakes;
 
-covers(ServiceProvider::class, UnboundLocationRegions::class, UnboundPublicationCitations::class, MissingHostBindingException::class);
+covers(ServiceProvider::class, UnboundPublicationCitations::class, MissingHostBindingException::class);
 
 /**
- * The add-on reads two host-bound contracts. A host that binds neither still boots,
+ * The add-on reads one host-bound contract for its own features. A host that does not bind it still boots,
  * and the missing contract is refused by name at first use (UAMS-Web/aether-people#144).
  *
  * @command  vendor/bin/pest tests/Integration/Support/HostBindingDefaultsTest.php
  */
 
 /**
- * Put the container in the state of a host that binds neither contract, and run the add-on's own
+ * Put the container in the state of a host that binds no contract, and run the add-on's own
  * registration again, as it runs on that host.
  */
 function hostWithoutProviderBindings(): void
 {
-    app()->offsetUnset(LocationRegions::class);
     app()->offsetUnset(PublicationCitations::class);
 
     $provider = app()->getProvider(ServiceProvider::class);
@@ -36,25 +32,17 @@ function hostWithoutProviderBindings(): void
     $provider?->register();
 }
 
-it('binds a refusing default for each host-bound contract', function (): void {
+it('binds a refusing default for the host-bound contract', function (): void {
     hostWithoutProviderBindings();
 
-    expect(app(LocationRegions::class))->toBeInstanceOf(UnboundLocationRegions::class)
-        ->and(app(PublicationCitations::class))->toBeInstanceOf(UnboundPublicationCitations::class);
+    expect(app(PublicationCitations::class))->toBeInstanceOf(UnboundPublicationCitations::class);
 });
 
-it('builds the shared computeds registrar on a host that binds neither contract', function (): void {
+it('builds the shared computeds registrar on a host that binds no contract', function (): void {
     hostWithoutProviderBindings();
 
     expect(fn (): ProvidersPeopleSharedCollectionComputedsRegistrar => app(ProvidersPeopleSharedCollectionComputedsRegistrar::class))
         ->not->toThrow(Throwable::class);
-});
-
-it('refuses by name when the location regions are first needed', function (): void {
-    hostWithoutProviderBindings();
-
-    expect(fn (): mixed => app(LocationRegions::class)->resolveRegions(new Entry))
-        ->toThrow(MissingHostBindingException::class, 'The add-on needs a host binding for UAMSWeb\Aether\People\Contracts\LocationRegions, and none is bound. Bind it in the host.');
 });
 
 it('refuses by name when publication citations are first needed', function (): void {
@@ -67,17 +55,13 @@ it('refuses by name when publication citations are first needed', function (): v
 it('lets a host binding replace the default, bound before or after the add-on registers', function (): void {
     hostWithoutProviderBindings();
 
-    $regions = HostFakes::locationRegions();
     $citations = HostFakes::publicationCitations();
-    app()->singleton(LocationRegions::class, fn (): LocationRegions => $regions);
     app()->singleton(PublicationCitations::class, fn (): PublicationCitations => $citations);
 
-    expect(app(LocationRegions::class))->toBe($regions)
-        ->and(app(PublicationCitations::class))->toBe($citations);
+    expect(app(PublicationCitations::class))->toBe($citations);
 
     // A host that bound before the add-on registered keeps its binding when registration runs again
     app()->getProvider(ServiceProvider::class)?->register();
 
-    expect(app(LocationRegions::class))->toBe($regions)
-        ->and(app(PublicationCitations::class))->toBe($citations);
+    expect(app(PublicationCitations::class))->toBe($citations);
 });

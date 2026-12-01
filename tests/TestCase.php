@@ -10,7 +10,6 @@ use Statamic\Fields\FieldsetRepository;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
-use UAMSWeb\Aether\People\Contracts\LocationRegions;
 use UAMSWeb\Aether\People\Contracts\MergeRedirectWriter;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\Merge\RedirectsGlobalWriter;
@@ -138,7 +137,6 @@ abstract class TestCase extends AddonTestCase
 
         // Bind the contracts the host binds, to stand-ins that return what the host returns for
         // content it has nothing for
-        $app->singleton(LocationRegions::class, fn (): LocationRegions => HostFakes::locationRegions());
         $app->singleton(PublicationCitations::class, fn (): PublicationCitations => HostFakes::publicationCitations());
         $app->singleton(EntryReferenceRepointer::class, fn (): EntryReferenceRepointer => HostFakes::entryReferenceRepointer());
         $app->singleton(MergeRedirectWriter::class, fn (): MergeRedirectWriter => new RedirectsGlobalWriter);
