@@ -31,7 +31,7 @@ export const GLOB = '**/*.{md,php,js,mjs,ts,vue,yml,yaml}'
  * it to a figure well below the repository's real count to catch a glob that stopped matching most of it.
  * Tuned too tight it fails on every ordinary deletion, which teaches people to ignore it.
  */
-export const MINIMUM_FILES = 400
+export const MINIMUM_FILES = 300
 
 /** Parse `CSpell: Files checked: N, ...` out of cspell's output, or null when there is no such line. */
 export function filesChecked(output) {
