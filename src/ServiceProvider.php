@@ -30,10 +30,13 @@ use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\Merge\PeopleMergeRegistrar;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubPeopleRoster;
+use UAMSWeb\Aether\People\Organizations\DepartmentHubResolver;
 use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
+use UAMSWeb\Aether\Shared\Contracts\DepartmentHubOrganizationLookup;
+use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
 
 /**
  * Service provider for the add-on.
@@ -120,6 +123,10 @@ class ServiceProvider extends AddonServiceProvider
         // bindIf leaves a host binding in place while a host still carries its own
         $this->app->bindIf(DepartmentHubRoster::class, DepartmentHubPeopleRoster::class);
         $this->app->bindIf(OrganizationDisplayName::class, OrganizationPublicLabelService::class);
+
+        // The shared department hub contracts the posts add-on reads without requiring this add-on (UAMS-Web/aether-people#213)
+        $this->app->bindIf(DepartmentHubOrganizationLookup::class, DepartmentHubResolver::class);
+        $this->app->bindIf(DepartmentHubPeopleLookup::class, DepartmentHubPeopleRoster::class);
     }
 
     /**
