@@ -10,6 +10,7 @@ use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Globals\Variables;
 use Statamic\Sites\Site as SiteObject;
+use UAMSWeb\Aether\Shared\Contracts\DepartmentHubOrganizationLookup;
 
 /**
  * Resolves a site's Departmental News Hub organization (UAMS-Web/uams-statamic-archive#1556).
@@ -27,7 +28,7 @@ use Statamic\Sites\Site as SiteObject;
  * `department_organization` is simply not a hub (the {@see self::organization()}
  * missing-link fallback returns null), so non-hub sites are wholly unaffected.
  */
-class DepartmentHubResolver
+class DepartmentHubResolver implements DepartmentHubOrganizationLookup
 {
     /**
      * Handle of the multisite-settings global set (the per-site hub config).
@@ -69,6 +70,7 @@ class DepartmentHubResolver
      *
      * @param  string  $siteHandle  The site whose hub organization to resolve.
      */
+    #[\Override]
     public function organization(string $siteHandle): ?Entry
     {
         $id = $this->organizationId($siteHandle);

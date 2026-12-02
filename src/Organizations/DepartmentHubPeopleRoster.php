@@ -8,6 +8,7 @@ use Statamic\Entries\Entry;
 use Statamic\Entries\EntryCollection;
 use UAMSWeb\Aether\People\ComputedFields\DepartmentHub\DepartmentHubPeopleComputedValues;
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
+use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
 
 /**
  * The host's department hubs, as `uams-web/aether-people`'s org-derived lenses read them.
@@ -17,8 +18,11 @@ use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
  * the org-role lens gate used before the move: `DepartmentHubResolver` maps a site to
  * its `organizations` entry, and `DepartmentHubPeopleComputedValues` derives that
  * organization's roster.
+ *
+ * It is also the implementation of `aether-shared`'s `DepartmentHubPeopleLookup`, which the add-on binds
+ * to it (UAMS-Web/aether-people#213).
  */
-final readonly class DepartmentHubPeopleRoster implements DepartmentHubRoster
+final readonly class DepartmentHubPeopleRoster implements DepartmentHubPeopleLookup, DepartmentHubRoster
 {
     /**
      * Create the roster over the site's hub resolver and roster computeds.
