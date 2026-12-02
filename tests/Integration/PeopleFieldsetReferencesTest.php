@@ -53,3 +53,12 @@ it('has a host stand-in for exactly the host fields the add-on references', func
 
     expect($stubs)->toBe(HostFieldsetReferences::read(dirname(__DIR__, 2)));
 });
+
+it('declares none of the clinical computed fields in the computed person fieldset, which aether-clinical declares', function (): void {
+    $fields = YAML::file(__DIR__.'/../../resources/fieldsets/uamsweb_computed_person.yaml')->parse()['fields'] ?? [];
+    $handles = array_column(is_array($fields) ? $fields : [], 'handle');
+
+    // The control: a handle the fieldset does declare is read back, so an empty read cannot pass
+    expect($handles)->toContain('full_name')
+        ->and(array_filter($handles, fn (mixed $handle): bool => in_array($handle, ['brand_organizations', 'regions', 'asp_filter', 'clinical_provider_profile_eligible_query', 'clinical_provider_entry'], true)))->toBe([]);
+});

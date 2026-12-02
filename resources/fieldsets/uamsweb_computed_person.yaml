@@ -1,13 +1,6 @@
 title: 'UAMSWeb Computed Fields, Person/Provider'
 fields:
   -
-    handle: clinical_provider_profile_eligible_query
-    field:
-      type: toggle
-      display: 'Is this person eligible for a UAMS Health clinical provider profile?'
-      visibility: computed
-      localizable: false
-  -
     handle: prefix
     field: uamsweb_computed.text_phonetic_pair
     config:
@@ -74,14 +67,6 @@ fields:
       display: 'Nickname List'
       localizable: false
   -
-    handle: brand_organizations
-    field: uamsweb_schema.brand_organizations
-    config:
-      display: 'Third-Party Brand Organization'
-      instructions: 'The value of this field is automatically defined by the third-party brand organization values of the location entries associated with the provider.'
-      localizable: false
-      visibility: computed
-  -
     handle: portal
     field:
       max_items: 1
@@ -94,21 +79,6 @@ fields:
       mode: select
       localizable: false
       instructions: 'The value of this field is automatically defined by the patient portal value of the primary location entry associated with the provider.'
-      visibility: computed
-  -
-    handle: asp_filter
-    field:
-      type: textarea
-      display: 'Ajax Search Pro Search Filter'
-      instructions: 'The value of this field is automatically defined by the title values of the area of expertise entries, condition entries, and treatment entries associated with the provider.'
-      localizable: false
-      visibility: computed
-  -
-    handle: regions
-    field: uamsweb_common_address.regions
-    config:
-      instructions: 'The value of this field is automatically defined by the region values of the location entries associated with the provider.'
-      localizable: false
       visibility: computed
   -
     handle: knows_about_terms
@@ -159,14 +129,5 @@ fields:
       type: entries
       display: 'Credited Content'
       instructions: 'Read-only. Posts, clinical resources, and knowledge base articles that credit this person in any creator role (writer, editor, host, guest, …).'
-      localizable: false
-      visibility: computed
-  -
-    handle: clinical_provider_entry
-    field:
-      type: entries
-      display: 'Clinical Provider Entry'
-      instructions: 'Read-only. The clinical-provider record that wraps this person, if one exists (a one-to-one link).'
-      max_items: 1
       localizable: false
       visibility: computed
