@@ -35,7 +35,7 @@
     },
     "extra": {
         "statamic": {
-            "name": "People",
+            "name": "Aether People",
             "description": "The people collection and its lenses."
         },
         "laravel": {
