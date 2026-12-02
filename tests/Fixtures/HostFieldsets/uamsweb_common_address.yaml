@@ -4,7 +4,3 @@ fields:
     handle: country_iso31661_alpha2
     field:
       type: text
-  -
-    handle: regions
-    field:
-      type: text

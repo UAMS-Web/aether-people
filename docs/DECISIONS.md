@@ -85,3 +85,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Removing the entries in the same change: the display disappears with nothing replacing it. Keeping the contract for hosts that implement it: a host class implementing a contract nothing calls is dead code, and the removal is a documented breaking change.
 
 **Companion.** `UAMS-Web/aether-people#209`.
+
+## 2026-12-02: Remove the clinical computed-fieldset entries from `uamsweb_computed_person` (#215)
+
+**Decision.** The entries for `brand_organizations`, `regions`, `asp_filter`, `clinical_provider_profile_eligible_query` and `clinical_provider_entry` are removed from `uamsweb_computed_person`, and the host fieldset stand-ins that only they referenced are regenerated without them.
+
+**Why.** `uams-web/aether-clinical` v0.2.0 declares the read-only person-blueprint fields for these five handles (`UAMS-Web/aether-clinical#31`), so the Control Panel display no longer depends on this add-on. This closes the part of #209 that the earlier entry kept.
+
+**Rejected.** Keeping the entries as a fallback: a host with both add-ons would declare each field twice. A host on `aether-clinical` v0.1.0 loses the display until it updates; this add-on does not require `aether-clinical`, so that is accepted.
+
+**Companion.** `UAMS-Web/aether-people#209`, `UAMS-Web/aether-clinical#31`.
