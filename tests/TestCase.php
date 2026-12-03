@@ -112,6 +112,9 @@ abstract class TestCase extends AddonTestCase
         // Serve the page builder's fieldsets, which the add-on's block fieldsets import by namespace; Statamic
         // registers that namespace only for an add-on in its manifest, and the page builder is not the one under test
         Fieldset::addNamespace('aether-page-builder', __DIR__.'/../vendor/uams-web/aether-page-builder/resources/fieldsets');
+
+        // Serve the shared fields the add-on's fieldsets point at by namespace, for the same reason
+        Fieldset::addNamespace('aether-shared', __DIR__.'/../vendor/uams-web/aether-shared/resources/fieldsets');
     }
 
     /**

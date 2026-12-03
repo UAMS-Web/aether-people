@@ -68,7 +68,7 @@ tabs:
               localizable: false
           -
             handle: nationality
-            field: uamsweb_common_address.country_iso31661_alpha2
+            field: aether-shared::uamsweb_common_address.country_iso31661_alpha2
             config:
               display: Nationality
               localizable: false
@@ -83,7 +83,7 @@ tabs:
         fields:
           -
             handle: uams_worker_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is this person currently a UAMS worker?'
               localizable: false
@@ -261,7 +261,7 @@ tabs:
         fields:
           -
             handle: death_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is this person deceased?'
               localizable: false
@@ -279,7 +279,7 @@ tabs:
               localizable: false
           -
             handle: death_place_us_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is Death Place in U.S.?'
               localizable: false
@@ -328,7 +328,7 @@ tabs:
         fields:
           -
             handle: portrait
-            field: uamsweb_common_images.image_1200x1600_3_4_recommended
+            field: aether-people::uamsweb_common_images.image_1200x1600_3_4_recommended
             config:
               max_files: 1
               container: portraits
@@ -357,7 +357,7 @@ tabs:
               mode: grid
           -
             handle: portrait_wide
-            field: uamsweb_common_images.image_1200x675_16_9_recommended
+            field: aether-shared::uamsweb_common_images.image_1200x675_16_9_recommended
             config:
               max_files: 1
               container: portraits_wide
@@ -453,13 +453,13 @@ tabs:
         fields:
           -
             handle: bio
-            field: uamsweb_common.bard_simple_lists_links
+            field: aether-shared::uamsweb_common.bard_simple_lists_links
             config:
               display: 'Full General Biography'
               localizable: false
           -
             handle: bio_short
-            field: uamsweb_common.excerpt
+            field: aether-shared::uamsweb_common.excerpt
             config:
               display: 'Short General Biography'
               localizable: false
@@ -469,13 +469,13 @@ tabs:
         fields:
           -
             handle: bio_institutional
-            field: uamsweb_common.bard_simple_lists_links
+            field: aether-shared::uamsweb_common.bard_simple_lists_links
             config:
               display: 'Full Institutional Role Biography'
               localizable: false
           -
             handle: bio_institutional_short
-            field: uamsweb_common.excerpt
+            field: aether-shared::uamsweb_common.excerpt
             config:
               display: 'Short Institutional Role Biography'
               localizable: false
@@ -485,13 +485,13 @@ tabs:
         fields:
           -
             handle: bio_clinical
-            field: uamsweb_common.bard_simple_lists_links
+            field: aether-shared::uamsweb_common.bard_simple_lists_links
             config:
               display: 'Full Patient-Focused Clinical Role Biography'
               localizable: false
           -
             handle: bio_clinical_short
-            field: uamsweb_common.excerpt
+            field: aether-shared::uamsweb_common.excerpt
             config:
               display: 'Short Patient-Focused Clinical Role Biography'
               localizable: false
@@ -501,13 +501,13 @@ tabs:
         fields:
           -
             handle: bio_academic
-            field: uamsweb_common.bard_simple_lists_links
+            field: aether-shared::uamsweb_common.bard_simple_lists_links
             config:
               display: 'Full Academic Role Biography'
               localizable: false
           -
             handle: bio_academic_short
-            field: uamsweb_common.excerpt
+            field: aether-shared::uamsweb_common.excerpt
             config:
               display: 'Short Academic Role Biography'
               localizable: false
@@ -517,13 +517,13 @@ tabs:
         fields:
           -
             handle: bio_research
-            field: uamsweb_common.bard_simple_lists_links
+            field: aether-shared::uamsweb_common.bard_simple_lists_links
             config:
               display: 'Full Research Role Biography'
               localizable: false
           -
             handle: bio_research_short
-            field: uamsweb_common.excerpt
+            field: aether-shared::uamsweb_common.excerpt
             config:
               display: 'Short Research Role Biography'
               localizable: false
@@ -533,14 +533,14 @@ tabs:
         fields:
           -
             handle: bio_creator
-            field: uamsweb_common.bard_simple_lists_links
+            field: aether-shared::uamsweb_common.bard_simple_lists_links
             config:
               display: 'Full Creator Biography'
               localizable: false
               instructions: 'The bio that may be included with entries (e.g., posts and knowledge base articles) where this person is marked as a creator of the entry.'
           -
             handle: bio_creator_short
-            field: uamsweb_common.excerpt
+            field: aether-shared::uamsweb_common.excerpt
             config:
               display: 'Short Creator Biography'
               localizable: false
@@ -553,7 +553,7 @@ tabs:
         fields:
           -
             handle: clinical_video_url
-            field: uamsweb_common_video.video_url
+            field: aether-shared::uamsweb_common_video.video_url
             config:
               display: 'Clinical Featured Video'
               instructions: 'Choose a video from the UAMS YouTube or Vimeo accounts that showcases this individual in their clinical role. Make sure to include the full URL, starting with <code>https://</code>.'
@@ -572,7 +572,7 @@ tabs:
               localizable: false
           -
             handle: academic_video_url
-            field: uamsweb_common_video.video_url
+            field: aether-shared::uamsweb_common_video.video_url
             config:
               display: 'Academic Featured Video'
               instructions: 'Choose a video from the UAMS YouTube or Vimeo accounts that showcases this individual in their academic role. Make sure to include the full URL, starting with <code>https://</code>.'
@@ -588,7 +588,7 @@ tabs:
               localizable: false
           -
             handle: research_video_url
-            field: uamsweb_common_video.video_url
+            field: aether-shared::uamsweb_common_video.video_url
             config:
               display: 'Research Featured Video'
               instructions: 'Choose a video from the UAMS YouTube or Vimeo accounts that showcases this individual in their research role. Make sure to include the full URL, starting with <code>https://</code>.'
@@ -604,7 +604,7 @@ tabs:
               localizable: false
           -
             handle: institutional_video_url
-            field: uamsweb_common_video.video_url
+            field: aether-shared::uamsweb_common_video.video_url
             config:
               display: 'Institutional Featured Video'
               instructions: 'Choose a video from the UAMS YouTube or Vimeo accounts that showcases this individual in their institutional role. Make sure to include the full URL, starting with <code>https://</code>.'
@@ -635,31 +635,31 @@ tabs:
         fields:
           -
             handle: email
-            field: uamsweb_common_contact.email_address
+            field: aether-shared::uamsweb_common_contact.email_address
             config:
               localizable: false
               instructions: 'Contact email'
           -
             handle: telephone
-            field: uamsweb_common_contact.phone
+            field: aether-shared::uamsweb_common_contact.phone
             config:
               display: 'Office Phone Number'
               localizable: false
           -
             handle: mitel_extension
-            field: uamsweb_common_contact.mitel_extension
+            field: aether-people::uamsweb_common_contact.mitel_extension
             config:
               display: 'Office Mitel Extension'
               localizable: false
           -
             handle: telephone_mobile
-            field: uamsweb_common_contact.phone
+            field: aether-shared::uamsweb_common_contact.phone
             config:
               display: 'Mobile Phone Number'
               localizable: false
           -
             handle: fax
-            field: uamsweb_common_contact.phone
+            field: aether-shared::uamsweb_common_contact.phone
             config:
               display: 'Office Fax Number'
               localizable: false
@@ -679,7 +679,7 @@ tabs:
         fields:
           -
             handle: clinical_profile_url
-            field: uamsweb_common.url
+            field: aether-shared::uamsweb_common.url
             config:
               display: 'UAMS Health Provider Profile URL'
               localizable: false
@@ -808,7 +808,7 @@ tabs:
               localizable: false
           -
             handle: resident_chief_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Chief Resident?'
               localizable: false
@@ -868,7 +868,7 @@ tabs:
         fields:
           -
             handle: clinical_role_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Clinical Role?'
               localizable: false
@@ -878,7 +878,7 @@ tabs:
                 - sometimes
           -
             handle: direct_patient_care_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Direct Patient Care?'
               localizable: false
@@ -890,7 +890,7 @@ tabs:
                 - sometimes
           -
             handle: appointments_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Scheduled Appointments?'
               localizable: false
@@ -903,7 +903,7 @@ tabs:
                 direct_patient_care_query: 'equals true'
           -
             handle: appointments_individual_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Patients Appointed to the Individual Person?'
               localizable: false
@@ -917,7 +917,7 @@ tabs:
                 appointments_query: 'equals true'
           -
             handle: clinical_profile_disable_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Disable Clinical Provider Profile?'
               localizable: false
@@ -940,7 +940,7 @@ tabs:
         fields:
           -
             handle: npi_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Does the person have a National Provider Identifier (NPI)?'
               localizable: false
@@ -971,7 +971,7 @@ tabs:
                 npi_query: 'equals true'
           -
             handle: epic_ser_id_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Does the person have a UAMS Health Epic SER ID?'
               localizable: false
@@ -997,7 +997,7 @@ tabs:
                 epic_ser_id_query: 'equals true'
           -
             handle: clinical_focus
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'Clinical Focus'
               buttons:
@@ -1020,7 +1020,7 @@ tabs:
         fields:
           -
             handle: accepting_patients_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is the person accepting new patients?'
               localizable: false
@@ -1034,7 +1034,7 @@ tabs:
                 appointments_individual_query: 'equals true'
           -
             handle: referral_required
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Does the person require a referral for new patients?'
               localizable: false
@@ -1049,7 +1049,7 @@ tabs:
                 accepting_patients_query: 'equals true'
           -
             handle: second_opinions_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Does the person offer second opinions?'
               localizable: false
@@ -1103,7 +1103,7 @@ tabs:
         fields:
           -
             handle: primary_care_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is the person a primary care provider?'
               localizable: false
@@ -1320,7 +1320,7 @@ tabs:
         fields:
           -
             handle: profile_page_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Create a profile page for this person?'
               localizable: false

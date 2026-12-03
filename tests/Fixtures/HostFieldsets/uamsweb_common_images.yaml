@@ -1,10 +1,38 @@
 title: 'uamsweb_common_images (stand-in for the host fieldset)'
 fields:
   -
-    handle: image_1200x1600_3_4_recommended
+    handle: caption
     field:
       type: text
   -
-    handle: image_1200x675_16_9_recommended
+    handle: image
+    field:
+      type: text
+  -
+    handle: image_1920x1080
+    field:
+      type: text
+  -
+    handle: image_1920x720
+    field:
+      type: text
+  -
+    handle: image_1920x960
+    field:
+      type: text
+  -
+    handle: image_455x256
+    field:
+      type: text
+  -
+    handle: image_alt_text_override
+    field:
+      type: text
+  -
+    handle: portrait
+    field:
+      type: text
+  -
+    handle: portrait_wide
     field:
       type: text

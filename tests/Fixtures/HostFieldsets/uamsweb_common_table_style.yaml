@@ -1,0 +1,14 @@
+title: 'uamsweb_common_table_style (stand-in for the host fieldset)'
+fields:
+  -
+    handle: fixed_width_table_cells
+    field:
+      type: text
+  -
+    handle: row_hover_highlighting
+    field:
+      type: text
+  -
+    handle: striped
+    field:
+      type: text

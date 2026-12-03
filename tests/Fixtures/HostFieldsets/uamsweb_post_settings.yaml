@@ -1,0 +1,6 @@
+title: 'uamsweb_post_settings (stand-in for the host fieldset)'
+fields:
+  -
+    handle: hide_creator_query
+    field:
+      type: text

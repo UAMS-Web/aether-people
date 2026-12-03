@@ -1,0 +1,9 @@
+title: 'UAMSWeb Common Reusable Fields, Contact Information'
+fields:
+  -
+    handle: mitel_extension
+    field:
+      type: text
+      display: 'UAMS Mitel Extension'
+      replicator_preview: false
+      localizable: false

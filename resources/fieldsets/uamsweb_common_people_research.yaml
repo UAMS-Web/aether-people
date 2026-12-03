@@ -58,7 +58,7 @@ fields:
       localizable: false
   -
     handle: research_profile_url
-    field: uamsweb_common.url
+    field: aether-shared::uamsweb_common.url
     config:
       display: 'UAMS Research Profile URL'
       instructions: |-

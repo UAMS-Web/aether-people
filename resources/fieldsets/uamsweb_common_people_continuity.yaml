@@ -2,7 +2,7 @@ title: 'UAMSWeb Common Reusable Fields, People, Continuity of Care'
 fields:
   -
     handle: clinical_separated_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: Separated
       default: false

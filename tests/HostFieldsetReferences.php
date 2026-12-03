@@ -25,6 +25,9 @@ final class HostFieldsetReferences
         $files = [
             ...glob("{$root}/resources/fieldsets/*.yaml") ?: [],
             ...glob("{$root}/resources/collection-blueprints/*/*.yaml") ?: [],
+            // The page builder's fieldsets the add-on imports read host fieldsets by bare handle too, until the page builder
+            // points them at `aether-shared::`; its tests resolve them against these stand-ins
+            ...glob("{$root}/vendor/uams-web/aether-page-builder/resources/fieldsets/*.yaml") ?: [],
         ];
 
         $references = [];

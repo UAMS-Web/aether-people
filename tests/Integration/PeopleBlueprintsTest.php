@@ -56,13 +56,24 @@ it('reads each collection blueprint from the add-on directory', function (string
         ->and(ServiceProvider::collectionBlueprintPath($collection))->toBe($registered);
 })->with(ServiceProvider::COLLECTION_BLUEPRINT_DIRECTORIES);
 
-it('serves every person-only fieldset under the add-on namespace', function (string $handle): void {
-    expect(Fieldset::find("aether-people::{$handle}"))->not->toBeNull()
-        ->and(Fieldset::find($handle))->toBeNull();
+it('serves every add-on fieldset under the add-on namespace', function (string $handle): void {
+    expect(Fieldset::find("aether-people::{$handle}"))->not->toBeNull();
 })->with(fn (): array => array_map(
     fn (string $path): string => basename($path, '.yaml'),
     glob(__DIR__.'/../../resources/fieldsets/*.yaml') ?: [],
 ));
+
+it('serves no person-only fieldset from the host', function (string $handle): void {
+    expect(Fieldset::find($handle))->toBeNull();
+})->with(fn (): array => array_values(array_filter(
+    array_map(
+        fn (string $path): string => basename($path, '.yaml'),
+        glob(__DIR__.'/../../resources/fieldsets/*.yaml') ?: [],
+    ),
+    // These three carry the fields moved in from the host's fieldsets of the same names (UAMS-Web/aether-people#226), so
+    // the host serves a fieldset of that handle until it deletes the moved fields
+    fn (string $handle): bool => ! in_array($handle, ['uamsweb_common_contact', 'uamsweb_common_fad', 'uamsweb_common_images'], true),
+)));
 
 /**
  * The person blueprint, as the people collection serves it.

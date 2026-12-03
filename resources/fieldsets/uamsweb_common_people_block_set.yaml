@@ -149,7 +149,7 @@ fields:
       localizable: false
   -
     handle: entry_link_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Link to single profiles?'
       default: false
@@ -185,7 +185,7 @@ fields:
         - sometimes
   -
     handle: entry_link_target
-    field: uamsweb_common_link.new_window_query
+    field: aether-shared::uamsweb_common_link.new_window_query
     config:
       validate:
         - required

@@ -19,7 +19,7 @@ beforeEach(function (): void {
     app(FieldsetRepository::class)->setDirectory(__DIR__.'/../Fixtures/HostFieldsets');
 });
 
-it('resolves every field the add-on files take from an aether-people fieldset', function (string $reference): void {
+it('resolves every field the add-on files take from an aether-people or aether-shared fieldset', function (string $reference): void {
     expect(app(FieldRepository::class)->find($reference))->not->toBeNull();
 })->with(function (): array {
     // Collect every namespaced field reference in the add-on's fieldsets and blueprints
@@ -29,7 +29,7 @@ it('resolves every field the add-on files take from an aether-people fieldset', 
     ];
     $references = [];
     foreach ($files as $file) {
-        preg_match_all('/^\s+field: (aether-people::[A-Za-z0-9_]+\.[A-Za-z0-9_]+)\s*$/m', (string) file_get_contents($file), $matches);
+        preg_match_all('/^\s+field: (aether-(?:people|shared)::[A-Za-z0-9_]+\.[A-Za-z0-9_]+)\s*$/m', (string) file_get_contents($file), $matches);
         $references = [...$references, ...$matches[1]];
     }
 
@@ -38,6 +38,7 @@ it('resolves every field the add-on files take from an aether-people fieldset', 
 
 it('finds no field a namespaced fieldset lacks, so the check above can fail', function (): void {
     expect(app(FieldRepository::class)->find('aether-people::uamsweb_common_people_name.not_a_field'))->toBeNull()
+        ->and(app(FieldRepository::class)->find('aether-shared::uamsweb_common.not_a_field'))->toBeNull()
         ->and(app(FieldRepository::class)->find('aether-people::not_a_fieldset.first_name'))->toBeNull();
 });
 
