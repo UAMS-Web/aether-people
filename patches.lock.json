@@ -1,5 +1,5 @@
 {
-    "_hash": "40dc9fb30137545f572482ab18cbf2bf585f6ae6ff84132ae87390c7e4c48eea",
+    "_hash": "793c1e08d096cd2cb035fa26a38336a50f49583fdcd8cf7722496bb631e72366",
     "patches": {
         "pestphp/pest-plugin-mutate": [
             {
@@ -137,18 +137,6 @@
                 "description": "Run a mutant child again when it times out once, and score a timeout only when the second attempt times out too, so a transient slowdown of the machine cannot keep --min=100 out of reach (temporary; see UAMS-Web/patches-pest-plugin-mutate#30)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-mutant-timeout-retry.patch",
                 "sha256": "2516b97553a04990fbdfd51a2651b7dc24e372f885d9ebd2f247742f2fa94f19",
-                "depth": 1,
-                "extra": {
-                    "provenance": "patches-file:patches.json"
-                }
-            }
-        ],
-        "orchestra/testbench-core": [
-            {
-                "package": "orchestra/testbench-core",
-                "description": "Give each parallel test worker its own service manifest (temporary; see UAMS-Web/patches-orchestra-testbench-core#1)",
-                "url": "vendor/uams-web/patches-orchestra-testbench-core/patches/testbench-parallel-services-manifest.patch",
-                "sha256": "8ebdb49bf31fa48b5a9e0b815d2133ab5d7a8155f1b22df340cf8207cef9c6f1",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
