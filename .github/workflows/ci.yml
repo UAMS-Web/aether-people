@@ -64,7 +64,8 @@ jobs:
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.23.1
     with:
       linux-only: true
-      mutate-paths: src/Fieldtypes/TextPhoneticPair.php
+      mutate-paths: src/Fieldtypes/TextPhoneticPair.php src/Fieldtypes/PersonNameDisplayFormat.php
+      mutate-shards: 2
       mutate-timeout-minutes: 360
       # The weekly full pass takes its own timeout, which the pull-request value above does not touch. The
       # first scheduled run was cancelled at the 180-minute default (#43); a full pass then took 224 minutes,
