@@ -74,7 +74,7 @@ it("answers resolveLeadership() with the roster computeds' leadership collection
 });
 
 it('returns leadership only from the bound lookup, and the fuller roster from resolvePeople()', function (): void {
-    $organization = Mockery::mock(Entry::class);
+    $organization = mustBe(Entry::class, Mockery::mock(Entry::class), 'the mocked organization');
     $leader = Mockery::mock(Entry::class);
     $member = Mockery::mock(Entry::class);
     $leadership = new EntryCollection([$leader]);
