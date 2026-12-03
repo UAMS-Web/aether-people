@@ -1,4 +1,4 @@
-Written against v0.10.0.
+Written against v0.11.0.
 
 Where the add-on is developed and how to report a problem.
 
