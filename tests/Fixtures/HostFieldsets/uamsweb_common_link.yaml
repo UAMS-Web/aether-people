@@ -1,6 +1,18 @@
 title: 'uamsweb_common_link (stand-in for the host fieldset)'
 fields:
   -
+    handle: link_description
+    field:
+      type: text
+  -
+    handle: link_text
+    field:
+      type: text
+  -
+    handle: link_url
+    field:
+      type: text
+  -
     handle: new_window_query
     field:
       type: text

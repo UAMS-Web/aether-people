@@ -171,7 +171,7 @@ fields:
       create: false
   -
     handle: language
-    field: uamsweb_common.language
+    field: aether-shared::uamsweb_common.language
     config:
       default:
         - en

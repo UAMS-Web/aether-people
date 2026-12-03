@@ -1,0 +1,46 @@
+title: 'uamsweb_common_table_features (stand-in for the host fieldset)'
+fields:
+  -
+    handle: column_filter_columns
+    field:
+      type: text
+  -
+    handle: column_filter_enable
+    field:
+      type: text
+  -
+    handle: horizontal_scroll_enable
+    field:
+      type: text
+  -
+    handle: info_enable
+    field:
+      type: text
+  -
+    handle: pagination_change_enable
+    field:
+      type: text
+  -
+    handle: pagination_count
+    field:
+      type: text
+  -
+    handle: pagination_enable
+    field:
+      type: text
+  -
+    handle: responsive_stack_breakpoint
+    field:
+      type: text
+  -
+    handle: responsive_stack_enable
+    field:
+      type: text
+  -
+    handle: search_enable
+    field:
+      type: text
+  -
+    handle: sorting_enable
+    field:
+      type: text

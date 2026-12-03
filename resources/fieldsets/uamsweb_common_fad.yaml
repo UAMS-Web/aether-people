@@ -1,0 +1,45 @@
+title: 'UAMSWeb Common Reusable Fields, Find-a-Doc'
+fields:
+  -
+    handle: service_line
+    field:
+      type: entries
+      display: 'UAMS Health Service Line'
+      instructions: 'If the entity does not belong to a UAMS Health service line, select the relevant option that begins with "None."'
+      max_items: 1
+      create: false
+      collections:
+        - organizations
+      query_scopes:
+        - entries_by_organization_role_service_line
+      select_across_sites: true
+      replicator_preview: false
+      localizable: false
+  -
+    handle: clinical_specializations
+    field:
+      type: entries
+      display: 'Clinical Specialization'
+      instructions: |-
+        Select a provider classification or specialization from the Health Care Provider Taxonomy Code Set that matches / is relevant this entity. This will be used in the MedicalCode Schema.org type.
+
+        For information on the Health Care Provider Taxonomy Code Set, visit <a href='https://taxonomy.nucc.org/' target='_blank'>https://taxonomy.nucc.org/</a>.
+
+        To easily select the proper item, copy the 10-character code for the desired taxonomy item, paste it into this input, and select the item that is returned.
+
+        For information on the MedicalCode Schema.org type, visit <a href='https://schema.org/MedicalCode' target='_blank'>https://schema.org/MedicalCode</a>.
+      replicator_preview: false
+      create: false
+      collections:
+        - clinical_specializations
+      localizable: false
+      search_index: clinical_specializations
+      select_across_sites: true
+  -
+    handle: podcast_guest_name_uams_health_talk
+    field:
+      type: text
+      display: 'UAMS Health Talk Podcast Guest Name'
+      instructions: 'Include a single guest name as listed in the "Guests" dropdown of the embedded player on https://uamshealth.com/podcast/.'
+      replicator_preview: false
+      localizable: false

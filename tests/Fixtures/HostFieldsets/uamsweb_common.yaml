@@ -1,26 +1,42 @@
 title: 'uamsweb_common (stand-in for the host fieldset)'
 fields:
   -
+    handle: align_image
+    field:
+      type: text
+  -
+    handle: align_other
+    field:
+      type: text
+  -
     handle: article
     field:
       type: text
   -
-    handle: bard_simple_lists_links
+    handle: bard_simple
     field:
       type: text
   -
-    handle: excerpt
+    handle: files
     field:
       type: text
   -
-    handle: language
+    handle: form
+    field:
+      type: text
+  -
+    handle: heading_level
+    field:
+      type: text
+  -
+    handle: import_wordpress_notes
+    field:
+      type: text
+  -
+    handle: taxonomy_query_modifiers
     field:
       type: text
   -
     handle: true_false
-    field:
-      type: text
-  -
-    handle: url
     field:
       type: text

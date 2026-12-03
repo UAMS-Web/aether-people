@@ -5,10 +5,10 @@ fields:
     field:
       type: text
   -
-    handle: mitel_extension
+    handle: phone
     field:
       type: text
   -
-    handle: phone
+    handle: sms_phone_type_group_required
     field:
       type: text

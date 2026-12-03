@@ -1,0 +1,13 @@
+title: 'UAMSWeb Common Reusable Fields, Images'
+fields:
+  -
+    handle: image_1200x1600_3_4_recommended
+    field:
+      max_files: 1
+      container: images
+      type: assets
+      display: 'Image, Min 1200x1600 and 3:4 aspect ratio'
+      instructions: 'Recommended image dimensions: 2400x3200. Minimum image dimensions: 1200x1600. Recommended aspect ratio: 3:4.'
+      validate:
+        - 'dimensions:min_width=1200,min_height=1600'
+      localizable: false
