@@ -1,4 +1,4 @@
-Written against v0.8.0.
+Written against v0.10.0.
 
 One page per area of the add-on. Each opens with what the area is for and lists every option, value or message it has.
 

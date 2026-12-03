@@ -1,4 +1,4 @@
-Written against v0.8.0.
+Written against v0.10.0.
 
 The add-on boots without a host binding, and refuses a missing one by name the first time it is needed. This page lists what the host application supplies. The decision behind it is recorded in the [decision log](https://github.com/UAMS-Web/aether-people/blob/main/docs/DECISIONS.md).
 
