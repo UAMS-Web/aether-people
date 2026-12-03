@@ -89,9 +89,12 @@ it('returns leadership only from the bound lookup, and the fuller roster from re
 
     $lookup = app()->make(DepartmentHubPeopleLookup::class);
 
+    $leadershipResult = $lookup->resolveLeadership($organization);
+    $peopleResult = $lookup->resolvePeople($organization);
+
     expect($lookup)->toBeInstanceOf(DepartmentHubPeopleRoster::class)
-        ->and($lookup->resolveLeadership($organization))->toBe($leadership)
-        ->and($lookup->resolveLeadership($organization))->toHaveCount(1)
-        ->and($lookup->resolvePeople($organization))->toBe($people)
-        ->and($lookup->resolvePeople($organization))->toHaveCount(2);
+        ->and($leadershipResult)->toBe($leadership)
+        ->and($leadershipResult)->toHaveCount(1)
+        ->and($peopleResult)->toBe($people)
+        ->and($peopleResult)->toHaveCount(2);
 });
