@@ -16,6 +16,8 @@ All contracts are in `UAMSWeb\Aether\People\Contracts`.
 
 `PublicationCitations` is bound with `bindIf`, so the host's own binding replaces the add-on's refusing default. The add-on binds `EntryPolicy` to its `ScopedEntryPolicy`.
 
+The add-on registers `PersonEntry` as the entry class of the `people` collection, under the handle `people.collection` names, on the `uams-web/aether-shared` `EntryClassRegistry`. A host that builds each collection's entries from that registry builds `people` entries as `PersonEntry` without registering the class itself.
+
 `MissingHostBindingException` reads: "The add-on needs a host binding for `<contract>`, and none is bound. Bind it in the host."
 
 The add-on includes `RedirectsGlobalWriter`, an implementation of `MergeRedirectWriter` that appends rows to the `redirects` global set, one localization per site. It is not bound by default; a host binds it, or its own writer, in a service provider.
