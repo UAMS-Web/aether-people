@@ -9,6 +9,7 @@ use UAMSWeb\Aether\People\ComputedFields\DepartmentHub\DepartmentHubPeopleComput
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubPeopleRoster;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubResolver;
+use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
 
 uses(MockeryPHPUnitIntegration::class);
 
