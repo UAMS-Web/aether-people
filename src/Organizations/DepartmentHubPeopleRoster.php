@@ -58,4 +58,16 @@ final readonly class DepartmentHubPeopleRoster implements DepartmentHubPeopleLoo
     {
         return $this->roster->resolvePeople($organization);
     }
+
+    /**
+     * The people holding a mapped leadership role in an organization, a narrower roster than `resolvePeople()`.
+     *
+     * @param  Entry  $organization  The organization returned by `organization()`.
+     * @return EntryCollection<int, Entry> The leadership `people` entries.
+     */
+    #[\Override]
+    public function resolveLeadership(Entry $organization): EntryCollection
+    {
+        return $this->roster->resolveLeadership($organization);
+    }
 }
