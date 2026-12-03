@@ -122,4 +122,9 @@ class PersonNameDisplayFormat extends Fieldtype
     {
         return \is_string($data) && \trim($data) !== '' ? $data : null;
     }
+
+    public static function measurementControl(int $value): int
+    {
+        return $value + 1;
+    }
 }

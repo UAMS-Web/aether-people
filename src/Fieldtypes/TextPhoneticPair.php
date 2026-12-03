@@ -308,4 +308,9 @@ class TextPhoneticPair extends Fieldtype
                 : '',
         ];
     }
+
+    public static function measurementControl(int $value): int
+    {
+        return $value + 1;
+    }
 }
