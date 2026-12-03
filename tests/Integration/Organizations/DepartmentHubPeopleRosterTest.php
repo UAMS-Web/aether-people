@@ -55,3 +55,42 @@ it("answers resolvePeople() with the roster computeds' collection", function ():
 
     expect($roster->resolvePeople(mustBe(Entry::class, $organization, 'the mocked organization')))->toBe($people);
 });
+
+it("answers resolveLeadership() with the roster computeds' leadership collection", function (): void {
+    $organization = Mockery::mock(Entry::class);
+    $leadership = new EntryCollection([Mockery::mock(Entry::class)]);
+
+    $computed = Mockery::mock(DepartmentHubPeopleComputedValues::class);
+    $computed->shouldReceive('resolveLeadership')->once()->with($organization)->andReturn($leadership);
+    $computed->shouldNotReceive('resolvePeople');
+
+    $roster = new DepartmentHubPeopleRoster(
+        mustBe(DepartmentHubResolver::class, Mockery::mock(DepartmentHubResolver::class), 'the mocked hub resolver'),
+        mustBe(DepartmentHubPeopleComputedValues::class, $computed, 'the mocked roster computeds'),
+    );
+
+    expect($roster->resolveLeadership(mustBe(Entry::class, $organization, 'the mocked organization')))->toBe($leadership);
+});
+
+it('returns leadership only from the bound lookup, and the fuller roster from resolvePeople()', function (): void {
+    $organization = Mockery::mock(Entry::class);
+    $leader = Mockery::mock(Entry::class);
+    $member = Mockery::mock(Entry::class);
+    $leadership = new EntryCollection([$leader]);
+    $people = new EntryCollection([$leader, $member]);
+
+    $computed = Mockery::mock(DepartmentHubPeopleComputedValues::class);
+    $computed->shouldReceive('resolveLeadership')->once()->with($organization)->andReturn($leadership);
+    $computed->shouldReceive('resolvePeople')->once()->with($organization)->andReturn($people);
+
+    app()->instance(DepartmentHubResolver::class, Mockery::mock(DepartmentHubResolver::class));
+    app()->instance(DepartmentHubPeopleComputedValues::class, $computed);
+
+    $lookup = app()->make(DepartmentHubPeopleLookup::class);
+
+    expect($lookup)->toBeInstanceOf(DepartmentHubPeopleRoster::class)
+        ->and($lookup->resolveLeadership($organization))->toBe($leadership)
+        ->and($lookup->resolveLeadership($organization))->toHaveCount(1)
+        ->and($lookup->resolvePeople($organization))->toBe($people)
+        ->and($lookup->resolvePeople($organization))->toHaveCount(2);
+});
