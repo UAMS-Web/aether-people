@@ -29,6 +29,7 @@ computeds
 crna
 cweagans
 deptweb
+esac
 esummary
 exposable
 externship
@@ -37,11 +38,15 @@ fieldtype
 fieldtypes
 freehtml
 frontmatter
+gsub
 headshot
 healthevet
 hlth
 idhi
 innv
+inrun
+inscore
+intests
 isco
 Larastan
 laravel
@@ -56,7 +61,9 @@ oneil
 orcid
 Packagist
 paratest
+PATHEXT
 PCOV
+perfile
 pestphp
 phpcs
 phpstan
