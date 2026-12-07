@@ -9425,16 +9425,16 @@
         },
         {
             "name": "uams-web/aether-enums",
-            "version": "v0.2.2",
+            "version": "v0.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-enums.git",
-                "reference": "0e6a4ba6301c8e3a22664ad1cec9a0bc09103658"
+                "reference": "d62b7e85e61d08a62ad1e597d9b0da503eeaae73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-enums/zipball/0e6a4ba6301c8e3a22664ad1cec9a0bc09103658",
-                "reference": "0e6a4ba6301c8e3a22664ad1cec9a0bc09103658",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-enums/zipball/d62b7e85e61d08a62ad1e597d9b0da503eeaae73",
+                "reference": "d62b7e85e61d08a62ad1e597d9b0da503eeaae73",
                 "shasum": ""
             },
             "require": {
@@ -9447,6 +9447,7 @@
                 "driftingly/rector-laravel": "^2.6",
                 "larastan/larastan": "^3.13",
                 "laravel/pint": "^1.32",
+                "orchestra/pest-plugin-testbench": "^5.1",
                 "orchestra/testbench": "^11.3",
                 "pestphp/pest": "^5.3",
                 "pestphp/pest-plugin-phpstan": "^5.2",
@@ -9495,20 +9496,21 @@
                 "issues": "https://github.com/UAMS-Web/aether-enums/issues",
                 "source": "https://github.com/UAMS-Web/aether-enums"
             },
-            "time": "2026-11-24T22:57:33+00:00"
+            "time": "2026-12-03T18:52:07+00:00",
+            "published-time": "2026-12-03T21:09:47+00:00"
         },
         {
             "name": "uams-web/aether-fieldtypes",
-            "version": "v0.5.0",
+            "version": "v0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-fieldtypes.git",
-                "reference": "5b26ec47fe1c21452de8a6f6b9b5f4aab7d21933"
+                "reference": "2a7d3c64319b0cc157d621d31e97ac35d98361f0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/5b26ec47fe1c21452de8a6f6b9b5f4aab7d21933",
-                "reference": "5b26ec47fe1c21452de8a6f6b9b5f4aab7d21933",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/2a7d3c64319b0cc157d621d31e97ac35d98361f0",
+                "reference": "2a7d3c64319b0cc157d621d31e97ac35d98361f0",
                 "shasum": ""
             },
             "require": {
@@ -9529,7 +9531,7 @@
                 "phpstan/phpstan-mockery": "^2.0",
                 "rector/rector": "^2.7",
                 "uams-web/aether-form-settings": "^0.5",
-                "uams-web/patches-orchestra-testbench-core": "^1.1.0",
+                "uams-web/patches-orchestra-testbench-core": "^1.3.0",
                 "uams-web/patches-pest-plugin-mutate": "^1.4.0"
             },
             "suggest": {
@@ -9578,21 +9580,97 @@
                 "issues": "https://github.com/UAMS-Web/aether-fieldtypes/issues",
                 "source": "https://github.com/UAMS-Web/aether-fieldtypes"
             },
-            "time": "2026-12-03T12:13:13+00:00",
-            "published-time": "2026-12-03T12:17:00+00:00"
+            "time": "2026-12-03T17:33:07+00:00",
+            "published-time": "2026-12-03T17:33:50+00:00"
         },
         {
-            "name": "uams-web/aether-page-builder",
-            "version": "v0.4.1",
+            "name": "uams-web/aether-geography",
+            "version": "v0.1.2",
             "source": {
                 "type": "git",
-                "url": "https://github.com/UAMS-Web/aether-page-builder.git",
-                "reference": "fe0f43547abd65f92dd55ddc92741a60dedcb82d"
+                "url": "https://github.com/UAMS-Web/aether-geography.git",
+                "reference": "da9666352ca85679ef6ccf7027554f5cba4fd199"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/fe0f43547abd65f92dd55ddc92741a60dedcb82d",
-                "reference": "fe0f43547abd65f92dd55ddc92741a60dedcb82d",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-geography/zipball/da9666352ca85679ef6ccf7027554f5cba4fd199",
+                "reference": "da9666352ca85679ef6ccf7027554f5cba4fd199",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "statamic/cms": "^6.35"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "driftingly/rector-laravel": "^2.6",
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.32",
+                "orchestra/pest-plugin-testbench": "^5.1",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "rector/rector": "^2.7",
+                "uams-web/patches-orchestra-testbench-core": "^1.3.0",
+                "uams-web/patches-pest-plugin-mutate": "^1.4.0",
+                "uams-web/patches-statamic-cms": "1.4"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UAMSWeb\\Aether\\Geography\\ServiceProvider"
+                    ]
+                },
+                "statamic": {
+                    "name": "Aether Geography",
+                    "description": "Statamic add-on for the Aether ecosystem: serves the geographic_locations collection's blueprint and the uamsweb_creativework_location fieldset, so hosts share one definition of a location."
+                },
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\Geography\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "Statamic add-on for the Aether ecosystem: serves the geographic_locations collection's blueprint and the uamsweb_creativework_location fieldset, so hosts share one definition of a location.",
+            "homepage": "https://github.com/UAMS-Web/aether-geography",
+            "keywords": [
+                "statamic",
+                "statamic-addon"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-geography/issues",
+                "source": "https://github.com/UAMS-Web/aether-geography"
+            },
+            "time": "2026-12-07T01:16:34+00:00",
+            "published-time": "2026-12-07T01:19:42+00:00"
+        },
+        {
+            "name": "uams-web/aether-page-builder",
+            "version": "v0.5.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-page-builder.git",
+                "reference": "5479778c0d49bbaeede85bb77e61a1f4f3982158"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/5479778c0d49bbaeede85bb77e61a1f4f3982158",
+                "reference": "5479778c0d49bbaeede85bb77e61a1f4f3982158",
                 "shasum": ""
             },
             "require": {
@@ -9611,7 +9689,7 @@
                 "pestphp/pest": "^5.3",
                 "pestphp/pest-plugin-phpstan": "^5.2",
                 "rector/rector": "^2.7",
-                "uams-web/patches-orchestra-testbench-core": "^1.2.0",
+                "uams-web/patches-orchestra-testbench-core": "^1.3.0",
                 "uams-web/patches-pest-plugin-mutate": "^1.4.0"
             },
             "type": "statamic-addon",
@@ -9655,28 +9733,29 @@
                 "issues": "https://github.com/UAMS-Web/aether-page-builder/issues",
                 "source": "https://github.com/UAMS-Web/aether-page-builder"
             },
-            "time": "2026-12-03T13:26:18+00:00",
-            "published-time": "2026-12-03T13:28:05+00:00"
+            "time": "2026-12-07T01:33:30+00:00",
+            "published-time": "2026-12-07T01:38:11+00:00"
         },
         {
             "name": "uams-web/aether-shared",
-            "version": "v0.6.0",
+            "version": "v0.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "9323ac701970bc8cc9da73e712bca8c0971deed6"
+                "reference": "0c3d6fdb46c85176ddf651edb042b0246fa9fb11"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/9323ac701970bc8cc9da73e712bca8c0971deed6",
-                "reference": "9323ac701970bc8cc9da73e712bca8c0971deed6",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/0c3d6fdb46c85176ddf651edb042b0246fa9fb11",
+                "reference": "0c3d6fdb46c85176ddf651edb042b0246fa9fb11",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
                 "statamic/cms": "^6.35",
                 "uams-web/aether-enums": ">=0.1 <1.0",
-                "uams-web/aether-fieldtypes": ">=0.3 <1.0"
+                "uams-web/aether-fieldtypes": ">=0.3 <1.0",
+                "uams-web/aether-geography": ">=0.1 <1.0"
             },
             "require-dev": {
                 "cweagans/composer-patches": "^2.0",
@@ -9729,8 +9808,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-05T17:27:35+00:00",
-            "published-time": "2026-12-05T17:28:09+00:00"
+            "time": "2026-12-07T01:24:27+00:00",
+            "published-time": "2026-12-07T01:26:38+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
@@ -11757,24 +11836,24 @@
         },
         {
             "name": "orchestra/testbench",
-            "version": "v11.3.0",
+            "version": "v11.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/orchestral/testbench.git",
-                "reference": "7081895e5bbbdf2fd333fdf34e8ddec6cd4db713"
+                "reference": "c26e25ce940757e2acddbb8b8ca52bcc8878320a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/orchestral/testbench/zipball/7081895e5bbbdf2fd333fdf34e8ddec6cd4db713",
-                "reference": "7081895e5bbbdf2fd333fdf34e8ddec6cd4db713",
+                "url": "https://api.github.com/repos/orchestral/testbench/zipball/c26e25ce940757e2acddbb8b8ca52bcc8878320a",
+                "reference": "c26e25ce940757e2acddbb8b8ca52bcc8878320a",
                 "shasum": ""
             },
             "require": {
                 "composer-runtime-api": "^2.2",
                 "fakerphp/faker": "^1.23",
-                "laravel/framework": "^13.32.0",
+                "laravel/framework": "^13.35.0",
                 "mockery/mockery": "^1.6.10",
-                "orchestra/testbench-core": "^11.5.0",
+                "orchestra/testbench-core": "^11.6.2",
                 "orchestra/workbench": "^11.3.0",
                 "php": "^8.3",
                 "phpunit/phpunit": "^11.5.50|^12.5.8|^13.0.0",
@@ -11806,9 +11885,10 @@
             ],
             "support": {
                 "issues": "https://github.com/orchestral/testbench/issues",
-                "source": "https://github.com/orchestral/testbench/tree/v11.3.0"
+                "source": "https://github.com/orchestral/testbench/tree/v11.3.1"
             },
-            "time": "2026-09-24T07:19:57+00:00"
+            "time": "2026-12-02T14:06:24+00:00",
+            "published-time": "2026-12-02T14:07:07+00:00"
         },
         {
             "name": "orchestra/testbench-core",
