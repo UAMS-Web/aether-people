@@ -958,7 +958,7 @@ tabs:
                 It may also be found by searching for the person in the <a href='https://npiregistry.cms.hhs.gov/search' target='_blank'>NPPES NPI Registry</a>.
           -
             handle: npi
-            field: uamsweb_common_identifiers.npi
+            field: aether-shared::uamsweb_common_identifiers.npi
             config:
               localizable: false
               validate:
@@ -1330,7 +1330,7 @@ tabs:
                 - sometimes
           -
             handle: status_and_visibility
-            field: uamsweb_common_status.status_and_visibility
+            field: aether-shared::uamsweb_common_status.status_and_visibility
             config:
               localizable: false
               options:
@@ -1366,19 +1366,19 @@ tabs:
               localizable: false
           -
             handle: password_protected
-            field: uamsweb_common_status.password_protected
+            field: aether-shared::uamsweb_common_status.password_protected
             config:
               localizable: false
               if:
                 profile_page_query: 'equals true'
           -
             handle: visibility_password
-            field: uamsweb_common_status.visibility_password
+            field: aether-shared::uamsweb_common_status.visibility_password
             config:
               localizable: false
           -
             handle: is_password_hashed
-            field: uamsweb_common_status.is_password_hashed
+            field: aether-shared::uamsweb_common_status.is_password_hashed
             config:
               localizable: false
       -

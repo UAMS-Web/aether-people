@@ -9,10 +9,6 @@ fields:
     field:
       type: text
   -
-    handle: npi
-    field:
-      type: text
-  -
     handle: orcid_id
     field:
       type: text

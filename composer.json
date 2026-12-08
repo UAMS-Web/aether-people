@@ -65,7 +65,7 @@
         "uams-web/aether-enums": ">=0.1 <1.0",
         "uams-web/aether-fieldtypes": ">=0.1 <1.0",
         "uams-web/aether-page-builder": ">=0.1 <1.0",
-        "uams-web/aether-shared": ">=0.4 <1.0"
+        "uams-web/aether-shared": ">=0.8 <1.0"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",
