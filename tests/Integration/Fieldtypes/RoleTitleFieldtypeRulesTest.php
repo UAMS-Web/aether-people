@@ -141,7 +141,8 @@ function roleTitleRulesRoleRule(bool $required): array
 }
 
 it('returns the optional rule map for the default config', function (array $config): void {
-    expect(roleTitleRulesMap(mustBeStringKeyed($config, 'config')))->toBe(roleTitleRulesOptionalMap());
+    // Compare without key order inside a rule: the `Enum` rule's properties change order between `laravel/framework` releases
+    expect(roleTitleRulesMap(mustBeStringKeyed($config, 'config')))->toEqual(roleTitleRulesOptionalMap());
 })->with([
     'default config' => [[]],
     'both structures, optional' => [['enabled_title_structures' => ['structured', 'unstructured']]],
