@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 - [The add-on needs a host binding](#the-add-on-needs-a-host-binding)

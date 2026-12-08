@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 The add-on registers computed fields on the `people` collection. A computed field is derived when the entry is read or indexed and is not stored. The field declarations a blueprint imports are in the `uamsweb_computed_person` fieldset.
 
 The clinical computed fields (`clinical_title`, `appointment_context`, `regions`, `portal` and the others the provider pages read) are registered by `uams-web/aether-clinical`, which also serves the provider lens and the Find a Doc API.

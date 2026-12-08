@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 A group of editors should change only the people linked to their own college, department or service line.
 
 It needs a user group in the host's Control Panel whose blueprint carries the `organizations` field the add-on reads (the field is defined by the host's user group blueprint), and permission to edit user groups.

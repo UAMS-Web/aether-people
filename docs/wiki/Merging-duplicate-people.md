@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 Two or more `people` entries describe the same person, and one should remain with the others redirected to it.
 
 It needs the `merge people entries` permission, and the host must have bound `EntryReferenceRepointer` and `MergeRedirectWriter` (see [Host bindings](Host-bindings.md)).
