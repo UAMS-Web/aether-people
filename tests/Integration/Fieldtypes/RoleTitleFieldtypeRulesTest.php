@@ -39,7 +39,13 @@ function roleTitleRulesFieldtype(array $config = []): RoleTitle
 
 /**
  * A comparable form of one rule: a string as it is, an `in` rule as its string,
- * and any other rule object as its class and property values.
+ * and any other rule object as its class and then its property values, sorted
+ * by property name.
+ *
+ * The sort keeps the shape independent of the order in which a class declares
+ * its properties: Laravel 13.46.0 promoted `Illuminate\Validation\Rules\Enum`'s
+ * `$type` to a constructor property, which moved it from first to last in
+ * reflection order (#267).
  */
 function roleTitleRulesShape(mixed $rule): mixed
 {
@@ -54,13 +60,15 @@ function roleTitleRulesShape(mixed $rule): mixed
     expect($rule)->toBeObject();
 
     /** @var object $rule */
-    $shape = ['class' => $rule::class];
+    $properties = [];
 
     foreach (new ReflectionObject($rule)->getProperties() as $property) {
-        $shape[$property->getName()] = $property->getValue($rule);
+        $properties[$property->getName()] = $property->getValue($rule);
     }
 
-    return $shape;
+    \ksort($properties, \SORT_STRING);
+
+    return ['class' => $rule::class] + $properties;
 }
 
 /**
@@ -99,7 +107,7 @@ function roleTitleRulesOptionalMap(): array
         'rt.occupation.category_code.onet_soc' => ['nullable', 'array'],
         'rt.occupation.category_code.onet_soc.*' => ['nullable', 'string', ['class' => OnetSocOccupationCode::class]],
         'rt.occupation.category_code.isco_08' => ['nullable', 'array'],
-        'rt.occupation.category_code.isco_08.*' => ['nullable', 'string', ['class' => Enum::class, 'type' => Isco08::class, 'validator' => null, 'only' => [], 'except' => []]],
+        'rt.occupation.category_code.isco_08.*' => ['nullable', 'string', ['class' => Enum::class, 'except' => [], 'only' => [], 'type' => Isco08::class, 'validator' => null]],
         'rt.occupational_field.same_as' => ['nullable', 'array'],
         'rt.occupational_field.same_as.*' => ['nullable', 'string', 'url'],
         'rt.occupational_field.category_code' => ['nullable', 'array'],
@@ -121,7 +129,7 @@ function roleTitleRulesOptionalMap(): array
         'rt.hierarchical_modifier' => ['nullable', 'string', 'in:"associate","assistant","'.$none.'"'],
         'rt.object' => ['nullable', 'string', 'in:"department","division","fellowship_program","medical_student_clerkship","residency_program","section","service_line","training","'.$none.'"'],
         'rt.positional_qualifier' => ['nullable', 'string', 'in:"deputy","vice","'.$none.'"'],
-        'rt.role' => ['nullable', 'string', ['class' => RoleTitlePerConfigurationOptionRule::class, 'data' => [], 'parentFieldPath' => 'rt', 'parentFieldMarkedRequired' => false, 'optionSubfieldKey' => 'role']],
+        'rt.role' => ['nullable', 'string', ['class' => RoleTitlePerConfigurationOptionRule::class, 'data' => [], 'optionSubfieldKey' => 'role', 'parentFieldMarkedRequired' => false, 'parentFieldPath' => 'rt']],
         'rt.honorific' => ['nullable', 'string', 'in:"emeritus","emerita","'.$none.'"'],
         'rt.scope.scope_joiner' => ['nullable', 'string', 'required_with:{this}.rt.scope.scope_name', 'in:"for","of","in"', ['class' => RoleTitleScopeJoinerRule::class, 'data' => [], 'parentFieldPath' => 'rt']],
         'rt.scope.scope_article' => ['nullable', 'string', 'in:"the","'.$none.'"'],
@@ -137,7 +145,7 @@ function roleTitleRulesOptionalMap(): array
  */
 function roleTitleRulesRoleRule(bool $required): array
 {
-    return ['nullable', 'string', ['class' => RoleTitlePerConfigurationOptionRule::class, 'data' => [], 'parentFieldPath' => 'rt', 'parentFieldMarkedRequired' => $required, 'optionSubfieldKey' => 'role']];
+    return ['nullable', 'string', ['class' => RoleTitlePerConfigurationOptionRule::class, 'data' => [], 'optionSubfieldKey' => 'role', 'parentFieldMarkedRequired' => $required, 'parentFieldPath' => 'rt']];
 }
 
 it('returns the optional rule map for the default config', function (array $config): void {
