@@ -1,4 +1,4 @@
-Written against v0.11.1.
+Written against v0.12.0.
 
 Two or more `people` entries describe the same person, and one should remain with the others redirected to it.
 
