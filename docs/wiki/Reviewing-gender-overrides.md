@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 An editor changed a person's `gender` after Workday supplied a different value, and someone with edit access decides whether the override stands.
 
 It needs the `edit people entries` permission.

@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 `uams-web/aether-people` is a Statamic add-on for UAMS sites. It holds the `people` collection and its blueprints, the lenses that render one canonical person differently on each site, the fieldtypes for names and role titles, and the tools editors use to keep the collection clean.
 
 This wiki holds the documentation: a walkthrough, guides by task, the reference and troubleshooting. The [README](https://github.com/UAMS-Web/aether-people#readme) keeps the requirements and installation.

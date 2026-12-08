@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 The collections, blueprints and fieldsets the add-on serves. Field-level help text lives in the blueprint and fieldset files themselves (`resources/collection-blueprints/` and `resources/fieldsets/`), where the Control Panel reads it, so this page maps the structure and does not repeat it.
 
 ## Where they come from

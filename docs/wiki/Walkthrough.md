@@ -1,5 +1,3 @@
-Written against v0.12.0.
-
 By the end of this page a researcher has a public profile page at `/researcher/<slug>`, and you will have seen the checks that decide whether that page appears.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-people#installation)) in a Statamic 6 site that has the `people` collection, and that you can edit people entries in the Control Panel.
