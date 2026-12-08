@@ -1,4 +1,4 @@
-Written against v0.11.1.
+Written against v0.12.0.
 
 The add-on registers computed fields on the `people` collection. A computed field is derived when the entry is read or indexed and is not stored. The field declarations a blueprint imports are in the `uamsweb_computed_person` fieldset.
 

@@ -1,4 +1,4 @@
-Written against v0.11.1.
+Written against v0.12.0.
 
 The Antlers tag the add-on registers. Statamic discovers it from `src/Tags/`. The clinical modifiers and query scope moved to `uams-web/aether-clinical`.
 
