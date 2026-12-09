@@ -1,6 +1,0 @@
-title: 'uamsweb_common_identifiers (stand-in for the host fieldset)'
-fields:
-  -
-    handle: pubmed_author_id
-    field:
-      type: text
