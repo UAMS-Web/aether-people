@@ -65,10 +65,32 @@ it('serves every add-on fieldset under the add-on namespace', function (string $
 
 it('serves no person-only fieldset from the host', function (string $handle): void {
     expect(Fieldset::find($handle))->toBeNull();
-})->with(fn (): array => array_map(
-    fn (string $path): string => basename($path, '.yaml'),
-    glob(__DIR__.'/../../resources/fieldsets/*.yaml') ?: [],
-));
+})->with(fn (): array => array_values(array_diff(
+    array_map(
+        fn (string $path): string => basename($path, '.yaml'),
+        glob(__DIR__.'/../../resources/fieldsets/*.yaml') ?: [],
+    ),
+    // The host keeps a fieldset of this name for the identifiers it reaches itself, so only
+    // the person-only fields are served here (UAMS-Web/uams-statamic#1877)
+    ['uamsweb_common_identifiers'],
+)));
+
+it('serves the person-only identifier fields, and no other identifier, from the add-on', function (): void {
+    $handles = Fieldset::find('aether-people::uamsweb_common_identifiers')?->fields()->all()->keys()->all();
+
+    expect($handles)->toBe([
+        'orcid_id',
+        'researcherid',
+        'scopus_author_id',
+        'google_scholar_author_id',
+        'pmid',
+        'epic_ser_id',
+        'workday_universal_id',
+        'workday_employee_id',
+        'workday_contingent_worker_id',
+        'workday_student_id',
+    ]);
+});
 
 /**
  * The person blueprint, as the people collection serves it.
