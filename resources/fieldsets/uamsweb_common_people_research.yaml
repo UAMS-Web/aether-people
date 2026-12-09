@@ -113,7 +113,7 @@ fields:
               fields:
                 -
                   handle: pmid
-                  field: uamsweb_common_identifiers.pmid
+                  field: aether-people::uamsweb_common_identifiers.pmid
                   config:
                     validate:
                       - required
@@ -137,7 +137,7 @@ fields:
               fields:
                 -
                   handle: pmid
-                  field: uamsweb_common_identifiers.pmid
+                  field: aether-people::uamsweb_common_identifiers.pmid
                   config:
                     validate:
                       - required

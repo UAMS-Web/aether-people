@@ -141,14 +141,14 @@ tabs:
               fields:
                 -
                   handle: workday_universal_id
-                  field: uamsweb_common_identifiers.workday_universal_id
+                  field: aether-people::uamsweb_common_identifiers.workday_universal_id
                   config:
                     validate:
                       - 'unique_identifier:people,{id},uams_workday_id.workday_universal_id,uams_workday_id.workday_employee_id,uams_workday_id.workday_contingent_worker_id,uams_workday_id.workday_student_id'
                     localizable: false
                 -
                   handle: workday_employee_id
-                  field: uamsweb_common_identifiers.workday_employee_id
+                  field: aether-people::uamsweb_common_identifiers.workday_employee_id
                   config:
                     validate:
                       - 'required_if:uams_worker_subtype,employee'
@@ -156,7 +156,7 @@ tabs:
                     localizable: false
                 -
                   handle: workday_contingent_worker_id
-                  field: uamsweb_common_identifiers.workday_contingent_worker_id
+                  field: aether-people::uamsweb_common_identifiers.workday_contingent_worker_id
                   config:
                     validate:
                       - 'required_if:uams_worker_subtype,contingent_worker'
@@ -164,7 +164,7 @@ tabs:
                     localizable: false
                 -
                   handle: workday_student_id
-                  field: uamsweb_common_identifiers.workday_student_id
+                  field: aether-people::uamsweb_common_identifiers.workday_student_id
                   config:
                     validate:
                       - 'unique_identifier:people,{id},uams_workday_id.workday_universal_id,uams_workday_id.workday_employee_id,uams_workday_id.workday_contingent_worker_id,uams_workday_id.workday_student_id'
@@ -983,7 +983,7 @@ tabs:
                 - sometimes
           -
             handle: epic_ser_id
-            field: uamsweb_common_identifiers.epic_ser_id
+            field: aether-people::uamsweb_common_identifiers.epic_ser_id
             config:
               validate:
                 - required
@@ -1244,22 +1244,22 @@ tabs:
               localizable: false
           -
             handle: orcid_id
-            field: uamsweb_common_identifiers.orcid_id
+            field: aether-people::uamsweb_common_identifiers.orcid_id
             config:
               localizable: false
           -
             handle: researcherid
-            field: uamsweb_common_identifiers.researcherid
+            field: aether-people::uamsweb_common_identifiers.researcherid
             config:
               localizable: false
           -
             handle: scopus_author_id
-            field: uamsweb_common_identifiers.scopus_author_id
+            field: aether-people::uamsweb_common_identifiers.scopus_author_id
             config:
               localizable: false
           -
             handle: google_scholar_author_id
-            field: uamsweb_common_identifiers.google_scholar_author_id
+            field: aether-people::uamsweb_common_identifiers.google_scholar_author_id
             config:
               localizable: false
       -
