@@ -1239,7 +1239,7 @@ tabs:
         fields:
           -
             handle: pubmed_author_id
-            field: uamsweb_common_identifiers.pubmed_author_id
+            field: aether-shared::uamsweb_common_identifiers.pubmed_author_id
             config:
               localizable: false
           -
