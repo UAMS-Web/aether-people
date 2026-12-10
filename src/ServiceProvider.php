@@ -11,6 +11,8 @@ use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\URL as StatamicUrl;
 use Statamic\Facades\User;
+use Statamic\Http\Controllers\CP\Collections\CollectionTreeController;
+use Statamic\Policies\CollectionPolicy;
 use Statamic\Policies\EntryPolicy;
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Sites\Site as SiteInstance;
@@ -29,11 +31,13 @@ use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
 use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
+use UAMSWeb\Aether\People\Http\Controllers\ScopedCollectionTreeController;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\Merge\PeopleMergeRegistrar;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubPeopleRoster;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubResolver;
 use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
+use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
@@ -126,6 +130,10 @@ class ServiceProvider extends AddonServiceProvider
 
         // Limit the registered collections to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182)
         $this->app->bind(EntryPolicy::class, ScopedEntryPolicy::class);
+
+        // Limit a registered collection's tree view and refuse its reorder to a scoped user (UAMS-Web/aether-people#286)
+        $this->app->bind(CollectionPolicy::class, ScopedCollectionPolicy::class);
+        $this->app->bind(CollectionTreeController::class, ScopedCollectionTreeController::class);
 
         // Default the contract the add-on reads to a refusal that names it, so a host without a binding
         // boots; a host binding replaces it (UAMS-Web/aether-people#144)
