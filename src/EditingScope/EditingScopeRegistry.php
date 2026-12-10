@@ -53,6 +53,45 @@ final class EditingScopeRegistry
     }
 
     /**
+     * The relationship syncs that rewrite other entries, keyed by the saved entry's collection.
+     *
+     * @var array<string, list<array{field: string, target: string}>>
+     */
+    private array $syncs = [];
+
+    /**
+     * Declare a relationship sync, so a scoped user cannot use it to change an entry out of their scope.
+     *
+     * Saving an entry of `$source` that adds or removes an id in `$field` rewrites that entry of
+     * `$target` without a save the scope can see. The change is refused when the entry is in a
+     * registered collection and out of scope. A pair synced in both directions is declared twice.
+     *
+     * @param  string  $source  The collection of the entry being saved
+     * @param  string  $field  The field on it the sync reads
+     * @param  string  $target  The collection of the entries the sync rewrites
+     *
+     * @throws InvalidArgumentException When any argument is empty
+     */
+    public function registerSync(string $source, string $field, string $target): void
+    {
+        if ($source === '' || $field === '' || $target === '') {
+            throw new InvalidArgumentException('A sync needs a source collection, a field and a target collection.');
+        }
+
+        $this->syncs[$source][] = ['field' => $field, 'target' => $target];
+    }
+
+    /**
+     * The syncs that run when an entry of a collection is saved.
+     *
+     * @return list<array{field: string, target: string}>
+     */
+    public function syncs(string $source): array
+    {
+        return $this->syncs[$source] ?? [];
+    }
+
+    /**
      * Whether a collection is scoped.
      */
     public function has(string $collection): bool
