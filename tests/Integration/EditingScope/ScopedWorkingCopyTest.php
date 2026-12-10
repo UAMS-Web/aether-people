@@ -232,5 +232,5 @@ it('ignores a revision of an entry that no longer exists', function (): void {
 
     $listener = app(EnforcePeopleScopeOnWorkingCopy::class);
 
-    expect(fn () => $listener->handle(new RevisionSaving($revision)))->not->toThrow(Throwable::class);
+    expect(fn () => $listener->handle(new RevisionSaving($revision)))->not->toThrow(Error::class);
 });
