@@ -246,8 +246,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
+      # Test-only resolve in the runner, so advisories do not rule releases out. Nothing ships.
       - name: Resolve the newest allowed uams-web/aether-fieldtypes
-        run: composer update uams-web/aether-fieldtypes uams-web/aether-enums --with-dependencies --no-interaction --no-progress
+        run: composer update uams-web/aether-fieldtypes uams-web/aether-enums --with-dependencies --no-security-blocking --no-interaction --no-progress
 
       - name: Show and check the resolved version
         run: |
