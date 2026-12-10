@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\EditingScope;
 
+use Illuminate\Container\Attributes\Singleton;
 use InvalidArgumentException;
 
 /**
@@ -13,7 +14,11 @@ use InvalidArgumentException;
  * This add-on registers `people`. Another add-on registers a collection while it
  * boots, and the one entry policy, listing hook and save listener then serve it.
  * A collection that is never registered is left exactly as Statamic decides.
+ *
+ * The container resolves one shared instance (`#[Singleton]`), so a registration made
+ * before this add-on's service provider has registered is not lost.
  */
+#[Singleton]
 final class EditingScopeRegistry
 {
     /**

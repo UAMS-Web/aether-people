@@ -120,9 +120,8 @@ class ServiceProvider extends AddonServiceProvider
         // Build `people` rows as this add-on's entry class, through the registry a host reads (UAMS-Web/uams-statamic#1653)
         $this->app->make(EntryClassRegistry::class)->register(PeopleCollection::handle(), PersonEntry::class);
 
-        // One registry of the scoped collections, so one another add-on registers is the one the policy reads;
-        // `people` is the first (UAMS-Web/aether-people#285)
-        $this->app->singleton(EditingScopeRegistry::class);
+        // `people` is the first scoped collection; the registry is shared by its own `#[Singleton]`, so a
+        // collection another add-on registered earlier is kept (UAMS-Web/aether-people#285)
         $this->app->make(EditingScopeRegistry::class)->register(PeopleEditingScope::COLLECTION);
 
         // Limit the registered collections to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182)

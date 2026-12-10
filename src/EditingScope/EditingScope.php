@@ -142,6 +142,23 @@ final class EditingScope
             return $this->entryIds($collection, fn (Entry $entry): bool => true);
         }
 
+        return $this->linkedEntryIds($user, $collection);
+    }
+
+    /**
+     * The ids of a registered collection's entries that link to one of the user's
+     * organizations, without asking whether the scope applies to the user.
+     *
+     * @param  Authenticatable  $user  The user acting
+     * @param  string  $collection  The registered collection's handle
+     * @return list<string>
+     *
+     * @throws InvalidArgumentException When the collection is not registered
+     */
+    public function linkedEntryIds(Authenticatable $user, string $collection): array
+    {
+        $this->assertRegistered($collection);
+
         $userOrganizations = $this->userOrganizationIds($user);
 
         // Equivalent: with no organizations every entry fails linksToAny, so the result is

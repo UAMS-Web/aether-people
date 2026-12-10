@@ -83,14 +83,14 @@ final class PeopleEditingScope
     }
 
     /**
-     * The ids of the `people` entries a user may act on.
+     * The ids of the `people` entries that link to one of the user's organizations.
      *
      * @param  Authenticatable  $user  The user acting
      * @return list<string>
      */
     public function editableEntryIds(Authenticatable $user): array
     {
-        return $this->scope->editableEntryIds($user, self::COLLECTION);
+        return $this->scope->linkedEntryIds($user, self::COLLECTION);
     }
 
     /**

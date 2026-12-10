@@ -22,7 +22,7 @@ The add-on includes `RedirectsGlobalWriter`, an implementation of `MergeRedirect
 
 ## Scoping another collection
 
-Editing of `people` is [limited to the editor's organizations](Limiting-an-editor-to-their-organizations.md). Another add-on gives one of its collections the same limit by registering it while it boots, naming the top-level blueprint fields that link an entry to an organization:
+Editing of `people` is [limited to the editor's organizations](Limiting-an-editor-to-their-organizations.md). Another add-on gives one of its collections the same limit by registering it from its service provider, naming the top-level blueprint fields that link an entry to an organization:
 
 ```php
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
@@ -30,7 +30,7 @@ use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 app(EditingScopeRegistry::class)->register('clinical_locations', ['organization']);
 ```
 
-A named field is an `entries` field targeting `organizations`, or a replicator or Bard field holding one. Leave the list out to read every such field. The collection is then limited on view, edit, delete, and publish, in the Control Panel listing and its search, and on save. A collection that is not registered is left as Statamic decides. Do not bind another class over `Statamic\Policies\EntryPolicy`, which would replace this add-on's.
+A named field is an `entries` field targeting `organizations`, or a replicator or Bard field holding one. Leave the list out to read every such field. The collection is then limited on view, edit, delete, and publish, in the Control Panel listing and its search, and on save. Two paths are not limited: the tree view of a structured collection, where a role with the `reorder` permission sees and moves every entry, and a relationship sync that rewrites the other side of a related pair. A collection that is not registered is left as Statamic decides. Do not bind another class over `Statamic\Policies\EntryPolicy`, which would replace this add-on's.
 
 `UAMSWeb\Aether\People\EditingScope\EditingScope` answers questions about a registered collection: `mayActOn($user, $entry)` and `editableEntryIds($user, $collection)`. Both allow everything to a super user and to a holder of `configure collections`, and `editableEntryIds` throws for a collection that is not registered.
 

@@ -20,6 +20,7 @@ use Statamic\Facades\UserGroup;
 use Statamic\Policies\EntryPolicy;
 use UAMSWeb\Aether\People\EditingScope\EditingScope;
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
+use UAMSWeb\Aether\People\ServiceProvider;
 
 covers(EditingScope::class, EditingScopeRegistry::class);
 
@@ -263,7 +264,7 @@ it('does not scope a super user or a user who may configure collections', functi
         ->toEqualCanonicalizing(['mine', 'partnered', 'theirs']);
 })->with([
     'super user' => ['admin', true],
-    'configure collections' => ['configurer', false],
+    'configure collections' => ['curator', false],
 ]);
 
 it('answers which entries a scoped user may act on', function (): void {
@@ -289,6 +290,23 @@ it('answers with no entries for a registered collection that does not exist', fu
     expect(app(EditingScope::class)->editableEntryIds(registeredScopeUser('editor'), 'missing'))->toBe([]);
 });
 
+it('keeps a collection registered before this add-on registers', function (): void {
+    app()->forgetInstance(EditingScopeRegistry::class);
+    app(EditingScopeRegistry::class)->register('clinics');
+
+    new ServiceProvider(app())->register();
+
+    expect(app(EditingScopeRegistry::class)->has('clinics'))->toBeTrue()
+        ->and(app(EditingScopeRegistry::class)->has('people'))->toBeTrue();
+});
+
+it('refuses to create an entry linked to none of the editor organizations', function (): void {
+    test()->actingAs(registeredScopeUser('editor'));
+
+    expect(fn () => registeredScopeEntry('clinics', 'unlinked')->save())
+        ->toThrow(Exception::class, 'This entry must stay linked to an organization you edit for.');
+});
+
 it('registers people first, reading every organizations field', function (): void {
     $registry = app(EditingScopeRegistry::class);
 
@@ -297,7 +315,8 @@ it('registers people first, reading every organizations field', function (): voi
         ->and($registry->has('handouts'))->toBeFalse();
 });
 
-it('refuses a registration with no handle or no fields', function (string $collection, ?array $fields, string $message): void {
+it('refuses a registration with no handle or no fields', function (string $collection, mixed $fields, string $message): void {
+    /** @var list<string>|null $fields */
     expect(fn () => app(EditingScopeRegistry::class)->register($collection, $fields))
         ->toThrow(InvalidArgumentException::class, $message);
 })->with([
