@@ -81,7 +81,7 @@ beforeEach(function (): void {
     $group->data(['organizations' => ['org-cardiology']]);
     $group->save();
 
-    foreach (['organizations', 'clinics', 'handouts'] as $handle) {
+    foreach (['organizations', 'clinics', 'handouts', 'clinical_services'] as $handle) {
         $collection = CollectionFacade::make($handle);
         $collection->title(ucfirst($handle));
         $collection->sites(['default']);
@@ -91,7 +91,7 @@ beforeEach(function (): void {
     declaredSyncEntry('organizations', 'org-cardiology');
     declaredSyncEntry('organizations', 'org-dermatology');
 
-    foreach (['clinics' => 'clinic', 'handouts' => 'handout'] as $handle => $blueprintHandle) {
+    foreach (['clinics' => 'clinic', 'handouts' => 'handout', 'clinical_services' => 'clinical_service'] as $handle => $blueprintHandle) {
         Blueprint::addNamespace("collections.{$handle}", $directory."/blueprints/collections/{$handle}");
         $blueprint = Blueprint::makeFromFields([
             'title' => ['type' => 'text'],
@@ -168,6 +168,21 @@ it('refuses a registered collection syncing into itself', function (): void {
     $mine->set('related', ['theirs']);
 
     expect(fn () => $mine->save())->toThrow(Exception::class, 'Theirs [theirs]');
+});
+
+it('applies a declared sync to a collection that also syncs people', function (): void {
+    app(EditingScopeRegistry::class)->registerSync('clinical_services', 'related', 'clinics');
+    $service = declaredSyncEntry('clinical_services', 'imaging');
+    test()->actingAs(declaredSyncUser());
+    $service->set('related', ['theirs']);
+
+    expect(fn () => $service->save())->toThrow(Exception::class, 'Theirs [theirs]');
+});
+
+it('does not limit a save with no signed-in user', function (): void {
+    $this->handout->set('related', ['theirs']);
+
+    expect($this->handout->save())->toBeTrue();
 });
 
 it('keeps the syncs declared for a collection in order', function (): void {

@@ -79,14 +79,10 @@ class EnforcePeopleScopeOnProviderSync
         $collection = $entry->collectionHandle();
         $syncs = \is_string($collection) ? $this->syncs($collection) : [];
 
-        if ($syncs === []) {
-            return;
-        }
-
-        // Check whether the signed-in user is limited to their organizations
+        // Only a signed-in user is limited; `mayActOn()` allows everything to one the scope does not apply to
         $user = User::current();
 
-        if ($user === null || ! $this->scope->appliesTo($user)) {
+        if ($user === null) {
             return;
         }
 
