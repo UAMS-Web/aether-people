@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
+// cspell:ignore vcard
+
 namespace UAMSWeb\Aether\People\Support;
 
 use Illuminate\Support\Collection;
 use Statamic\Auth\Protect\Protection;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as Entries;
-use Statamic\Fields\Value;
 use Statamic\Fields\Values;
 
 /** A downloadable vCard 3.0 built from the public directory fields. */
@@ -79,11 +80,7 @@ final class PersonContactCard
     {
         $lines = [];
         $rawRoles = $person->value('job_title');
-        $roles = $rawRoles;
-        if (is_array($rawRoles) && $rawRoles !== []) {
-            $field = $person->augmentedValue('job_title');
-            $roles = $field instanceof Value ? $field->value() : [];
-        }
+        $roles = is_array($rawRoles) ? $person->augmented()->get('job_title')->value() : $rawRoles;
         if (is_string($roles) && trim($roles) !== '') {
             $lines[] = 'TITLE:'.self::escape(trim($roles));
         } elseif (is_iterable($roles)) {
@@ -129,12 +126,17 @@ final class PersonContactCard
     private static function fold(string $line): string
     {
         $folded = '';
-        while (strlen($line) > 75) {
-            $part = mb_strcut($line, 0, 75, 'UTF-8');
-            $folded .= $part."\r\n";
-            $line = ' '.substr($line, strlen($part));
+        $width = 0;
+        foreach (mb_str_split($line, 1, 'UTF-8') as $character) {
+            $size = strlen($character);
+            if ($width + $size > 75) {
+                $folded .= "\r\n ";
+                $width = 1;
+            }
+            $folded .= $character;
+            $width += $size;
         }
 
-        return $folded.$line;
+        return $folded;
     }
 }

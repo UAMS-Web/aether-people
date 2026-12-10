@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// cspell:ignore vcard
+
 namespace UAMSWeb\Aether\People\Http\Controllers;
 
 use Illuminate\Http\Response;
