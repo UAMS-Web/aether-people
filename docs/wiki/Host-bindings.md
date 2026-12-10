@@ -12,7 +12,7 @@ All contracts are in `UAMSWeb\Aether\People\Contracts`.
 
 `OrganizationDisplayName` and `DepartmentHubRoster` are not host contracts: the add-on owns the `organizations` collection, so it binds them to `OrganizationPublicLabelService` and `DepartmentHubPeopleRoster` itself, and a host supplies neither. For the same reason it binds the `uams-web/aether-shared` hub contracts, `DepartmentHubOrganizationLookup` to the hub resolver and `DepartmentHubPeopleLookup` to `DepartmentHubPeopleRoster`, so the posts add-on reads the hub without requiring this one. The hub resolver reads the `department_organization` field of the `uams_multisite_settings` global set, so a site with no such global is no hub and the academic and institutional lenses stay dormant on it.
 
-`PublicationCitations` is bound with `bindIf`, so the host's own binding replaces the add-on's refusing default. The add-on binds `EntryPolicy` to its `ScopedEntryPolicy`, which serves every collection registered with the editing scope.
+`PublicationCitations` is bound with `bindIf`, so the host's own binding replaces the add-on's refusing default. The add-on binds `EntryPolicy` to its `ScopedEntryPolicy`, which serves every collection registered with the editing scope. It binds `CollectionPolicy` and `CollectionTreeController` for the same scope.
 
 The add-on registers `PersonEntry` as the entry class of the `people` collection, under the handle `people.collection` names, on the `uams-web/aether-shared` `EntryClassRegistry`. A host that builds each collection's entries from that registry builds `people` entries as `PersonEntry` without registering the class itself.
 
@@ -30,7 +30,7 @@ use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 app(EditingScopeRegistry::class)->register('clinical_locations', ['organization']);
 ```
 
-A named field is an `entries` field targeting `organizations`, or a replicator or Bard field holding one. Leave the list out to read every such field. The collection is then limited on view, edit, delete, and publish, in the Control Panel listing and its search, and on save. Two paths are not limited: the tree view of a structured collection, where a role with the `reorder` permission sees and moves every entry, and a relationship sync that rewrites the other side of a related pair. A collection that is not registered is left as Statamic decides. Do not bind another class over `Statamic\Policies\EntryPolicy`, which would replace this add-on's.
+A named field is an `entries` field targeting `organizations`, or a replicator or Bard field holding one. Leave the list out to read every such field. The collection is then limited on view, edit, delete, and publish, in the Control Panel listing and its search, and on save. The tree view of a structured collection shows a scoped user only the entries in scope, and reordering is refused to them. One path is not limited: a relationship sync that rewrites the other side of a related pair. A collection that is not registered is left as Statamic decides. Do not bind another class over `Statamic\Policies\EntryPolicy`, which would replace this add-on's.
 
 `UAMSWeb\Aether\People\EditingScope\EditingScope` answers questions about a registered collection: `mayActOn($user, $entry)` and `editableEntryIds($user, $collection)`. Both allow everything to a super user and to a holder of `configure collections`, and `editableEntryIds` throws for a collection that is not registered.
 
