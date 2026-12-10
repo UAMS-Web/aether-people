@@ -20,6 +20,7 @@ use Statamic\Facades\UserGroup;
 use Statamic\Policies\EntryPolicy;
 use UAMSWeb\Aether\People\EditingScope\EditingScope;
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
+use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\ServiceProvider;
 
 covers(EditingScope::class, EditingScopeRegistry::class, ScopedEntryPolicy::class);
