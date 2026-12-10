@@ -67,7 +67,7 @@ final class EditingScopeRegistry
      * registered collection and out of scope. A pair synced in both directions is declared twice.
      *
      * @param  string  $source  The collection of the entry being saved
-     * @param  string  $field  The field on it the sync reads
+     * @param  string  $field  The top-level field on it the sync reads
      * @param  string  $target  The collection of the entries the sync rewrites
      *
      * @throws InvalidArgumentException When any argument is empty

@@ -148,8 +148,10 @@ it('allows a change of in-scope entries and leaves unchanged ones alone', functi
 });
 
 it('allows an entry of another collection than the one the sync rewrites', function (): void {
+    app(EditingScopeRegistry::class)->register('clinical_services', ['owner']);
+    declaredSyncEntry('clinical_services', 'their-service', ['owner' => ['org-dermatology']]);
     test()->actingAs(declaredSyncUser());
-    $this->handout->set('related', ['org-dermatology']);
+    $this->handout->set('related', ['their-service']);
 
     expect($this->handout->save())->toBeTrue();
 });
