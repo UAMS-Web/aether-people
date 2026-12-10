@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\EditingScope;
 
 use Exception;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntrySaving;
 use Statamic\Facades\Entry as EntryFacade;
@@ -30,11 +31,16 @@ use UAMSWeb\Aether\People\Support\PeopleEditingScope;
  * The addon writes on `EntrySaved` and only records state on `EntrySaving`, so
  * refusing here stops both the entry and the person being written. It is subscribed
  * by the add-on's service provider after `EnforcePeopleEditingScope` (UAMS-Web/uams-statamic-archive#3240).
+ *
+ * Another add-on declares its own syncs with {@see EditingScopeRegistry::registerSync()}, and
+ * the same refusal covers entries of its registered collections (UAMS-Web/aether-people#287). The
+ * name predates them.
  */
 class EnforcePeopleScopeOnProviderSync
 {
     public function __construct(
-        protected PeopleEditingScope $scope
+        protected EditingScope $scope,
+        protected EditingScopeRegistry $registry
     ) {}
 
     /**
@@ -65,26 +71,50 @@ class EnforcePeopleScopeOnProviderSync
     {
         $entry = $event->entry;
 
-        // Check whether the entry is in a collection whose field syncs to people
+        // Check whether the entry is in a collection with a sync to people, or one registered with the scope
         if (! $entry instanceof Entry) {
             return;
         }
 
         $collection = $entry->collectionHandle();
-        $field = \is_string($collection) ? (self::syncedFields()[$collection] ?? null) : null;
+        $syncs = \is_string($collection) ? $this->syncs($collection) : [];
 
-        if ($field === null) {
-            return;
-        }
-
-        // Check whether the signed-in user is limited to their organizations
+        // Only a signed-in user is limited; `mayActOn()` allows everything to one the scope does not apply to
         $user = User::current();
 
-        if ($user === null || ! $this->scope->appliesTo($user)) {
+        if ($user === null) {
             return;
         }
 
-        // Find the people added to or removed from the field by this save, reading
+        foreach ($syncs as ['field' => $field, 'target' => $target]) {
+            $this->refuseOutOfScope($user, $entry, $field, $target);
+        }
+    }
+
+    /**
+     * The syncs that run when an entry of a collection is saved: the people ones above,
+     * and those another add-on declared.
+     *
+     * @return list<array{field: string, target: string}>
+     */
+    private function syncs(string $collection): array
+    {
+        $field = self::syncedFields()[$collection] ?? null;
+        $declared = $this->registry->syncs($collection);
+
+        return $field === null
+            ? $declared
+            : [['field' => $field, 'target' => PeopleEditingScope::COLLECTION], ...$declared];
+    }
+
+    /**
+     * Refuse a change to one synced field that adds or removes an entry out of scope.
+     *
+     * @throws Exception When an added or removed entry is outside the scope
+     */
+    private function refuseOutOfScope(Authenticatable $user, Entry $entry, string $field, string $target): void
+    {
+        // Find the entries added to or removed from the field by this save, reading
         // what is stored rather than anything the repository hands back or the entry's
         // original data, which a lookup during the save can overwrite
         $before = $this->ids($this->storedValue($entry, $field));
@@ -92,21 +122,20 @@ class EnforcePeopleScopeOnProviderSync
         $changed = array_merge(array_diff($after, $before), array_diff($before, $after));
 
         foreach ($changed as $id) {
-            $person = $this->scope->governedEntry(EntryFacade::find($id));
+            $other = EntryFacade::find($id);
 
-            // Skip an id that names no person the editing scope governs, including
-            // one that names no entry at all
-            if (! $person instanceof Entry) {
+            // Skip an id that names no entry of the collection the sync rewrites, and one
+            // the user may act on, which includes every entry of an unregistered collection
+            if (! $other instanceof Entry || $other->collectionHandle() !== $target || $this->scope->mayActOn($user, $other)) {
                 continue;
             }
 
-            if (! $this->scope->allows($user, $person)) {
-                throw new Exception(sprintf(
-                    'You cannot add or remove %s: they are not linked to an '
-                    .'organization you edit for. Ask an administrator to change them.',
-                    $this->personLabel($person, $id),
-                ));
-            }
+            throw new Exception(sprintf(
+                $target === PeopleEditingScope::COLLECTION
+                    ? 'You cannot add or remove %s: they are not linked to an organization you edit for. Ask an administrator to change them.'
+                    : 'You cannot add or remove %s: it is not linked to an organization you edit for. Ask an administrator to change it.',
+                $this->label($other, $id),
+            ));
         }
     }
 
@@ -153,14 +182,14 @@ class EnforcePeopleScopeOnProviderSync
     }
 
     /**
-     * Name a person for a refusal message, as `Title [id]`.
+     * Name an entry for a refusal message, as `Title [id]`.
      *
-     * @param  Entry  $person  The person the save would change
-     * @param  string  $id  The id the person was found by
+     * @param  Entry  $other  The entry the save would change
+     * @param  string  $id  The id it was found by
      */
-    private function personLabel(Entry $person, string $id): string
+    private function label(Entry $other, string $id): string
     {
-        $title = $person->get('title');
+        $title = $other->get('title');
 
         return sprintf(
             '%s [%s]',
