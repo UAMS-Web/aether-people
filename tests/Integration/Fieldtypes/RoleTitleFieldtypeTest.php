@@ -92,6 +92,29 @@ it('composes an academic administrative title with scope joiner and name', funct
     expect($out)->toBe('interim department vice chair for the Academic Affairs');
 });
 
+it('composes a section or division chief in academic leadership', function (string $object, string $expected): void {
+    $out = RoleTitleValue::compose([
+        'configuration' => RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP,
+        'object' => $object,
+        'role' => 'chief',
+    ]);
+
+    expect($out)->toBe($expected);
+})->with([
+    'section' => ['section', 'section chief'],
+    'division' => ['division', 'division chief'],
+]);
+
+it('composes an assistant dean in institutional leadership', function (): void {
+    $out = RoleTitleValue::compose([
+        'configuration' => RoleTitleValue::CONFIGURATION_INSTITUTIONAL_LEADERSHIP,
+        'hierarchical_modifier' => 'assistant',
+        'role' => 'dean',
+    ]);
+
+    expect($out)->toBe('assistant dean');
+});
+
 it('composes an institutional administrative title with senior and of scope', function (): void {
     $out = RoleTitleValue::compose([
         'configuration' => RoleTitleValue::CONFIGURATION_INSTITUTIONAL_LEADERSHIP,

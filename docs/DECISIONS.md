@@ -95,3 +95,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping the entries as a fallback: a host with both add-ons would declare each field twice. A host on `aether-clinical` v0.1.0 loses the display until it updates; this add-on does not require `aether-clinical`, so that is accepted.
 
 **Companion.** `UAMS-Web/aether-people#209`, `UAMS-Web/aether-clinical#31`.
+
+## 2026-12-10: An assistant dean is an institutional leadership title (#292)
+
+**Decision.** `chief` is offered by `academic_leadership`. `dean` stays in `institutional_leadership` only: an assistant dean is stored as `configuration: institutional_leadership`, `hierarchical_modifier: assistant`, `role: dean`.
+
+**Why.** That form is already valid, composes as "assistant dean" and has its own schema.org rows, so it needs no new option.
+
+**Rejected.** Adding `dean` to `academic_leadership`: one title would then have two stored forms, and an importer or a lens would have to read both.
+
+**Companion.** `UAMS-Web/aether-people#292`.

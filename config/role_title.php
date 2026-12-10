@@ -380,6 +380,11 @@ return [
                         'institutional_leadership',
                     ],
                 ],
+                'chief' => [
+                    'available_in' => [
+                        'academic_leadership',
+                    ],
+                ],
                 'chief_communications_officer' => [
                     'available_in' => [
                         'institutional_leadership',
