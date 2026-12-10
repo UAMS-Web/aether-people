@@ -169,6 +169,7 @@ return [
     'role_title.field.option.chairperson' => 'chairperson',
     'role_title.field.option.chairwoman' => 'chairwoman',
     'role_title.field.option.chancellor' => 'chancellor',
+    'role_title.field.option.chief' => 'chief',
     'role_title.field.option.chief_communications_officer' => 'chief communications officer',
     'role_title.field.option.chief_executive_officer' => 'chief executive officer',
     'role_title.field.option.chief_financial_officer' => 'chief financial officer',
