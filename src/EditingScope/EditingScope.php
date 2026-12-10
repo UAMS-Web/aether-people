@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\EditingScope;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use Statamic\Auth\UserGroup;
 use Statamic\Contracts\Auth\User as UserContract;
@@ -20,6 +21,7 @@ use Statamic\Fields\Fields;
 use Statamic\Sites\Site as SiteItem;
 use Statamic\Stache\Query\EntryQueryBuilder;
 use Statamic\Structures\CollectionStructure;
+use Statamic\Structures\Page;
 use Statamic\Structures\Tree;
 
 /**
@@ -122,6 +124,53 @@ final class EditingScope
         }
 
         return $this->allows($user, $entry);
+    }
+
+    /**
+     * Whether the user may put a new entry under the parent.
+     *
+     * @param  Authenticatable  $user  The user creating
+     * @param  Entry  $parent  The entry the new one would sit under
+     */
+    public function mayPlaceUnder(Authenticatable $user, Entry $parent): bool
+    {
+        // Statamic places a child of the root page at the top level, so the root limits nothing.
+        /** @var Page|null $page */
+        $page = $parent->page();
+
+        return $page?->isRoot() === true || $this->mayActOn($user, $parent);
+    }
+
+    /**
+     * Whether deleting the entry would move an entry the user may not act on: Statamic moves a
+     * deleted entry's children, and everything under them, up to its parent. Its
+     * localizations are included, because Statamic can delete them with it.
+     *
+     * @param  Authenticatable  $user  The user deleting
+     * @param  Entry  $entry  The entry being deleted
+     */
+    public function movesOutOfScopeEntry(Authenticatable $user, Entry $entry): bool
+    {
+        /** @var Collection<string, Entry> $localizations */
+        $localizations = $entry->descendants();
+
+        foreach ([$entry, ...$localizations->values()->all()] as $deleted) {
+            /** @var Page|null $page */
+            $page = $deleted->page();
+
+            /** @var iterable<Page> $below */
+            $below = $page?->flattenedPages() ?? [];
+
+            foreach ($below as $child) {
+                $moved = $child->entry();
+
+                if ($moved instanceof Entry && ! $this->mayActOn($user, $moved)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

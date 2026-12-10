@@ -8,6 +8,7 @@ use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 use Statamic\Entries\Collection as EntryCollection;
+use Statamic\Events\EntryCreating;
 use Statamic\Events\EntrySaving;
 use Statamic\Facades\User;
 use Statamic\Hooks\CP\EntriesIndexQuery;
@@ -16,7 +17,7 @@ use UAMSWeb\Aether\People\Rules\NotTopLevelOrganization;
 use UAMSWeb\Aether\People\ServiceProvider;
 
 /**
- * Registers the editing scope: the listing hook, the two save listeners and the validation rule.
+ * Registers the editing scope: the listing hook, the create and save listeners and the validation rule.
  *
  * Called from the service provider's `bootAddon()`. It sits in its own class so a change to the editing
  * scope's boot logic mutates this file and not the provider.
@@ -56,6 +57,9 @@ class PeopleEditingScopeRegistrar
 
             return $next($payload);
         });
+
+        // Refuse a duplicate or a localization that would sit under an out-of-scope entry
+        Event::listen(EntryCreating::class, RefuseOutOfScopePlacement::class);
 
         // Refuse a save that leaves a registered collection's entry out of scope, then one that syncs an out-of-scope person
         Event::listen(EntrySaving::class, EnforcePeopleEditingScope::class);
