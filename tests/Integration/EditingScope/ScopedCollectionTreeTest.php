@@ -24,8 +24,9 @@ use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\Http\Controllers\ScopedCollectionTreeController;
 use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
+use UAMSWeb\Aether\People\ServiceProvider;
 
-covers(ScopedCollectionTreeController::class, ScopedCollectionPolicy::class);
+covers(ScopedCollectionTreeController::class, ScopedCollectionPolicy::class, ServiceProvider::class);
 
 /**
  * The tree view and reorder of a structured collection registered with the editing scope
@@ -186,6 +187,7 @@ beforeEach(function (): void {
     treeScopeEntry('clinics', 'theirs', $theirs);
     treeScopeEntry('clinics', 'nested', $mine);
     treeScopeEntry('clinics', 'under-mine', $mine);
+    treeScopeEntry('clinics', 'hidden-child', $theirs);
     treeScopeEntry('handouts', 'leaflet', $theirs);
 
     $structure = CollectionFacade::findByHandle('clinics')?->structure();
@@ -193,7 +195,7 @@ beforeEach(function (): void {
     $tree = $structure->in('default');
     Assert::assertInstanceOf(Tree::class, $tree);
     $tree->tree([
-        ['entry' => 'mine', 'children' => [['entry' => 'under-mine']]],
+        ['entry' => 'mine', 'children' => [['entry' => 'under-mine'], ['entry' => 'hidden-child']]],
         ['entry' => 'theirs', 'children' => [['entry' => 'nested']]],
     ]);
     $tree->save();
@@ -228,7 +230,7 @@ it('leaves a user who may configure collections unscoped', function (): void {
     $user = treeScopeUser(['configure collections']);
     test()->actingAs($user);
 
-    expect(treeScopeShape('clinics'))->toBe(['mine' => ['under-mine' => []], 'theirs' => ['nested' => []]])
+    expect(treeScopeShape('clinics'))->toBe(['mine' => ['under-mine' => [], 'hidden-child' => []], 'theirs' => ['nested' => []]])
         ->and($user->can('reorder', CollectionFacade::findByHandle('clinics')))->toBeTrue();
 });
 

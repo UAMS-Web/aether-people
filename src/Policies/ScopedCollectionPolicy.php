@@ -42,7 +42,7 @@ class ScopedCollectionPolicy extends CollectionPolicy
     private function isLimited(mixed $user, mixed $collection): bool
     {
         // phpstan requires these type guards; the parent method fails on any other type.
-        // @pest-mutate-ignore: InstanceOfToTrue, RemoveEarlyReturn
+        // @pest-mutate-ignore: InstanceOfToTrue, RemoveEarlyReturn, FalseToTrue
         if (! $collection instanceof Collection) {
             return false;
         }

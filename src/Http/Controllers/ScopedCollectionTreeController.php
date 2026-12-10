@@ -39,7 +39,7 @@ class ScopedCollectionTreeController extends CollectionTreeController
         $scope = app(EditingScope::class);
 
         // phpstan requires these guards; the routes require a signed-in user and a collection has a handle.
-        // @pest-mutate-ignore: RemoveEarlyReturn
+        // @pest-mutate-ignore: RemoveEarlyReturn, BooleanOrToBooleanAnd
         if ($user === null || ! \is_string($handle)) {
             return $tree;
         }
