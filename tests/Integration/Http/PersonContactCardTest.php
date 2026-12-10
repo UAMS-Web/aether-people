@@ -63,6 +63,7 @@ it('downloads the file at the link rendered on a public profile', function (): v
     $route = $router->getRoutes()->match(Request::create($url));
     expect($route->gatherMiddleware())->toContain('statamic.web');
     expect($router->gatherRouteMiddleware($route))->not->toContain(Cache::class);
+
     $card = $response->getContent();
     expect($card)->toStartWith("BEGIN:VCARD\r\nVERSION:3.0\r\n")->toEndWith("END:VCARD\r\n")
         ->toContain(
@@ -112,6 +113,7 @@ it('folds a line only after exactly 75 bytes', function (): void {
     expect($response->getContent())->toContain('FN:'.$name."\r\nN:".$name.";\r\n ;;;\r\nURL:");
     $person = contactCardEntry(['title' => $name.'a']);
     $person->saveQuietly();
+
     $response = $this->get('/people/contact-cards/people-example.vcf')->assertOk();
     expect($response->getContent())->toContain('FN:'.$name."\r\n a\r\n");
 });
