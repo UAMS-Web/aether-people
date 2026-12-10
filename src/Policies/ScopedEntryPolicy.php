@@ -85,9 +85,8 @@ class ScopedEntryPolicy extends EntryPolicy
      */
     private function inScope(mixed $user, mixed $entry): bool
     {
-        $scope = app(EditingScope::class);
-
-        if (! $scope->governs($entry)) {
+        // A collection is passed to publish(), and only a single entry is scoped
+        if (! $entry instanceof Entry) {
             return true;
         }
 
@@ -100,7 +99,6 @@ class ScopedEntryPolicy extends EntryPolicy
             return false;
         }
 
-        /** @var Entry $entry */
-        return $scope->mayActOn($user, $entry);
+        return app(EditingScope::class)->mayActOn($user, $entry);
     }
 }

@@ -282,7 +282,32 @@ it('refuses to answer for a collection that is not registered', function (string
 
     expect(fn () => app(EditingScope::class)->{$method}($user, 'handouts'))
         ->toThrow(InvalidArgumentException::class, 'The collection [handouts] is not registered with the editing scope.');
-})->with(['editableEntryIds', 'outOfScopeEntryIds']);
+})->with(['editableEntryIds', 'linkedEntryIds', 'outOfScopeEntryIds']);
+
+it('refuses an unregistered collection for a user the scope does not apply to', function (): void {
+    $user = registeredScopeUser('admin');
+    $user->makeSuper();
+    $user->save();
+
+    expect(fn () => app(EditingScope::class)->editableEntryIds($user, 'handouts'))
+        ->toThrow(InvalidArgumentException::class, 'The collection [handouts] is not registered with the editing scope.');
+});
+
+it('reads a named field that follows a field the registration leaves out', function (): void {
+    app(EditingScopeRegistry::class)->register('clinics', ['partner']);
+
+    expect(app(EditingScope::class)->editableEntryIds(registeredScopeUser('editor'), 'clinics'))->toBe(['partnered']);
+});
+
+it('governs no value that is not an entry', function (): void {
+    expect(app(EditingScope::class)->governs(null))->toBeFalse()
+        ->and(app(EditingScope::class)->governs(CollectionFacade::findByHandle('clinics')))->toBeFalse();
+});
+
+it('leaves publishing offered for a registered collection to Statamic', function (): void {
+    expect((bool) app(EntryPolicy::class)->publish(registeredScopeUser('editor'), CollectionFacade::findByHandle('clinics')))
+        ->toBeTrue();
+});
 
 it('answers with no entries for a registered collection that does not exist', function (): void {
     app(EditingScopeRegistry::class)->register('missing');

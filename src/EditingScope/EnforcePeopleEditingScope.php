@@ -41,9 +41,9 @@ class EnforcePeopleEditingScope
     {
         $entry = $event->entry;
 
-        // Equivalent: governs() independently rejects every non-entry value.
-        // @pest-mutate-ignore: InstanceOfToTrue
-        if (! $entry instanceof Entry || ! $this->scope->governs($entry)) {
+        // phpstan requires this type guard; no caller reaches it with another type.
+        // @pest-mutate-ignore: InstanceOfToTrue, RemoveEarlyReturn
+        if (! $entry instanceof Entry) {
             return;
         }
 
@@ -54,15 +54,9 @@ class EnforcePeopleEditingScope
         }
 
         if ($entry->collectionHandle() === PeopleEditingScope::COLLECTION) {
-            throw new Exception(
-                'This person must stay linked to an organization you edit for. '
-                .'Add one of your organizations to a role or service line before saving.'
-            );
+            throw new Exception('This person must stay linked to an organization you edit for. Add one of your organizations to a role or service line before saving.');
         }
 
-        throw new Exception(
-            'This entry must stay linked to an organization you edit for. '
-            .'Add one of your organizations to it before saving.'
-        );
+        throw new Exception('This entry must stay linked to an organization you edit for. Add one of your organizations to it before saving.');
     }
 }

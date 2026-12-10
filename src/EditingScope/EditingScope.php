@@ -473,6 +473,8 @@ final class EditingScope
 
         foreach ($this->organizationPaths($blueprint) as $path) {
             // A registration that names fields reads only those
+            // Equivalent: the strict flag compares field handle strings with field handle strings.
+            // @pest-mutate-ignore: TrueToFalse
             if ($fields !== null && ! \in_array($path['field'], $fields, true)) {
                 continue;
             }

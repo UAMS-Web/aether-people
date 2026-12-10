@@ -29,9 +29,9 @@ final class PeopleEditingScope
 
     private readonly EditingScope $scope;
 
-    public function __construct(?EditingScope $scope = null)
+    public function __construct()
     {
-        $this->scope = $scope ?? app(EditingScope::class);
+        $this->scope = app(EditingScope::class);
     }
 
     /**
