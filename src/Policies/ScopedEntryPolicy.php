@@ -7,18 +7,18 @@ namespace UAMSWeb\Aether\People\Policies;
 use Statamic\Entries\Entry;
 use Statamic\Facades\User;
 use Statamic\Policies\EntryPolicy;
-use UAMSWeb\Aether\People\Support\PeopleEditingScope;
+use UAMSWeb\Aether\People\EditingScope\EditingScope;
 
 /**
- * Statamic's entry policy, with `people` entries limited to the organizations of
- * the user's groups (UAMS-Web/uams-statamic-archive#3182, decided on UAMS-Web/uams-statamic-archive#3128).
+ * Statamic's entry policy, with the entries of each registered collection limited
+ * to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182, generalized in UAMS-Web/aether-people#285).
  *
  * The permission checks are Statamic's own; this only adds that a scoped user may
- * view, edit, delete or publish a `people` entry when the entry is in their scope
- * (see {@see PeopleEditingScope}). Every other collection, and every administrator,
- * is left exactly as Statamic decides. The role scoped editors hold carries no
- * publish permission, so in practice only administrators publish; the scope on
- * publishing covers a role that is later given that permission.
+ * view, edit, delete or publish an entry of a registered collection when the entry
+ * is in their scope (see {@see EditingScope}). Every other collection, and every
+ * administrator, is left exactly as Statamic decides. The role scoped editors hold
+ * carries no publish permission, so in practice only administrators publish; the
+ * scope on publishing covers a role that is later given that permission.
  */
 class ScopedEntryPolicy extends EntryPolicy
 {
@@ -78,16 +78,15 @@ class ScopedEntryPolicy extends EntryPolicy
     }
 
     /**
-     * Whether the entry is outside the scoped collection, or the user may act on it.
+     * Whether the entry is outside the registered collections, or the user may act on it.
      *
      * @param  mixed  $user  The authenticated user
      * @param  mixed  $entry  The entry acted on
      */
     private function inScope(mixed $user, mixed $entry): bool
     {
-        $scope = app(PeopleEditingScope::class);
-
-        if (! $scope->governs($entry)) {
+        // A collection is passed to publish(), and only a single entry is scoped
+        if (! $entry instanceof Entry) {
             return true;
         }
 
@@ -100,11 +99,6 @@ class ScopedEntryPolicy extends EntryPolicy
             return false;
         }
 
-        if (! $scope->appliesTo($user)) {
-            return true;
-        }
-
-        /** @var Entry $entry */
-        return $scope->allows($user, $entry);
+        return app(EditingScope::class)->mayActOn($user, $entry);
     }
 }

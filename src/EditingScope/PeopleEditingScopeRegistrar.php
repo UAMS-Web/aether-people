@@ -14,10 +14,9 @@ use Statamic\Hooks\CP\EntriesIndexQuery;
 use Statamic\Query\Builder as QueryBuilder;
 use UAMSWeb\Aether\People\Rules\NotTopLevelOrganization;
 use UAMSWeb\Aether\People\ServiceProvider;
-use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 
 /**
- * Registers the `people` editing scope: the listing hook, the two save listeners and the validation rule.
+ * Registers the editing scope: the listing hook, the two save listeners and the validation rule.
  *
  * Called from the service provider's `bootAddon()`. It sits in its own class so a change to the editing
  * scope's boot logic mutates this file and not the provider.
@@ -25,7 +24,7 @@ use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 class PeopleEditingScopeRegistrar
 {
     /**
-     * Scope Control Panel editing of `people` entries to the organizations of the editor's user groups.
+     * Scope Control Panel editing of the registered collections to the organizations of the editor's user groups.
      *
      * The entry policy (bound in {@see ServiceProvider::register()}) stops a scoped editor opening an entry outside their
      * organizations. This keeps those entries out of the listing and its search, refuses a save that would
@@ -41,22 +40,24 @@ class PeopleEditingScopeRegistrar
             $collection = $payload->collection;
             $query = $payload->query;
             $user = User::current();
-            $scope = app(PeopleEditingScope::class);
+            $scope = app(EditingScope::class);
+            $registry = app(EditingScopeRegistry::class);
 
             if (
                 $collection instanceof EntryCollection
-                && $collection->handle() === PeopleEditingScope::COLLECTION
+                && \is_string($handle = $collection->handle())
+                && $registry->has($handle)
                 && $query instanceof QueryBuilder
                 && $user !== null
                 && $scope->appliesTo($user)
             ) {
-                $query->whereIn('id', $scope->editableEntryIds($user));
+                $query->whereIn('id', $scope->editableEntryIds($user, $handle));
             }
 
             return $next($payload);
         });
 
-        // Refuse a save that leaves a `people` entry out of scope, then one that syncs an out-of-scope person
+        // Refuse a save that leaves a registered collection's entry out of scope, then one that syncs an out-of-scope person
         Event::listen(EntrySaving::class, EnforcePeopleEditingScope::class);
         Event::listen(EntrySaving::class, EnforcePeopleScopeOnProviderSync::class);
 

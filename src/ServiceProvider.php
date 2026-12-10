@@ -25,6 +25,7 @@ use UAMSWeb\Aether\People\ComputedFields\Registration\RecognitionListTaxonomyAug
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
+use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
 use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
@@ -35,6 +36,7 @@ use UAMSWeb\Aether\People\Organizations\DepartmentHubResolver;
 use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
+use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubOrganizationLookup;
@@ -118,7 +120,11 @@ class ServiceProvider extends AddonServiceProvider
         // Build `people` rows as this add-on's entry class, through the registry a host reads (UAMS-Web/uams-statamic#1653)
         $this->app->make(EntryClassRegistry::class)->register(PeopleCollection::handle(), PersonEntry::class);
 
-        // Limit `people` entries to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182)
+        // `people` is the first scoped collection; the registry is shared by its own `#[Singleton]`, so a
+        // collection another add-on registered earlier is kept (UAMS-Web/aether-people#285)
+        $this->app->make(EditingScopeRegistry::class)->register(PeopleEditingScope::COLLECTION);
+
+        // Limit the registered collections to the organizations of the user's groups (UAMS-Web/uams-statamic-archive#3182)
         $this->app->bind(EntryPolicy::class, ScopedEntryPolicy::class);
 
         // Default the contract the add-on reads to a refusal that names it, so a host without a binding
