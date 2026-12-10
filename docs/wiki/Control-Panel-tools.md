@@ -82,6 +82,7 @@ A user group can limit its members to the people linked to certain organizations
 - In a registered collection with a tree, a scoped user also cannot put a new entry under an out-of-scope one (by creating, duplicating or localizing), and cannot delete an entry when Statamic would move an out-of-scope entry up the tree as a result.
 - Saving is refused unless the person stays linked to an organization the editor covers: "This person must stay linked to an organization you edit for. Add one of your organizations to a role or service line before saving."
 - When a scoped editor saves an entry in `clinical_locations`, `clinical_expertise`, `clinical_conditions`, `clinical_services`, `clinical_resources` or `recognition_lists`, they cannot add or remove a person outside their scope in the entry's people field (`physician_locations`, `clinical_providers` or `members`): "You cannot add or remove ...: they are not linked to an organization you edit for. Ask an administrator to change them." People already listed and unchanged do not block the save.
+- Under revisions, both save rules above apply to a working copy as well, so a scoped user cannot store a change that publishing would carry out of scope.
 
 ## Workday-managed fields
 

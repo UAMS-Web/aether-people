@@ -23,8 +23,8 @@ use UAMSWeb\Aether\People\Support\PeopleEditingScope;
  *
  * It applies only while a scoped user is signed in, so imports, console commands
  * and administrators are unaffected. A change to a published entry under
- * revisions is written as a working copy rather than saved, so it does not reach
- * this check; the policy has already limited it to entries in scope.
+ * revisions is written as a working copy rather than saved;
+ * {@see EnforcePeopleScopeOnWorkingCopy} runs this check on that path.
  */
 class EnforcePeopleEditingScope
 {
