@@ -54,6 +54,8 @@ Stored value: `{text, phonetic_text}`, both strings.
 
 Builds a role title in one of two modes, `structured` or `unstructured`, under one of four configurations: `faculty`, `academic_leadership`, `institutional_leadership` and `clinical_leadership`. The choices come from [`config/role_title.php`](Configuration.md#role_title).
 
+A section or division chief is an `academic_leadership` title with `object` set to `section` or `division` and `role` set to `chief`. The `dean` role is offered by `institutional_leadership` only, so an assistant or associate dean is an `institutional_leadership` title with that `hierarchical_modifier`.
+
 | Option | Effect |
 | --- | --- |
 | `enabled_title_structures` | Which of the two modes the editor may use. |
