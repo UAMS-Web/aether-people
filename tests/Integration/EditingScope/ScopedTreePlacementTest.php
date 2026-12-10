@@ -356,6 +356,10 @@ it('lets a scoped user create under the root page, which places the entry at the
     placementCreate('clinics', 'theirs')->assertOk();
 });
 
+it('allows a parent in a collection with no tree, if the user may act on it', function (): void {
+    expect(app(EditingScope::class)->mayPlaceUnder(placementUser(), placementFind('org-cardiology')))->toBeTrue();
+});
+
 it('ignores a tree reference to an entry that no longer exists', function (): void {
     $structure = CollectionFacade::findByHandle('clinics')?->structure();
     Assert::assertInstanceOf(CollectionStructure::class, $structure);

@@ -162,9 +162,11 @@ final class EditingScope
             $below = $page?->flattenedPages() ?? [];
 
             foreach ($below as $child) {
+                // The page list leaves out a reference to an entry that no longer exists
+                /** @var Entry $moved */
                 $moved = $child->entry();
 
-                if ($moved instanceof Entry && ! $this->mayActOn($user, $moved)) {
+                if (! $this->mayActOn($user, $moved)) {
                     return true;
                 }
             }
