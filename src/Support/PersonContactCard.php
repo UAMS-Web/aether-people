@@ -15,6 +15,19 @@ use Statamic\Fields\Values;
 /** A downloadable vCard 3.0 built from the public directory fields. */
 final class PersonContactCard
 {
+    /** Resolve the same downloadable profile for both the link and the request. */
+    public static function findDownloadable(string $id): ?Entry
+    {
+        $entry = Entries::find($id);
+
+        return $entry instanceof Entry
+            && $entry->collectionHandle() === PeopleCollection::handle()
+            && self::isPublic($entry)
+            && $entry->uri()
+            ? $entry
+            : null;
+    }
+
     /** Check public visibility before reading contact or organization details. */
     public static function isPublic(Entry $entry): bool
     {
