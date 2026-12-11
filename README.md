@@ -27,6 +27,10 @@ php artisan vendor:publish --tag=aether-people-role-title-config
 
 The other settings (`people`, `people_lenses` and `researcher_profile`) are overridden in the host's own config or environment; see [Configuration](https://github.com/UAMS-Web/aether-people/wiki/Configuration).
 
+## Downloadable contact cards
+
+Public People profiles include a **Download contact card** link. Copy that link for a business card or QR code. Its path, `/people/contact-cards/{entry-id}.vcf`, stays the same when the profile is renamed. Each download contains the current public contact details. The card uses the first listed role with a title or public organization and keeps both fields tied to that role. A previously saved copy stays as downloaded. Removing the public profile disables future downloads.
+
 ## Development
 
 Developing against a host application is covered in [the development guide](docs/DEVELOPMENT.md), and the Packagist and Marketplace steps in [the submission checklist](docs/SUBMISSION.md). `composer ci` runs the whole gate.

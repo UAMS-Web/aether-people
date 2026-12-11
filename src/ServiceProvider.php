@@ -18,6 +18,7 @@ use Statamic\Providers\AddonServiceProvider;
 use Statamic\Sites\Site as SiteInstance;
 use Statamic\Sites\Sites;
 use Statamic\Statamic;
+use Statamic\StaticCaching\Middleware\Cache;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\People\ComputedFields\Registration\DepartmentHubPeopleComputedsRegistrar;
 use UAMSWeb\Aether\People\ComputedFields\Registration\OrganizationsReverseReferenceComputedsRegistrar;
@@ -31,6 +32,7 @@ use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
 use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
+use UAMSWeb\Aether\People\Http\Controllers\PersonContactCardController;
 use UAMSWeb\Aether\People\Http\Controllers\ScopedCollectionTreeController;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\Merge\PeopleMergeRegistrar;
@@ -220,8 +222,16 @@ class ServiceProvider extends AddonServiceProvider
         // names, after the host's views: a host that still carries a copy keeps its copy
         View::addLocation(__DIR__.'/../resources/views');
 
-        // Route each lens ahead of Statamic's catch-all
-        Statamic::pushWebRoutes(fn () => $this->registerLensRoutes());
+        // Register public profile routes ahead of Statamic's catch-all
+        Statamic::pushWebRoutes(function (): void {
+            Route::get('people/contact-cards/{person}.vcf', PersonContactCardController::class)
+                ->middleware('statamic.web')
+                // Every download must recheck access after an edit or withdrawal.
+                ->withoutMiddleware(Cache::class)
+                ->name('aether-people.contact-card');
+
+            $this->registerLensRoutes();
+        });
 
         // Scope `people` editing to the editor's organizations; not part of the provider layer, so no flag turns it off
         $this->app->make(PeopleEditingScopeRegistrar::class)->register();

@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route as LaravelRoute;
 use Illuminate\Support\Facades\Route;
 use Statamic\Facades\Site;
 use Statamic\Sites\Sites;
 use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
+use UAMSWeb\Aether\People\Http\Controllers\PersonContactCardController;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\ServiceProvider;
 
@@ -193,4 +195,14 @@ it('routes a lens once under a prefix two sites share', function (): void {
 
 it('registers the lens URL tag', function (): void {
     expect(app('statamic.tags')->has('people_lens_url'))->toBeTrue();
+});
+
+it('registers the named contact card download ahead of the profile fallback', function (): void {
+    $url = route('aether-people.contact-card', ['person' => 'directory-id']);
+    $path = '/people/contact-cards/directory-id.vcf';
+    expect($url)->toEndWith($path);
+
+    $route = Route::getRoutes()->match(Request::create($path));
+    expect($route->getActionName())->toBe(PersonContactCardController::class)
+        ->and($route->gatherMiddleware())->toContain('statamic.web');
 });
