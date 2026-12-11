@@ -30,6 +30,12 @@ Notes:
 
 The `people_lens_url` tag builds the URL for a lens on the current site. See [Tags and modifiers](Tags-and-modifiers.md#people_lens_url).
 
+## Downloading a contact card
+
+Choose **Download contact card** on a public People profile to save a `.vcf` file. The download URL is `/people/contact-cards/{entry-id}.vcf`. It uses the permanent entry ID, so it stays the same when the person's name or profile URL changes.
+
+Each download uses the profile's current public contact details and includes its profile URL. The card takes the title and organization from the same role, using the first displayed role with either field. A person with a private, protected, unpublished or disabled profile has no public download. A card saved to an address book stays as downloaded.
+
 ## Adding or changing a lens
 
 Override `people_lenses.lenses` in the host's `config/people_lenses.php`. Each entry takes `template`, `gate` (a class implementing `UAMSWeb\Aether\People\Lenses\LensGate`, or `null`), `route` (a pattern containing `{slug}`) and `sites`.
