@@ -17,7 +17,7 @@ final class PersonContactCardController
     public function __invoke(string $person, PersonContactCard $card): Response
     {
         $entry = PersonContactCard::findDownloadable($person);
-        abort_if(!$entry instanceof Entry, 404);
+        abort_if(! $entry instanceof Entry, 404);
 
         $slug = $entry->slug();
         $filename = (is_string($slug) ? Str::slug($slug) : '') ?: 'contact';
