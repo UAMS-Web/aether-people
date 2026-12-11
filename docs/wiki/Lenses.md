@@ -34,7 +34,7 @@ The `people_lens_url` tag builds the URL for a lens on the current site. See [Ta
 
 Choose **Download contact card** on a public People profile to save a `.vcf` file. The download URL is `/people/contact-cards/{entry-id}.vcf`. It uses the permanent entry ID, so it stays the same when the person's name or profile URL changes.
 
-Each download uses the profile's current public contact details and includes its profile URL. The card takes the title and organization from the same role, using the first displayed role with either field. A person with a private, protected, unpublished or disabled profile has no public download. A card saved to an address book stays as downloaded.
+Each download uses the profile's current public contact details and includes its profile URL. The card takes the title and organization from the same role, using the first displayed role with either field. Since v0.17.1, the link appears only when the profile can serve the card. Profiles marked Draft or Pending, and private, protected, unpublished, or disabled profiles, have no download link. A card saved to an address book stays as downloaded.
 
 ## Adding or changing a lens
 
