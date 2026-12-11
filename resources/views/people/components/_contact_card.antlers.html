@@ -1,3 +1,6 @@
 {{ if id && url }}
-	<a href="{{ route name="aether-people.contact-card" :person="id" }}">Download contact card</a>
+	{{ $contact_card_url = { person_contact_card_url :person="id" } }}
+	{{ if $contact_card_url }}
+		<a href="{{ $contact_card_url }}">Download contact card</a>
+	{{ /if }}
 {{ /if }}

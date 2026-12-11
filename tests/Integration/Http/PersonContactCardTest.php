@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\View;
 use Statamic\Contracts\Data\Augmented;
 use Statamic\Entries\Collection as EntryCollection;
 use Statamic\Entries\Entry;
+use Statamic\Facades\Antlers;
 use Statamic\Facades\Collection;
 use Statamic\Fields\Blueprint;
 use Statamic\Fields\Value;
@@ -17,8 +18,9 @@ use Statamic\StaticCaching\Middleware\Cache;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
 use UAMSWeb\Aether\People\Http\Controllers\PersonContactCardController;
 use UAMSWeb\Aether\People\Support\PersonContactCard;
+use UAMSWeb\Aether\People\Tags\PersonContactCardUrl;
 
-covers(PersonContactCard::class, PersonContactCardController::class);
+covers(PersonContactCard::class, PersonContactCardController::class, PersonContactCardUrl::class);
 
 beforeEach(function (): void {
     isolateStacheAndBlueprintsIn('person-contact-card');
@@ -83,13 +85,19 @@ it('downloads the file at the link rendered on a public profile', function (): v
     $this->get($url)->assertOk()->assertSee('morgan@example.test')->assertSee('/people/alex-morgan')->assertDontSee('alex@example.test');
     $person->published(false);
     $person->saveQuietly();
+
+    $unpublished = View::make('people.components._contact_card', ['id' => $person->id(), 'url' => '/people/alex-morgan'])->render();
+    expect($unpublished)->not->toContain('Download contact card');
     $this->get($url)->assertNotFound();
 });
 
-it('denies downloads for people without a public profile', function (string $field, mixed $value): void {
-    contactCardEntry([$field => $value]);
+it('hides the link and denies downloads for people without a public profile', function (string $field, mixed $value): void {
+    $person = contactCardEntry([$field => $value]);
+    $profile = View::make('people.components._contact_card', ['id' => $person->id(), 'url' => '/people/alex-rivera'])->render();
+    expect($profile)->not->toContain('Download contact card');
     $this->get('/people/contact-cards/people-example.vcf')->assertNotFound();
 })->with([
+    'draft visibility on a published entry' => ['status_and_visibility', 'draft'],
     'private' => ['status_and_visibility', 'private'],
     'pending' => ['status_and_visibility', 'pending'],
     'password' => ['password_protected', true],
@@ -124,7 +132,15 @@ it('rejects missing entries, other collections and site-wide protection', functi
     $this->get('/people/contact-cards/missing.vcf')->assertNotFound();
     contactCardEntry();
     config(['statamic.protect.default' => 'logged_in']);
+
+    $link = View::make('people.components._contact_card', ['id' => 'people-example', 'url' => '/people/alex-rivera'])->render();
+    expect($link)->not->toContain('Download contact card');
     $this->get('/people/contact-cards/people-example.vcf')->assertNotFound();
+});
+
+it('omits a contact card URL when the tag receives no entry ID', function (): void {
+    $url = Antlers::parse('{{ person_contact_card_url }}', [], true);
+    expect(trim((string) $url))->toBe('');
 });
 
 it('folds long Unicode fields without splitting characters or introducing properties', function (): void {
