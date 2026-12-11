@@ -165,6 +165,31 @@ it('uses the displayed name and credentials and omits hidden employment details'
     $this->get($url)->assertOk()->assertSee('N:Alex Rivera;;;;PhD')->assertDontSee('Undisclosed')->assertDontSee('ORG:');
 });
 
+it('exports only the first role with public details and keeps its title and organization together', function (bool $firstRoleHasDepartment): void {
+    contactCardEntry(['name' => 'Research Office'], 'organizations');
+    contactCardEntry(['job_title' => [
+        ['title' => '', 'department' => 'missing'],
+        ['title' => 'Research Director', 'department' => $firstRoleHasDepartment ? 'organizations-example' : null],
+        ['title' => 'Visiting Lecturer', 'department' => $firstRoleHasDepartment ? null : 'organizations-example'],
+    ]]);
+
+    $response = $this->get('/people/contact-cards/people-example.vcf')->assertOk();
+    $properties = explode("\r\n", (string) $response->getContent());
+    $roles = array_values(array_filter($properties, static fn (string $line): bool => str_starts_with($line, 'TITLE:') || str_starts_with($line, 'ORG:')));
+    expect($roles)->toBe($firstRoleHasDepartment ? ['TITLE:Research Director', 'ORG:Research Office'] : ['TITLE:Research Director']);
+})->with(['first role has a department' => true, 'only the second role has a department' => false]);
+
+it('exports a public organization when the selected role has no title', function (): void {
+    contactCardEntry(['name' => 'Research Office'], 'organizations');
+    contactCardEntry(['job_title' => [
+        ['title' => '', 'department' => 'organizations-example'],
+        ['title' => 'Visiting Lecturer'],
+    ]]);
+
+    $this->get('/people/contact-cards/people-example.vcf')->assertOk()
+        ->assertSee('ORG:Research Office')->assertDontSee('TITLE:');
+});
+
 it('exports titles and departments from the directory role field types', function (int $departmentLimit): void {
     $blueprint = mustBe(Blueprint::class, Statamic\Facades\Blueprint::makeFromFields([
         'job_title' => [

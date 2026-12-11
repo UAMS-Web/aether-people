@@ -29,7 +29,7 @@ The other settings (`people`, `people_lenses` and `researcher_profile`) are over
 
 ## Downloadable contact cards
 
-Public People profiles include a **Download contact card** link. Copy that link for a business card or QR code. Its path, `/people/contact-cards/{entry-id}.vcf`, stays the same when the profile is renamed. Each download contains the current public contact details. A previously saved copy stays as downloaded. Removing the public profile disables future downloads.
+Public People profiles include a **Download contact card** link. Copy that link for a business card or QR code. Its path, `/people/contact-cards/{entry-id}.vcf`, stays the same when the profile is renamed. Each download contains the current public contact details. The card uses the first listed role with a title or public organization and keeps both fields tied to that role. A previously saved copy stays as downloaded. Removing the public profile disables future downloads.
 
 ## Development
 

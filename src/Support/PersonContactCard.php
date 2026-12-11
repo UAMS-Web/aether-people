@@ -52,7 +52,7 @@ final class PersonContactCard
         }
         $lines[] = 'END:VCARD';
 
-        return implode("\r\n", array_map(self::fold(...), array_unique($lines)))."\r\n";
+        return implode("\r\n", array_map(self::fold(...), $lines))."\r\n";
     }
 
     /** @return list<string> */
@@ -105,6 +105,11 @@ final class PersonContactCard
                     if ($organization !== '') {
                         $lines[] = 'ORG:'.self::escape($organization);
                     }
+                }
+
+                // Contacts apps can combine a title and organization from different roles.
+                if ($lines !== []) {
+                    break;
                 }
             }
         }
