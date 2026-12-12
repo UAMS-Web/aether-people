@@ -219,3 +219,15 @@ it('unwraps an augmented value read from the surrounding scope', function (): vo
 
     expect(renderLensUrl("{{ people_lens_url lens='provider' }}", $scope))->toBe('/health/provider/chapel');
 });
+
+it('keeps a site path holding a colon and digits as the prefix', function (): void {
+    // `parse_url()` alone rejects a path such as this as a host and port, which would drop the whole prefix
+    Site::setSites([
+        'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => '/'],
+        'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => '/health:2/'],
+    ]);
+    Site::setCurrent('health');
+
+    expect(renderLensUrl("{{ people_lens_url lens='provider' slug='leonard-mccoy' }}"))
+        ->toBe('/health:2/provider/leonard-mccoy');
+});
