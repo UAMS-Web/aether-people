@@ -6,6 +6,8 @@ namespace UAMSWeb\Aether\People\Support;
 
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
+use UAMSWeb\Aether\Shared\Support\ReplicatorSetMeta;
+use UAMSWeb\Aether\Shared\Support\ReplicatorVueSet;
 
 /**
  * Replicator `config.sets` + `meta` for unstructured `role_title` list editors.

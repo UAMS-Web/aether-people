@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Arr;
-use UAMSWeb\Aether\People\Support\ReplicatorSetMeta;
-use UAMSWeb\Aether\People\Support\ReplicatorVueSet;
 use UAMSWeb\Aether\People\Support\RoleTitleUnstructuredReplicatorSupport;
+use UAMSWeb\Aether\Shared\Support\ReplicatorSetMeta;
+use UAMSWeb\Aether\Shared\Support\ReplicatorVueSet;
 
 it('carries one handle entry per Vue set in each unstructured replicator', function (string $configKey): void {
     $sets = Arr::array(RoleTitleUnstructuredReplicatorSupport::preloadReplicatorSlice(), $configKey.'.sets.0.sets');
