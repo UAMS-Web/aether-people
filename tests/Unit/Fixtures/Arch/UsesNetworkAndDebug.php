@@ -12,8 +12,7 @@ final class UsesNetworkAndDebug
 {
     public function run(): void
     {
-        curl_init();
+        var_dump(curl_init());
         shell_exec('true');
-        var_dump('x');
     }
 }
