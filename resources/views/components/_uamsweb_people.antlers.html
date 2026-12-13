@@ -44,7 +44,10 @@
 			<div class="uamspeople">
 				<div class="ps-theme-white-card-style">
 					{{ items }}
-						{{ partial:page_builder/uamsweb_block_people_item }}
+						{{# The block sits on public pages, so it leaves out a person a visitor may not open. #}}
+						{{ unless editors_only || password_protected }}
+							{{ partial:page_builder/uamsweb_block_people_item }}
+						{{ /unless }}
 					{{ /items }}
 				</div>
 			</div>

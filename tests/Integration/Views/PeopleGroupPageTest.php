@@ -8,8 +8,8 @@ use Statamic\Facades\Collection;
 use Statamic\Query\Scopes\Scope;
 
 /**
- * Who the people group archive lists. The page is public, so a person a visitor may not open is
- * left out. The `people_in_groups` scope is the host's, so a stand-in that keeps every person
+ * Who the people group archive and the People page-builder block list. Both are public, so a person
+ * a visitor may not open is left out. The `people_in_groups` scope is the host's, so a stand-in that keeps every person
  * takes its place here.
  *
  * @command vendor/bin/pest tests/Integration/Views/PeopleGroupPageTest.php
@@ -46,17 +46,22 @@ function groupedPerson(string $slug, array $data): void
     $entry->saveQuietly();
 }
 
-it('lists neither an Editors Only nor a password-protected person', function (): void {
+it('lists neither an Editors Only nor a password-protected person', function (string $view): void {
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
     groupedPerson('uhura', ['title' => 'Nyota Uhura']);
     groupedPerson('scott', ['title' => 'Montgomery Scott', 'editors_only' => false]);
     groupedPerson('spock', ['title' => 'Mister Spock', 'editors_only' => true]);
     groupedPerson('mccoy', ['title' => 'Leonard McCoy', 'password_protected' => true]);
 
-    $html = View::file(dirname(__DIR__, 3).'/resources/views/people_groups/show.antlers.html', [
-        'id' => 'bridge', 'title' => 'Bridge Crew',
+    $html = View::file(dirname(__DIR__, 3)."/resources/views/{$view}.antlers.html", [
+        'id' => 'bridge', 'title' => 'Bridge Crew', 'order_by' => 'title',
     ])->render();
 
-    expect($html)->toContain('Nyota Uhura', 'Montgomery Scott')
-        ->not->toContain('Mister Spock')
-        ->not->toContain('Leonard McCoy');
-});
+    // Surnames, because the block joins a name's last two words with a non-breaking space
+    expect($html)->toContain('Uhura', 'Scott')
+        ->not->toContain('Spock')
+        ->not->toContain('McCoy');
+})->with([
+    'group page' => ['people_groups/show'],
+    'people block' => ['components/_uamsweb_people'],
+]);
