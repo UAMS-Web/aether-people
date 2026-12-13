@@ -397,3 +397,22 @@ it('resolveNested restricts to published pointing entries unless asked otherwise
     expect(revSlugs($resolver->resolveNested(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD, $targetId, publishedOnly: false)))
         ->toBe([REV_PREFIX.'nested-draft', REV_PREFIX.'nested-published']);
 });
+
+it('leaves an editors only entry out of a published only reverse', function (): void {
+    $targetId = 'zz-editors-only-target';
+
+    revMakeEntry(REV_COLLECTION_A, 'open', $targetId);
+    $hidden = revMakeEntry(REV_COLLECTION_A, 'hidden', $targetId);
+    $hidden->set('editors_only', true);
+    $hidden->save();
+
+    $resolver = app(ReverseEntryReferenceResolver::class);
+
+    expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId)))
+        ->toBe([REV_PREFIX.'open']);
+
+    Blink::flush();
+
+    expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId, publishedOnly: false)))
+        ->toBe([REV_PREFIX.'hidden', REV_PREFIX.'open']);
+});

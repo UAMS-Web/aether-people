@@ -7,6 +7,8 @@ A lens is a site-specific rendering of one canonical `people` entry. Every perso
 3. It renders the lens template only when the person is a published entry, "Editors Only" (`editors_only`) is off, `password_protected` is not `true`, and the lens gate passes.
 4. In every other case it hands the request to Statamic's normal front-end handling, so a real page at that URL still renders, and otherwise the response is a 404. An unpublished, Editors Only or password-protected person is never disclosed.
 
+Listings leave out an Editors Only person for every reader, signed-in editors included: the People block, the people group page, the department rosters (`department_leadership`, `department_people`) and the organization lists of service line members, residents and fellows.
+
 On success the page is rendered with the lens template inside the site layout, and its `permalink` is the lens URL, so each lens URL is its own canonical URL.
 
 ## The lenses

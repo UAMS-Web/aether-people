@@ -64,7 +64,7 @@ class ReverseEntryReferenceResolver
      * @param  string|list<string>  $sourceCollections  The collection(s) whose entries may point at the target.
      * @param  string  $field  The `entries` field handle on the pointing entries.
      * @param  mixed  $targetId  The referenced (target) entry id (accepts `Entry::id()`); a null/empty/non-string id has no reverse.
-     * @param  bool  $publishedOnly  Restrict the reverse to published pointing entries.
+     * @param  bool  $publishedOnly  Restrict the reverse to published pointing entries that are not Editors Only.
      * @return EntryCollection<int, Entry>
      */
     public function resolve(
@@ -100,7 +100,7 @@ class ReverseEntryReferenceResolver
      * @param  string|list<string>  $sourceCollections  The collection(s) whose entries may point at the target.
      * @param  string|list<string>  $fields  The group/structure/page-builder field handle(s) whose nested value holds the pointers.
      * @param  mixed  $targetId  The referenced (target) entry id (accepts `Entry::id()`); a null/empty/non-string id has no reverse.
-     * @param  bool  $publishedOnly  Restrict the reverse to published pointing entries.
+     * @param  bool  $publishedOnly  Restrict the reverse to published pointing entries that are not Editors Only.
      * @return EntryCollection<int, Entry>
      */
     public function resolveNested(
@@ -230,6 +230,7 @@ class ReverseEntryReferenceResolver
         /** @var EntryCollection<int, Entry> $matches */
         $matches = $candidates
             ->filter(fn (mixed $entry): bool => $entry instanceof Entry
+                && (! $publishedOnly || ! $entry->value('editors_only'))
                 && in_array($targetId, $extractIds($entry), true))
             ->values();
 
