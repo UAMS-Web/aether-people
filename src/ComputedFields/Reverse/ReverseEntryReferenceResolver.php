@@ -71,6 +71,9 @@ class ReverseEntryReferenceResolver
         string|array $sourceCollections,
         string $field,
         mixed $targetId,
+        // The coverage driver records no hit on a parameter default, so Pest never runs this
+        // mutant. The published-only tests call this method without the argument.
+        // @pest-mutate-ignore: TrueToFalse
         bool $publishedOnly = true
     ): EntryCollection {
         return $this->resolveMatching(
@@ -107,6 +110,9 @@ class ReverseEntryReferenceResolver
         string|array $sourceCollections,
         string|array $fields,
         mixed $targetId,
+        // The coverage driver records no hit on a parameter default, so Pest never runs this
+        // mutant. The published-only tests call this method without the argument.
+        // @pest-mutate-ignore: TrueToFalse
         bool $publishedOnly = true
     ): EntryCollection {
         $fieldList = is_string($fields) ? [$fields] : $fields;
