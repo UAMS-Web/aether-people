@@ -56,8 +56,8 @@ it('refuses a scheduled (future-dated) person', function (): void {
     expect(lensController()->isPubliclyRenderable(lensGateEntry('scheduled')))->toBeFalse();
 });
 
-it('refuses a private person even when published', function (): void {
-    expect(lensController()->isPubliclyRenderable(lensGateEntry('published', ['status_and_visibility' => 'private'])))->toBeFalse();
+it('refuses an Editors Only person even when published', function (): void {
+    expect(lensController()->isPubliclyRenderable(lensGateEntry('published', ['editors_only' => true])))->toBeFalse();
 });
 
 it('refuses a password-protected person even when published', function (): void {

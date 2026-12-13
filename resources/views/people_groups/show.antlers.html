@@ -46,7 +46,7 @@
 					{{# A group/category archive is public, so it must not disclose an
 						entry the visitor cannot open. Mirrors the navigation partials'
 						guard - the scopes constrain membership, not visibility. #}}
-					{{ unless status_and_visibility == "private" || password_protected }}
+					{{ unless editors_only || password_protected }}
 						<li class="people-group__person"><a href="{{ url }}">{{ title | strip_tags | entities }}</a></li>
 					{{ /unless }}
 				{{ /people }}

@@ -1329,29 +1329,16 @@ tabs:
                 - required
                 - sometimes
           -
-            handle: status_and_visibility
-            field: aether-shared::uamsweb_common_status.status_and_visibility
+            handle: editors_only
+            field: aether-shared::uamsweb_common_status.editors_only
             config:
               localizable: false
-              options:
-                -
-                  key: draft
-                  value: "Draft\_— Not ready to publish"
-                -
-                  key: pending
-                  value: "Pending\_— Waiting for review before publishing"
-                -
-                  key: private
-                  value: "Private\_— Only visible to site admins and editors"
-                -
-                  key: published
-                  value: "Published\_— Visible to everyone"
           -
             handle: publish_at
             field:
               type: date
               display: 'Publish At'
-              instructions: 'Optional. Leave the status as Draft or Pending, and this person is published automatically once this time passes. Cleared once it has been applied.'
+              instructions: 'Optional. Leave "Published" off, and this person is published automatically once this time passes. Cleared once it has been applied.'
               mode: single
               time_enabled: true
               localizable: false
@@ -1360,7 +1347,7 @@ tabs:
             field:
               type: date
               display: 'Unpublish At'
-              instructions: 'Optional. This person is unpublished (set back to Draft) automatically once this time passes. Cleared once it has been applied.'
+              instructions: 'Optional. This person is unpublished ("Published" switched off) automatically once this time passes. Cleared once it has been applied.'
               mode: single
               time_enabled: true
               localizable: false

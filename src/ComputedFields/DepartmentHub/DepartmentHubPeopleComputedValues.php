@@ -66,7 +66,7 @@ class DepartmentHubPeopleComputedValues
     private const string ROLE_MAP_CONFIG = 'department_hub.people_role_map';
 
     /**
-     * Published `people` who hold a mapped **leadership** role for this
+     * Published, not Editors Only, `people` who hold a mapped **leadership** role for this
      * organization — the reliable people-zone spine.
      *
      * @return EntryCollection<int, Entry>
@@ -77,7 +77,7 @@ class DepartmentHubPeopleComputedValues
     }
 
     /**
-     * Published `people` who hold any mapped role for this organization, ordered
+     * Published, not Editors Only, `people` who hold any mapped role for this organization, ordered
      * leadership-first then the optional member/faculty roles, de-duplicated.
      *
      * @return EntryCollection<int, Entry>
@@ -248,6 +248,11 @@ class DepartmentHubPeopleComputedValues
         $others = [];
 
         foreach ($people as $person) {
+            // Editors Only keeps a published person out of every public listing.
+            if ($person->value('editors_only')) {
+                continue;
+            }
+
             $level = $this->matchLevel($person, $orgId, $descriptors);
 
             if ($level === 'leadership') {

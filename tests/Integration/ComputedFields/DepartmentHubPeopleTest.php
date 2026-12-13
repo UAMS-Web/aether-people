@@ -499,3 +499,23 @@ it('derives no people when there is no people collection', function (): void {
 
     expect(deptPeopleSvc()->resolvePeople($org)->all())->toBe([]);
 });
+
+it('leaves an editors only person out of both rosters', function (): void {
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+
+    // The scan reads people in the order saved here, so an open one follows the hidden ones.
+    deptPerson('open-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+    deptPerson('hidden-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+    deptPerson('hidden-prof', [['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']]]);
+    deptPerson('open-prof', [['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']]]);
+
+    foreach (['hidden-chair', 'hidden-prof'] as $id) {
+        /** @var EntryObject $person */
+        $person = Entry::find($id);
+        $person->set('editors_only', true);
+        $person->saveQuietly();
+    }
+
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['open-chair', 'open-prof'])
+        ->and(deptPeopleIds(deptPeopleSvc()->resolveLeadership($org)))->toBe(['open-chair']);
+});
