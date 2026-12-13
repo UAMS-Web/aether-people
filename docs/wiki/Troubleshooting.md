@@ -45,7 +45,7 @@ The merge screen or its preview and commit requests fail with an error from the 
 
 A URL such as `/researcher/<slug>` or `/faculty/<slug>` answers 404 although the person exists.
 
-**Cause:** the request is handed to Statamic's normal routing whenever any check fails, and a 404 follows when no page exists there. The checks are: the lens exists and is active on this site; the person is a published entry on the canonical site; `status_and_visibility` is not `private`; the person is not password protected; and the lens gate passes.
+**Cause:** the request is handed to Statamic's normal routing whenever any check fails, and a 404 follows when no page exists there. The checks are: the lens exists and is active on this site; the person is a published entry on the canonical site; "Editors Only" (`editors_only`) is off; the person is not password protected; and the lens gate passes.
 
 **Fix:** check each in turn. For `provider`, see the `uams-web/aether-clinical` wiki: that add-on registers the lens and decides eligibility. For `researcher`, confirm a [signal field](Configuration.md#researcher_profile) has a value. For `academic` and `institutional`, confirm the site is a department hub (its `uams_multisite_settings` global names a `department_organization`), and the person is on its roster.
 

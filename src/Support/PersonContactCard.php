@@ -36,7 +36,7 @@ final class PersonContactCard
 
         return $entry->status() === 'published'
             && ! $entry->private()
-            && in_array($entry->value('status_and_visibility'), [null, '', 'published'], true)
+            && ! $entry->value('editors_only')
             && ! $entry->value('password_protected')
             && ! $protection->scheme();
     }

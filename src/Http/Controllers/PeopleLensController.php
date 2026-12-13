@@ -95,14 +95,14 @@ final class PeopleLensController extends Controller
     }
 
     /**
-     * Whether the person may be rendered publicly - published and not private /
-     * password-protected. Mirrors the front-end publish + visibility gate (UAMS-Web/uams-statamic-archive#223)
+     * Whether the person may be rendered publicly - published, and neither Editors
+     * Only nor password-protected. Mirrors the front-end publish + visibility gate (UAMS-Web/uams-statamic-archive#223)
      * this custom route would otherwise bypass.
      */
     public function isPubliclyRenderable(Entry $person): bool
     {
         return $person->status() === 'published'
-            && $person->value('status_and_visibility') !== 'private'
+            && ! $person->value('editors_only')
             && $person->value('password_protected') !== true;
     }
 

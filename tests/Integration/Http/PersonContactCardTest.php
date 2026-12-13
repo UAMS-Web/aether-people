@@ -97,22 +97,24 @@ it('hides the link and denies downloads for people without a public profile', fu
     expect($profile)->not->toContain('Download contact card');
     $this->get('/people/contact-cards/people-example.vcf')->assertNotFound();
 })->with([
-    'draft visibility on a published entry' => ['status_and_visibility', 'draft'],
-    'private' => ['status_and_visibility', 'private'],
-    'pending' => ['status_and_visibility', 'pending'],
+    'editors only' => ['editors_only', true],
     'password' => ['password_protected', true],
     'protected' => ['protect', 'logged_in'],
     'suppressed' => ['profile_page_query', false],
 ]);
 
-it('downloads cards for explicitly public people and older entries with blank visibility', function (string $visibility): void {
-    contactCardEntry(['status_and_visibility' => $visibility, 'title' => ' <b>Alex Rivera</b> ', 'location' => ' ']);
+it('downloads cards with Editors Only off and for entries that never stored it', function (?bool $stored): void {
+    $visibility = $stored === null ? [] : ['editors_only' => $stored];
+    contactCardEntry([...$visibility, 'title' => ' <b>Alex Rivera</b> ', 'location' => ' ']);
     $response = $this->get('/people/contact-cards/people-example.vcf')->assertOk();
     expect($response->getContent())->toBe(implode("\r\n", [
         'BEGIN:VCARD', 'VERSION:3.0', 'FN:Alex Rivera', 'N:Alex Rivera;;;;',
         'URL:'.url('/people/alex-rivera'), 'END:VCARD', '',
     ]));
-})->with(['published', '']);
+})->with([
+    'switched off' => [false],
+    'not stored' => [null],
+]);
 
 it('folds a line only after exactly 75 bytes', function (): void {
     $name = str_repeat('a', 72);
@@ -177,7 +179,7 @@ it('uses the displayed name and credentials and omits hidden employment details'
     $response->assertSee('FN:Alex Rivera\, PhD')->assertSee('N:Rivera;Alex;;;PhD');
     $person->set('person_name', ['first_name' => ['text' => 'Undisclosed'], 'last_name' => ['text' => 'Rivera']]);
     $person->saveQuietly();
-    contactCardEntry(['title' => 'Internal Office', 'status_and_visibility' => 'private'], 'organizations');
+    contactCardEntry(['title' => 'Internal Office', 'editors_only' => true], 'organizations');
     $this->get($url)->assertOk()->assertSee('N:Alex Rivera;;;;PhD')->assertDontSee('Undisclosed')->assertDontSee('ORG:');
 });
 

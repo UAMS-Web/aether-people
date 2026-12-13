@@ -102,7 +102,7 @@ it('hands the request to the front end, which answers 404, when the lens does no
     $person = match ($case) {
         'no person' => null,
         'draft person' => tap(lensPerson(), fn (Entry $entry) => $entry->published(false)),
-        'private person' => lensPerson(['status_and_visibility' => 'private']),
+        'editors only person' => lensPerson(['editors_only' => true]),
         default => lensPerson(),
     };
     lensPersonFound($person);
@@ -110,7 +110,7 @@ it('hands the request to the front end, which answers 404, when the lens does no
     $request = lensRequest($case === 'unknown lens' ? 'nope' : ($case === 'no lens handle' ? null : 'probe'));
 
     expect(fn () => app(PeopleLensController::class)($request, 'spock'))->toThrow(NotFoundHttpException::class);
-})->with(['no person', 'draft person', 'private person', 'gate refuses', 'unknown lens', 'no lens handle']);
+})->with(['no person', 'draft person', 'editors only person', 'gate refuses', 'unknown lens', 'no lens handle']);
 
 it('treats a request with no matched route as no lens', function (): void {
     lensPersonFound(lensPerson());
