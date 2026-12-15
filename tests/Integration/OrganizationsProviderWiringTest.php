@@ -44,3 +44,5 @@ it('registers each organizations computed from the provider', function (string $
     'department leadership' => ['department_leadership'],
     'department people' => ['department_people'],
 ]);
+
+// Scratch change: the changed-tests report should list this file.

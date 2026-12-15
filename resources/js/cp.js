@@ -23,3 +23,5 @@ Statamic.booting(() => {
     // The people merge reconciliation screen, rendered by `MergeController::show()`
     Statamic.$inertia.register('aether-people::PeopleMerge', PeopleMerge)
 })
+
+window.__scratchStaleDistProbe = 348;
