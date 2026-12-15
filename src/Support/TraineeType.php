@@ -8,9 +8,10 @@ namespace UAMSWeb\Aether\People\Support;
  * The trainee type of a `people` entry, held in one `trainee_type` field in place of a yes/no
  * field per type (UAMS-Web/uams-statamic-archive#3135, UAMS-Web/aether-people#58).
  *
- * The field holds one of three keys: `none`, `resident` and `fellow`. A person is never two
- * kinds of trainee, which the old fields enforced by hiding the fellow question from a
- * resident. An entry that was never asked has no value, and counts as no trainee.
+ * The field holds one of five keys: `none`, `resident`, `fellow`, `intern` and `student`
+ * (UAMS-Web/aether-people#335 added the last two). A person is never two kinds of trainee,
+ * which the old fields enforced by hiding the fellow question from a resident. An entry that
+ * was never asked has no value, and counts as no trainee.
  */
 final class TraineeType
 {
@@ -25,14 +26,24 @@ final class TraineeType
     public const string NONE = 'none';
 
     /**
-     * The value for a medical resident.
+     * The value for a resident.
      */
     public const string RESIDENT = 'resident';
 
     /**
-     * The value for a medical fellow.
+     * The value for a fellow.
      */
     public const string FELLOW = 'fellow';
+
+    /**
+     * The value for an intern.
+     */
+    public const string INTERN = 'intern';
+
+    /**
+     * The value for a student.
+     */
+    public const string STUDENT = 'student';
 
     /**
      * The handle of the yes/no field the resident answer was stored in before the trainee-type field.

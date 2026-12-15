@@ -45,8 +45,10 @@
 				{{ people }}
 					{{# A group/category archive is public, so it must not disclose an
 						entry the visitor cannot open. Mirrors the navigation partials'
-						guard - the scopes constrain membership, not visibility. #}}
-					{{ unless editors_only || password_protected }}
+						guard - the scopes constrain membership, not visibility. A password protects
+						only a profile page, so it leaves out a person who has one (UAMS-Web/aether-people#332);
+						the loose `!= false` treats only an explicit "no profile page" as having none. #}}
+					{{ unless editors_only || (password_protected && profile_page_query != false) }}
 						<li class="people-group__person"><a href="{{ url }}">{{ title | strip_tags | entities }}</a></li>
 					{{ /unless }}
 				{{ /people }}

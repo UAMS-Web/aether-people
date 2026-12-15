@@ -9,11 +9,13 @@ use UAMSWeb\Aether\People\Support\TraineeType;
  *
  * @command  vendor/bin/pest tests/Unit/Support/TraineeTypeTest.php
  */
-it('names the field and its three values', function (): void {
+it('names the field and its five values (UAMS-Web/aether-people#335)', function (): void {
     expect(TraineeType::FIELD)->toBe('trainee_type')
         ->and(TraineeType::NONE)->toBe('none')
         ->and(TraineeType::RESIDENT)->toBe('resident')
-        ->and(TraineeType::FELLOW)->toBe('fellow');
+        ->and(TraineeType::FELLOW)->toBe('fellow')
+        ->and(TraineeType::INTERN)->toBe('intern')
+        ->and(TraineeType::STUDENT)->toBe('student');
 });
 
 it('reads only a resident as a resident', function (mixed $value, bool $expected): void {
@@ -21,6 +23,8 @@ it('reads only a resident as a resident', function (mixed $value, bool $expected
 })->with([
     'a resident' => ['resident', true],
     'a fellow' => ['fellow', false],
+    'an intern' => ['intern', false],
+    'a student' => ['student', false],
     'not a trainee' => ['none', false],
     'no answer' => [null, false],
     'the old yes' => [true, false],
