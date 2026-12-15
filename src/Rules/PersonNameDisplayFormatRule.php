@@ -30,12 +30,13 @@ final class PersonNameDisplayFormatRule implements DataAwareRule, ValidationRule
      * @param  string  $parentFieldHandle  Top-level field handle (e.g. person_name)
      * @param  bool  $parentFieldMarkedRequired  Whether a format must be chosen when one is available
      * @param  bool  $joinRefinementFields  Whether to rebuild the name from `person_name` and its
-     *                                      sibling fields, for the `name_display_format` field
+     *                                      sibling fields, for the `name_display_format` field. It has
+     *                                      no default: every caller states it (UAMS-Web/aether-people#344)
      */
     public function __construct(
         private readonly string $parentFieldHandle,
         private readonly bool $parentFieldMarkedRequired,
-        private readonly bool $joinRefinementFields = false
+        private readonly bool $joinRefinementFields
     ) {}
 
     /**

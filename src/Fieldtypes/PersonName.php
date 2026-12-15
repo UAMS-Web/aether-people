@@ -400,7 +400,8 @@ class PersonName extends Fieldtype
             $rules[$dot('display_format')] = [
                 new PersonNameDisplayFormatRule(
                     $prefix,
-                    $required
+                    $required,
+                    false
                 ),
             ];
         }

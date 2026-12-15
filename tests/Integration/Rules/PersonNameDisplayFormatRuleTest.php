@@ -123,14 +123,14 @@ function displayFormatRuleMessages(PersonNameDisplayFormatRule $rule, array $dat
 }
 
 it('reads the name from its own field when it does not join the fields beside it', function (): void {
-    $rule = new PersonNameDisplayFormatRule('legal_name', true);
+    $rule = new PersonNameDisplayFormatRule('legal_name', true, false);
 
     expect(displayFormatRuleMessages($rule, ['legal_name' => displayFormatRuleLegalName()], 'full_first_only@ns'))->toBe([])
         ->and(displayFormatRuleMessages($rule, ['legal_name' => displayFormatRuleLegalName()], 'not_a_format@ns'))->toBe([__('validation.in')]);
 });
 
 it('requires a name to fit only when the field is required', function (bool $required, array $expected): void {
-    expect(displayFormatRuleMessages(new PersonNameDisplayFormatRule('legal_name', $required), ['legal_name' => 'Leonard McCoy'], 'full_first_only@ns'))
+    expect(displayFormatRuleMessages(new PersonNameDisplayFormatRule('legal_name', $required, false), ['legal_name' => 'Leonard McCoy'], 'full_first_only@ns'))
         ->toBe(array_map(fn (mixed $key): mixed => __(mustBeString($key, 'message key')), $expected));
 })->with([
     'required' => [true, ['validation.required']],
@@ -138,10 +138,10 @@ it('requires a name to fit only when the field is required', function (bool $req
 ]);
 
 it('accepts any value while the name allows no format', function (): void {
-    expect(displayFormatRuleMessages(new PersonNameDisplayFormatRule('legal_name', true), ['legal_name' => []], 'not_a_format@ns'))->toBe([]);
+    expect(displayFormatRuleMessages(new PersonNameDisplayFormatRule('legal_name', true, false), ['legal_name' => []], 'not_a_format@ns'))->toBe([]);
 });
 
 it('refuses a format that is not a string', function (): void {
-    expect(displayFormatRuleMessages(new PersonNameDisplayFormatRule('legal_name', true), ['legal_name' => displayFormatRuleLegalName()], 5))
+    expect(displayFormatRuleMessages(new PersonNameDisplayFormatRule('legal_name', true, false), ['legal_name' => displayFormatRuleLegalName()], 5))
         ->toBe([__('validation.string')]);
 });
