@@ -45,6 +45,7 @@ use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
+use UAMSWeb\Aether\Publishing\ScheduledPublishingCollections;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubOrganizationLookup;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
 use UAMSWeb\Aether\Shared\Entries\EntryClassRegistry;
@@ -119,6 +120,9 @@ class ServiceProvider extends AddonServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/researcher_profile.php', 'researcher_profile');
         $this->mergeConfigFrom(__DIR__.'/../config/role_title.php', 'role_title');
         $this->mergeConfigFrom(__DIR__.'/../config/department_hub.php', 'department_hub');
+
+        // Have the scheduled-publishing job in `uams-web/aether-publishing` schedule `people` entries
+        $this->app->make(ScheduledPublishingCollections::class)->register('people');
 
         // One registry for the whole request, so a lens another add-on registers is the one the routes read
         $this->app->singleton(PeopleLensRegistry::class);

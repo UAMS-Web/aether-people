@@ -8,10 +8,14 @@ name: CI
 # round). The shared setup lives in `.github/actions/setup/action.yml`.
 #
 # - The pinned reference: `uses:` names a tag, never a branch, so a change to the shared chain
-#   reaches this repository only when the tag here moves. Dependabot does not move it.
-# - Inputs: `linux-only: true` keeps every job on `ubuntu-latest`, as this workflow ran before the
-#   call. Dropping it adds Windows and macOS legs to the jobs the chain classifies for all three
-#   platforms (`mutate-ignore`, `pest`); that is a separate decision from this file.
+#   reaches this repository only when the tag here moves. Dependabot opens a pull request for a
+#   newer tag (`.github/dependabot.yml` ignores only the pull-request-body workflow's pin).
+# - Inputs: the chain's `linux-only` defaults to `true`, so every job runs on `ubuntu-latest`
+#   unless an input names it. `windows-jobs: pest` adds a Windows leg to Pest only: Windows and
+#   macOS are both development platforms, a Windows-only failure has merged here unnoticed (#147),
+#   and no macOS-only one is on record (#345, `docs/DECISIONS.md`).
+#   `changed-tests-paths` names the test directories that run without a host application.
+#   `vite-build` rebuilds `resources/dist` and fails when the committed build differs.
 #   `mutate-paths` is the path the `mutate` job selects changed PHP files from.
 # - The `mutate` job mutates only the PHP files under `mutate-paths` that a pull request or a push
 #   adds, changes or renames; a commit that changes none passes with nothing mutated. The full
@@ -63,8 +67,26 @@ jobs:
   checks:
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.29.1
     with:
-      linux-only: true
+      windows-jobs: pest
+      changed-tests-paths: tests/Unit tests/Integration
+      # The built files are committed, because a Composer install does not run npm. A fresh
+      # build that differs from what is committed means the sources changed without a rebuild.
+      vite-build: true
+      vite-build-command: |
+        npm run build || exit 1
+        changes=$(git status --porcelain -- resources/dist) || exit 1
+        if [ -n "$changes" ]; then
+          echo "$changes"
+          echo "::error::resources/dist differs from a fresh build. Run npm run build and commit the result."
+          exit 1
+        fi
+      # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s engine-strict
+      # enforces, so `npm ci` refuses to run without this pin.
+      npm-version: ^11.10.0
       mutate-paths: src
+      # A pull request mutates the whole of every PHP file it changes, so a large move can exceed a
+      # lower limit: the `role_title` move, about 15,000 added lines, hit 120 minutes (#127).
+      # 360 is GitHub's longest job.
       mutate-timeout-minutes: 360
       # The weekly full pass takes its own timeout, which the pull-request value above does not touch. The
       # first scheduled run was cancelled at the 180-minute default (#43); a full pass then took 224 minutes,
@@ -84,10 +106,10 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   scripts:
-    name: Guard-script tests (vitest)
+    name: JavaScript tests (vitest)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -130,35 +152,6 @@ jobs:
       - run: npm ci
       - run: npm run spell
 
-  built-assets:
-    name: Built assets (resources/dist matches source)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-
-      - name: Pin npm to the engines floor
-        run: npm install -g npm@^11.10.0
-
-      - run: npm ci
-
-      # The built files are committed, because a Composer install does not run npm. A fresh
-      # build that differs from what is committed means the sources changed without a rebuild.
-      - run: npm run build
-      - name: Fail if the committed build is out of date
-        run: |
-          changes=$(git status --porcelain -- resources/dist)
-          if [ -n "$changes" ]; then
-            echo "$changes"
-            echo "::error::resources/dist differs from a fresh build. Run npm run build and commit the result."
-            exit 1
-          fi
-
   parallel-safe:
     name: Parallel-safe tests (no shared state)
     runs-on: ubuntu-latest
@@ -187,7 +180,7 @@ jobs:
 
   # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4, and every
   # job above runs one combination. These legs run the dependency-sensitive checks (Larastan and
-  # Pest) against the others:
+  # Pest, with Larastan on the lowest leg only) against the others:
   #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
   #     pulled to their lowest, so an API newer than the declared floor fails here.
   #   - php85: the locked dependencies on PHP 8.5.
@@ -225,7 +218,10 @@ jobs:
       - name: Show the resolved statamic/cms
         run: composer show statamic/cms | grep -E '^(name|versions)'
 
-      - run: composer stan
+      # `phpstan.neon.dist` analyzes for PHP 8.4 whatever runs it, and `checks / PHPStan` already
+      # analyzes the locked dependencies, so only the lowered dependencies need a second pass.
+      - if: matrix.lowest
+        run: composer stan
       - run: composer test
 
   # The add-on requires `uams-web/aether-fieldtypes` at `>=0.1 <1.0`, so a new `0.x` of that package
@@ -274,7 +270,6 @@ jobs:
       - decision-log
       - scripts
       - spell
-      - built-assets
       - parallel-safe
       - mutate-ignore-breadth
       - compatibility
