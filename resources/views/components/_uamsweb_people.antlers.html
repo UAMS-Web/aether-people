@@ -44,8 +44,12 @@
 			<div class="uamspeople">
 				<div class="ps-theme-white-card-style">
 					{{ items }}
-						{{# The block sits on public pages, so it leaves out a person a visitor may not open. #}}
-						{{ unless editors_only || password_protected }}
+						{{# The block sits on public pages, so it leaves out a person a visitor may not open.
+							A password protects only a profile page, so it leaves out a person who has one
+							(UAMS-Web/aether-people#332). `profile_page_query` is the augmented value, which
+							takes the field's `true` default when nothing is stored, so the loose `!= false`
+							treats only an explicit "no profile page" as having none, as PersonEntry::route() does. #}}
+						{{ unless editors_only || (password_protected && profile_page_query != false) }}
 							{{ partial:page_builder/uamsweb_block_people_item }}
 						{{ /unless }}
 					{{ /items }}

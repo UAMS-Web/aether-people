@@ -125,7 +125,7 @@ it('records the trainee type in one select field in place of the per-type yes/no
     $options = $field->config()['options'] ?? null;
 
     expect($field->type())->toBe('select')
-        ->and(is_array($options) ? array_column($options, 'key') : null)->toBe(['none', 'resident', 'fellow'])
+        ->and(is_array($options) ? array_column($options, 'key') : null)->toBe(['none', 'resident', 'fellow', 'intern', 'student'])
         ->and($field->get('localizable'))->toBeFalse()
         ->and($field->get('validate'))->toBe(['required_unless:clinical_separated_query,true', 'sometimes'])
         ->and($field->conditions())->toBe(['if' => ['uams_worker_query' => 'equals true']])
@@ -152,4 +152,9 @@ it('names no per-type trainee field anywhere in the blueprints or fieldsets (UAM
 
     expect($files)->not->toBeEmpty()
         ->and(array_values($naming))->toBe([]);
+});
+
+it('says what Editors Only does to a person (UAMS-Web/aether-people#332)', function (): void {
+    expect(personField('editors_only')->get('instructions'))
+        ->toBe('Keeps this person out of people lists and search. Only editors and site admins can open their profile page.');
 });
