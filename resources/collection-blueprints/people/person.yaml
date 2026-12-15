@@ -929,7 +929,8 @@ tabs:
             handle: clinical_profile_disable_query
             field: aether-shared::uamsweb_common.true_false
             config:
-              display: 'Disable Clinical Provider Profile?'
+              display: 'Did the provider ask not to have a clinical provider profile?'
+              instructions: 'Turn this on only when the provider asked not to have a clinical provider profile. A provider with this on does not get one.'
               localizable: false
               default: false
               if:
