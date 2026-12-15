@@ -21,8 +21,8 @@ use UAMSWeb\Aether\People\Support\TreatmentTeam;
  * The `person` blueprint asks whether a provider is part of a treatment team
  * (UAMS-Web/aether-people#342, decided on UAMS-Web/aether-clinical#185 and UAMS-Web/aether-clinical#186).
  *
- * The question is a yes/no switch, off by default, shown under the same conditions as the
- * other clinical provider fields: a clinical role with direct patient care. Each answer is
+ * The question is a yes/no switch, off by default, shown for a clinical role with direct patient
+ * care through scheduled appointments that are not appointed to the individual person. Each answer is
  * validated and processed by the shipped field, saved on a `people` entry and read back, and
  * an entry that was never asked reads as not on a treatment team.
  *
@@ -82,17 +82,19 @@ function treatmentTeamSaved(string $id, array $data): EntryItem
     return mustBe(EntryItem::class, Entry::find($id), 'the saved entry');
 }
 
-it('asks the question as a switch, off by default, with the other clinical provider fields', function (): void {
+it('asks the question as a switch, off by default, only for resource-appointed scheduled care', function (): void {
     $field = treatmentTeamField();
-    $disable = mustBe(StatamicBlueprint::class, Collection::findByHandle('people')?->entryBlueprint('person'), 'the person blueprint')
-        ->field('clinical_profile_disable_query');
 
     expect($field->type())->toBe('true_false')
         ->and($field->display())->toBe('Is this provider part of a treatment team?')
         ->and($field->defaultValue())->toBeFalse()
         ->and($field->get('localizable'))->toBeFalse()
-        ->and($field->conditions())->toBe(['if' => ['clinical_role_query' => 'equals true', 'direct_patient_care_query' => 'equals true']])
-        ->and($field->conditions())->toBe(mustBe(Field::class, $disable, 'the disable field')->conditions());
+        ->and($field->conditions())->toBe(['if' => [
+            'clinical_role_query' => 'equals true',
+            'direct_patient_care_query' => 'equals true',
+            'appointments_query' => 'equals true',
+            'appointments_individual_query' => 'equals false',
+        ]]);
 });
 
 it('saves and reads back each answer', function (bool $answer): void {

@@ -939,6 +939,8 @@ tabs:
               if:
                 clinical_role_query: 'equals true'
                 direct_patient_care_query: 'equals true'
+                appointments_query: 'equals true'
+                appointments_individual_query: 'equals false'
           -
             handle: hidden_from_provider_list_query
             field:
