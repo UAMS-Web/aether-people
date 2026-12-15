@@ -1333,6 +1333,7 @@ tabs:
             field: aether-shared::uamsweb_common_status.editors_only
             config:
               localizable: false
+              instructions: 'Keeps this person out of people lists and search. Only editors and site admins can open their profile page.'
           -
             handle: publish_at
             field:
