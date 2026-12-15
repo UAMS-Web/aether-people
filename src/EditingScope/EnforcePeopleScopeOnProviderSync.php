@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\EditingScope;
 
-use Exception;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntrySaving;
@@ -65,7 +65,7 @@ class EnforcePeopleScopeOnProviderSync
     /**
      * Abort the save when a scoped user adds or removes an out-of-scope person.
      *
-     * @throws Exception When an added or removed person is outside the scope
+     * @throws AuthorizationException When an added or removed person is outside the scope
      */
     public function handle(EntrySaving $event): void
     {
@@ -110,7 +110,7 @@ class EnforcePeopleScopeOnProviderSync
     /**
      * Refuse a change to one synced field that adds or removes an entry out of scope.
      *
-     * @throws Exception When an added or removed entry is outside the scope
+     * @throws AuthorizationException When an added or removed entry is outside the scope
      */
     private function refuseOutOfScope(Authenticatable $user, Entry $entry, string $field, string $target): void
     {
@@ -130,7 +130,7 @@ class EnforcePeopleScopeOnProviderSync
                 continue;
             }
 
-            throw new Exception(sprintf(
+            throw new AuthorizationException(sprintf(
                 $target === PeopleEditingScope::COLLECTION
                     ? 'You cannot add or remove %s: they are not linked to an organization you edit for. Ask an administrator to change them.'
                     : 'You cannot add or remove %s: it is not linked to an organization you edit for. Ask an administrator to change it.',

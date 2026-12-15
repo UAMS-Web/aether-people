@@ -13,6 +13,7 @@ use Statamic\Widgets\Widget;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\ServiceProvider;
 use UAMSWeb\Aether\People\Widgets\WorkdayGenderOverrides;
+use UAMSWeb\Aether\Publishing\ScheduledPublishingCollections;
 
 covers(ServiceProvider::class);
 
@@ -120,4 +121,8 @@ it('boots the editing scope, Workday and people merge registrars', function (): 
     expect(Validator::make(['organization' => 'org-none'], ['organization' => 'not_top_level_organization'])->passes())->toBeTrue()
         ->and(cp_route('people-workday-gender.confirm', ['id' => 'x']))->toEndWith('/people/workday-gender/x/confirm')
         ->and(cp_route('people-merge.show'))->toEndWith('/people/merge');
+});
+
+it('registers people once with the scheduled-publishing registry (UAMS-Web/aether-people#316)', function (): void {
+    expect(array_keys(app(ScheduledPublishingCollections::class)->all(), 'people', true))->toHaveCount(1);
 });

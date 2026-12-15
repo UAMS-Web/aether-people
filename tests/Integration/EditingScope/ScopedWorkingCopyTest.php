@@ -181,7 +181,7 @@ afterEach(function (): void {
 it('refuses a scoped user a working copy that leaves the person out of scope', function (): void {
     test()->actingAs(workingCopyUser());
 
-    workingCopySave('people', 'uhura', ['service_line' => [WORKING_ORG_OUT]])->assertServerError();
+    workingCopySave('people', 'uhura', ['service_line' => [WORKING_ORG_OUT]])->assertForbidden();
 
     expect(workingCopyValue('uhura', 'service_line'))->toBeFalse();
 });
@@ -198,7 +198,7 @@ it('refuses a scoped user a working copy whose publication would change an out-o
     test()->actingAs(workingCopyUser());
 
     workingCopySave('clinical_locations', 'main', ['phone' => '501-555-0100', 'physician_locations' => ['uhura']])
-        ->assertServerError();
+        ->assertForbidden();
 
     expect(workingCopyValue('main', 'physician_locations'))->toBeFalse();
 });
