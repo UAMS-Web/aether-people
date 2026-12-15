@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\EditingScope;
 
-use Exception;
+use Illuminate\Auth\Access\AuthorizationException;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntryCreating;
 use Statamic\Facades\Entry as EntryFacade;
@@ -30,7 +30,7 @@ class RefuseOutOfScopePlacement
     /**
      * Abort the creation when the entry's source sits under an out-of-scope entry.
      *
-     * @throws Exception When the new entry would be placed under an entry the user may not act on
+     * @throws AuthorizationException When the new entry would be placed under an entry the user may not act on
      */
     public function handle(EntryCreating $event): void
     {
@@ -56,7 +56,7 @@ class RefuseOutOfScopePlacement
         $parent = $page?->entry();
 
         if ($parent instanceof Entry && ! $this->scope->mayPlaceUnder($user, $parent)) {
-            throw new Exception('This entry would be placed under an entry you do not edit. Ask someone who edits the parent entry to do this.');
+            throw new AuthorizationException('This entry would be placed under an entry you do not edit. Ask someone who edits the parent entry to do this.');
         }
     }
 }

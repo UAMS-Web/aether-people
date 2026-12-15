@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Assert;
@@ -225,7 +226,7 @@ it('refuses a save that leaves an entry out of scope', function (): void {
     $this->mine->set('owner', ['org-dermatology']);
 
     expect(fn () => $this->mine->save())
-        ->toThrow(Exception::class, 'This entry must stay linked to an organization you edit for.');
+        ->toThrow(AuthorizationException::class, 'This entry must stay linked to an organization you edit for.');
 
     $this->mine->set('owner', ['org-cardiology']);
 
@@ -330,7 +331,7 @@ it('refuses to create an entry linked to none of the editor organizations', func
     test()->actingAs(registeredScopeUser('editor'));
 
     expect(fn () => registeredScopeEntry('clinics', 'unlinked')->save())
-        ->toThrow(Exception::class, 'This entry must stay linked to an organization you edit for.');
+        ->toThrow(AuthorizationException::class, 'This entry must stay linked to an organization you edit for.');
 });
 
 it('registers people first, reading every organizations field', function (): void {

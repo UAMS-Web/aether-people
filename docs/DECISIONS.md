@@ -125,3 +125,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Linux only: it cannot catch the #147 class. Windows and macOS (`all-platform-jobs: pest`): a second added job with no recorded failure behind it.
 
 **Companion.** `UAMS-Web/aether-people#345`, `UAMS-Web/aether-people#353`.
+
+## 2026-12-14: A graduate assistant is a `student` trainee with a job title row (#336)
+
+**Decision.** A graduate assistant is recorded as `trainee_type` `student` plus a `job_title` row saying they are a graduate assistant. `student` alone excludes the person from a clinical provider profile; the job title row does not.
+
+**Why.** A graduate assistant is a student, so the trainee type already says what eligibility needs, and the title says what they do.
+
+**Rejected.** A job title row alone: eligibility would have to read title text. A separate yes/no field (`UAMS-Web/uams-statamic#273` proposed one before `trainee_type` existed): it would repeat what `student` records.
+
+**Companion.** `UAMS-Web/aether-people#336`, `UAMS-Web/aether-people#335`, `UAMS-Web/aether-clinical#183`, `UAMS-Web/UAMSWP-Find-a-Doc#1622`.
