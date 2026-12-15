@@ -11,7 +11,7 @@ Every area has a page in [the wiki](https://github.com/UAMS-Web/aether-people/wi
 
 ## Requirements
 
-PHP 8.4 or later and Statamic 6.35 or later, matching `composer.json`. `tests/Unit/ReadmeTest.php` fails when these drift from it.
+PHP 8.4 or later and Statamic 6.43.2 or later, matching `composer.json`. `tests/Unit/ReadmeTest.php` fails when these drift from it.
 
 ## Installation
 
