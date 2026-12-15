@@ -61,7 +61,7 @@
     ],
     "require": {
         "php": "^8.4",
-        "statamic/cms": "^6.35",
+        "statamic/cms": "^6.43.2",
         "uams-web/aether-enums": ">=0.1 <1.0",
         "uams-web/aether-fieldtypes": ">=0.1 <1.0",
         "uams-web/aether-page-builder": ">=0.1 <1.0",
@@ -112,16 +112,16 @@
         "test:tia": "pest --tia --locally",
         "test:serial": "pest --testsuite=Unit,Integration",
         "stan": "phpstan analyse --no-progress --memory-limit=2G",
-        "test:mutate-ignore": "@php scripts/check-mutate-ignore.php",
+        "test:mutate-ignore": "@php .claude/skills/pest-testing/scripts/check-mutate-ignore.php",
         "test:mutate-ignore-breadth": "@php .claude/skills/pest-testing/scripts/check-mutate-ignore-breadth.php",
         "test:parallel-safe": "@php scripts/check-parallel-safe-tests.php",
         "test:bands": [
-            "@php scripts/check-skip-baseline.php --report=junit-parallel.xml --band=suite",
-            "@php scripts/check-slowest-class.php --report=junit-parallel.xml --band=parallel"
+            "@php .claude/skills/pest-testing/scripts/check-skip-baseline.php --report=junit-parallel.xml --band=suite",
+            "@php .claude/skills/pest-testing/scripts/check-slowest-class.php --report=junit-parallel.xml --band=parallel"
         ],
         "test:scripts": [
-            "node scripts/check-no-emoji.mjs",
-            "node scripts/check-decision-log-order.mjs",
+            "node .claude/skills/writing-comments/scripts/check-no-emoji.mjs",
+            "node .claude/skills/decision-log/scripts/check-decision-log-order.mjs",
             "npm run test:scripts"
         ],
         "ci": [

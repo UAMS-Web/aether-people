@@ -1,7 +1,7 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 
-// Standalone Vitest config for the repository's own Node scripts (the guards in `scripts/`) and the
-// framework-free JavaScript under `resources/js/` (the person-name engine). The add-on's PHP tests
+// Standalone Vitest config for the framework-free JavaScript under `resources/js/` (the person-name
+// engine) and for tests of the repository's own Node scripts under `scripts/`. The add-on's PHP tests
 // run under Pest, not here.
 export default defineConfig({
     test: {
