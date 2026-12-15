@@ -333,3 +333,18 @@ it('declares its picker metadata', function (): void {
         ->and($fieldtype->categories())->toBe(['text'])
         ->and($fieldtype->rules())->toBe(['array']);
 });
+
+it('passes the row link to the scope unit rule trimmed, and a blank one as no link (UAMS-Web/aether-people#344)', function (mixed $link, ?string $expected): void {
+    // `toEqual` above reads an empty string as null, so the handle is read here and compared strictly
+    $rules = roleTitleRulesMap(['scope_unit_row_link' => $link]);
+    $unitRule = mustBeStringKeyed(mustBeArray($rules['rt.scope.scope_unit'] ?? null, 'the scope unit rules')[1] ?? null, 'the scope unit rule');
+
+    expect($unitRule['class'] ?? null)->toBe(RoleTitleScopeUnitRule::class)
+        ->and(array_key_exists('rowLinkHandle', $unitRule))->toBeTrue()
+        ->and($unitRule['rowLinkHandle'])->toBe($expected);
+})->with([
+    'a link with spaces around it' => ['  row_unit  ', 'row_unit'],
+    'a link of spaces only' => ['   ', null],
+    'an empty link' => ['', null],
+    'no link' => [null, null],
+]);
