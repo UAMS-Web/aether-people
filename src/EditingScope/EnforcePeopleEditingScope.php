@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\EditingScope;
 
-use Exception;
+use Illuminate\Auth\Access\AuthorizationException;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntrySaving;
 use Statamic\Facades\User;
@@ -35,7 +35,7 @@ class EnforcePeopleEditingScope
     /**
      * Abort the save when a scoped user's entry would fall out of scope.
      *
-     * @throws Exception When the entry would name none of the user's organizations
+     * @throws AuthorizationException When the entry would name none of the user's organizations
      */
     public function handle(EntrySaving $event): void
     {
@@ -54,9 +54,9 @@ class EnforcePeopleEditingScope
         }
 
         if ($entry->collectionHandle() === PeopleEditingScope::COLLECTION) {
-            throw new Exception('This person must stay linked to an organization you edit for. Add one of your organizations to a role or service line before saving.');
+            throw new AuthorizationException('This person must stay linked to an organization you edit for. Add one of your organizations to a role or service line before saving.');
         }
 
-        throw new Exception('This entry must stay linked to an organization you edit for. Add one of your organizations to it before saving.');
+        throw new AuthorizationException('This entry must stay linked to an organization you edit for. Add one of your organizations to it before saving.');
     }
 }
