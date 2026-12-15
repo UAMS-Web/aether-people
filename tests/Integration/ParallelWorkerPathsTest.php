@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Statamic\Addons\Manifest;
 use Statamic\Entries\Entry as EntryInstance;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
@@ -9,7 +10,8 @@ use UAMSWeb\Aether\People\Tests\TestCase;
 
 /**
  * The directories each parallel test worker writes to are its own
- * (UAMS-Web/aether-people#149).
+ * (UAMS-Web/aether-people#149), and so is the add-on manifest each
+ * reads (UAMS-Web/aether-people#340).
  *
  * @command vendor/bin/pest --parallel tests/Integration/ParallelWorkerPathsTest.php
  */
@@ -41,4 +43,24 @@ it('writes the search index of a saved entry under the configured directory', fu
 
     expect($path)->toBeString()
         ->and(is_dir(mustBeString($path, 'search path')))->toBeTrue();
+});
+
+it('names an add-on manifest per worker token', function (mixed $token, ?string $expected): void {
+    expect(TestCase::addonsCachePath($token))->toBe($expected);
+})->with([
+    'string token' => ['3', 'bootstrap/cache/test_3_addons.php'],
+    'integer token' => [7, 'bootstrap/cache/test_7_addons.php'],
+    'no token' => [null, null],
+    'unusable token' => [['3'], null],
+]);
+
+it("boots Statamic on the worker's own add-on manifest (#340)", function (): void {
+    // Boot again from a clean variable, as the first test in a worker does
+    unset($_SERVER['STATAMIC_ADDONS_CACHE']);
+    $this->refreshApplication();
+
+    // In a parallel run the worker's own file, and Statamic's usual one in a serial run
+    $expected = TestCase::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null) ?? 'bootstrap/cache/addons.php';
+
+    expect(app(Manifest::class)->manifestPath)->toBe(app()->basePath($expected));
 });
