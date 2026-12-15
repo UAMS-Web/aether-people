@@ -153,3 +153,11 @@ it('names no per-type trainee field anywhere in the blueprints or fieldsets (UAM
     expect($files)->not->toBeEmpty()
         ->and(array_values($naming))->toBe([]);
 });
+
+it('labels clinical_profile_disable_query as the provider asking for no profile (UAMS-Web/aether-people#341)', function (): void {
+    $field = personField('clinical_profile_disable_query');
+
+    expect($field->display())->toBe('Provider Asked for No Profile?')
+        ->and($field->instructions())->toContain('the provider asked not to have a clinical provider profile')
+        ->and($field->get('default'))->toBeFalse();
+});
