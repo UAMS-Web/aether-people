@@ -929,6 +929,17 @@ tabs:
                 - 'required_unless:clinical_separated_query,true'
                 - sometimes
           -
+            handle: treatment_team_query
+            field: aether-shared::uamsweb_common.true_false
+            config:
+              display: 'Is this provider part of a treatment team?'
+              instructions: 'Not specific to one clinic, program or location.'
+              localizable: false
+              default: false
+              if:
+                clinical_role_query: 'equals true'
+                direct_patient_care_query: 'equals true'
+          -
             handle: hidden_from_provider_list_query
             field:
               type: hidden
