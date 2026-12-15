@@ -274,7 +274,7 @@ it('refuses a scoped editor adding an out-of-scope person, naming them, and writ
     test()->actingAs(scopedSyncEditor());
 
     scopedSyncSaveLocation(['sulu', 'chekov', 'pavel'], '501-555-0199')
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Pavel [pavel]')
             && str_contains($message, SCOPED_SYNC_REFUSAL));
 
@@ -292,7 +292,7 @@ it('refuses a scoped editor removing an out-of-scope person, naming them, and wr
     test()->actingAs(scopedSyncEditor());
 
     scopedSyncSaveLocation(['sulu'], '501-555-0199')
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Chekov [chekov]')
             && str_contains($message, SCOPED_SYNC_REFUSAL));
 
@@ -347,7 +347,7 @@ it('guards the people field of the other synced collections the same way', funct
 
     // Adding an out-of-scope person is refused, naming them, and writes nothing
     scopedSyncSave($collection, 'item', ['summary' => 'After', $field => ['chekov', 'pavel']])
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Pavel [pavel]')
             && str_contains($message, SCOPED_SYNC_REFUSAL));
 
@@ -355,7 +355,7 @@ it('guards the people field of the other synced collections the same way', funct
 
     // Removing one is refused too
     scopedSyncSave($collection, 'item', ['summary' => 'After', $field => []])
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Chekov [chekov]'));
 
     expect(scopedSyncIds('item', $field))->toBe(['chekov']);
@@ -391,7 +391,7 @@ it('lets a scoped editor keep an id that names no entry listed', function (): vo
 
     // An id that names no entry does not end the check of the people after it
     scopedSyncSaveLocation(['sulu', 'chekov', 'no-such-person', 'other-missing', 'pavel'])
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Pavel [pavel]'));
 });
 
@@ -401,7 +401,7 @@ it('names a person whose title is empty as Untitled', function (): void {
     test()->actingAs(scopedSyncEditor());
 
     scopedSyncSaveLocation(['sulu', 'chekov', 'pavel'])
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Untitled [pavel]'));
 });
 
@@ -411,7 +411,7 @@ it('reads a stored single id as one listed person', function (): void {
     test()->actingAs(scopedSyncEditor());
 
     scopedSyncSaveLocation([])
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Chekov [chekov]'));
 });
 
@@ -544,7 +544,7 @@ it('refuses a scoped editor adding an out-of-scope person under a repository tha
     test()->actingAs(scopedSyncEditor());
 
     scopedSyncSaveLocation(['sulu', 'chekov', 'pavel'], '501-555-0199')
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Pavel [pavel]')
             && ! str_contains($message, 'Chekov'));
 
@@ -556,7 +556,7 @@ it('refuses a scoped editor removing an out-of-scope person under a repository t
     test()->actingAs(scopedSyncEditor());
 
     scopedSyncSaveLocation(['sulu'], '501-555-0199')
-        ->assertServerError()
+        ->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'Chekov [chekov]'));
 
     expect(scopedSyncFileIds('cl-main', 'physician_locations'))->toBe(['sulu', 'chekov']);
