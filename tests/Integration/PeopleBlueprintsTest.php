@@ -125,7 +125,7 @@ it('records the trainee type in one select field in place of the per-type yes/no
     $options = $field->config()['options'] ?? null;
 
     expect($field->type())->toBe('select')
-        ->and(is_array($options) ? array_column($options, 'key') : null)->toBe(['none', 'resident', 'fellow'])
+        ->and(is_array($options) ? array_column($options, 'key') : null)->toBe(['none', 'resident', 'fellow', 'intern', 'student'])
         ->and($field->get('localizable'))->toBeFalse()
         ->and($field->get('validate'))->toBe(['required_unless:clinical_separated_query,true', 'sometimes'])
         ->and($field->conditions())->toBe(['if' => ['uams_worker_query' => 'equals true']])
