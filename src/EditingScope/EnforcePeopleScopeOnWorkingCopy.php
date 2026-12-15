@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\EditingScope;
 
-use Exception;
+use Illuminate\Auth\Access\AuthorizationException;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntrySaving;
 use Statamic\Events\RevisionSaving;
@@ -30,7 +30,7 @@ class EnforcePeopleScopeOnWorkingCopy
     /**
      * Abort the revision save when the entry it describes would be refused by a direct save.
      *
-     * @throws Exception When the entry would fall out of scope, or would sync an out-of-scope entry
+     * @throws AuthorizationException When the entry would fall out of scope, or would sync an out-of-scope entry
      */
     public function handle(RevisionSaving $event): void
     {

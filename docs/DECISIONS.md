@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -105,3 +105,33 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Adding `dean` to `academic_leadership`: one title would then have two stored forms, and an importer or a lens would have to read both.
 
 **Companion.** `UAMS-Web/aether-people#292`.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (#339)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, as in every repository of the organization.
+
+**Why.** `uams-web/patches-statamic-cms` pins an exact 6.43 release and the version in use is on the 6.43 line or later, so the older releases the constraint allowed were not tested.
+
+**Rejected.** Keeping `^6.35`: it promised releases that no install here runs.
+
+**Companion.** `UAMS-Web/aether-people#339`.
+
+## 2026-12-14: Pest runs a Windows leg and no macOS leg (#345)
+
+**Decision.** The shared chain is called with `windows-jobs: pest`. Every other job stays on Linux.
+
+**Why.** Windows and macOS are both development platforms. Three view tests failed on Windows while CI passed on Linux (#147), and no macOS-only failure is on record. The repository is public, so a leg costs wall time only.
+
+**Rejected.** Linux only: it cannot catch the #147 class. Windows and macOS (`all-platform-jobs: pest`): a second added job with no recorded failure behind it.
+
+**Companion.** `UAMS-Web/aether-people#345`, `UAMS-Web/aether-people#353`.
+
+## 2026-12-14: A graduate assistant is a `student` trainee with a job title row (#336)
+
+**Decision.** A graduate assistant is recorded as `trainee_type` `student` plus a `job_title` row saying they are a graduate assistant. `student` alone excludes the person from a clinical provider profile; the job title row does not.
+
+**Why.** A graduate assistant is a student, so the trainee type already says what eligibility needs, and the title says what they do.
+
+**Rejected.** A job title row alone: eligibility would have to read title text. A separate yes/no field (`UAMS-Web/uams-statamic#273` proposed one before `trainee_type` existed): it would repeat what `student` records.
+
+**Companion.** `UAMS-Web/aether-people#336`, `UAMS-Web/aether-people#335`, `UAMS-Web/aether-clinical#183`, `UAMS-Web/UAMSWP-Find-a-Doc#1622`.
