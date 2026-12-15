@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\File;
@@ -630,7 +631,7 @@ it('refuses a scoped editor change that removes the organization in scope', func
         'title' => 'Rand',
         'slug' => 'rand',
         'job_title' => scopedPeopleRole(SCOPED_PEOPLE_ORG_OUT),
-    ])->assertServerError()
+    ])->assertForbidden()
         ->assertJsonPath(
             'message',
             'This person must stay linked to an organization you edit for. '
@@ -641,6 +642,15 @@ it('refuses a scoped editor change that removes the organization in scope', func
     $rand = Entry::find('rand');
 
     expect(app(PeopleEditingScope::class)->entryOrganizationIds($rand))->toBe([SCOPED_PEOPLE_ORG_IN]);
+});
+
+it('refuses a save from outside the Control Panel with an authorization error (UAMS-Web/aether-people#343)', function (): void {
+    $rand = scopedPeoplePerson('rand', ['job_title' => scopedPeopleRole(SCOPED_PEOPLE_ORG_IN)], published: false);
+
+    test()->actingAs(scopedPeopleEditor());
+    $rand->set('job_title', scopedPeopleRole(SCOPED_PEOPLE_ORG_OUT));
+
+    expect(fn () => $rand->save())->toThrow(AuthorizationException::class, 'This person must stay linked to an organization you edit for.');
 });
 
 it('lets a scoped editor create an entry in scope, as a draft, and refuses one out of scope', function (): void {
@@ -657,7 +667,7 @@ it('lets a scoped editor create an entry in scope, as a draft, and refuses one o
         'title' => 'McCoy',
         'slug' => 'mccoy',
         'job_title' => scopedPeopleRole(SCOPED_PEOPLE_ORG_OUT),
-    ])->assertServerError()
+    ])->assertForbidden()
         ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'must stay linked to an organization you edit for'));
 
     expect(scopedPeopleBySlug('scott'))->toBeInstanceOf(EntryItem::class)
