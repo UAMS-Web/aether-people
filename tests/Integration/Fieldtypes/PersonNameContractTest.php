@@ -93,7 +93,7 @@ function personNameContractOptionalRules(): array
         'legal_name.last_name.text' => ['nullable', 'string', 'name'],
         'legal_name.last_name.phonetic_text' => ['nullable', 'string', 'international_phonetic_alphabet'],
         'legal_name.generational_suffix' => ['nullable', 'string', 'in:"Jr.","Sr.","II","III","IV","V","VI","VII","VIII","X"'],
-        'legal_name.display_format' => [new PersonNameDisplayFormatRule('legal_name', false)],
+        'legal_name.display_format' => [new PersonNameDisplayFormatRule('legal_name', false, false)],
     ];
 }
 
@@ -111,7 +111,7 @@ function personNameContractTextRequiredRules(bool $displayFormatRequired): array
         'legal_name.nickname.text' => ['required_if:legal_name.no_nickname,false', 'nullable', 'string', 'name'],
         'legal_name.last_name.text' => ['required', 'nullable', 'string', 'name'],
         'legal_name.generational_suffix' => ['nullable', 'string', 'required_if:legal_name.no_generational_suffix,false', 'in:"Jr.","Sr.","II","III","IV","V","VI","VII","VIII","X"'],
-        'legal_name.display_format' => [new PersonNameDisplayFormatRule('legal_name', $displayFormatRequired)],
+        'legal_name.display_format' => [new PersonNameDisplayFormatRule('legal_name', $displayFormatRequired, false)],
     ];
 }
 
@@ -395,13 +395,13 @@ it('stores a whole name without changing it', function (): void {
 
 it('roots the display format rule at a handle that is not a string', function (): void {
     expect(personNameContractFieldtype(['required' => true], handle: null)->extraRules()['.display_format'] ?? null)
-        ->toEqual([new PersonNameDisplayFormatRule('', true)]);
+        ->toEqual([new PersonNameDisplayFormatRule('', true, false)]);
 
     $field = new Field(5, ['type' => 'person_name', 'required' => true]);
     $fieldtype = mustBe(PersonName::class, $field->fieldtype(), 'person_name fieldtype');
     $fieldtype->setField($field);
 
-    expect($fieldtype->extraRules()['5.display_format'] ?? null)->toEqual([new PersonNameDisplayFormatRule('5', true)]);
+    expect($fieldtype->extraRules()['5.display_format'] ?? null)->toEqual([new PersonNameDisplayFormatRule('5', true, false)]);
 });
 
 it('reads a validate list strictly for the word required', function (): void {
