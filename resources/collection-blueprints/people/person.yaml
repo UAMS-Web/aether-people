@@ -183,8 +183,8 @@ tabs:
             handle: trainee_type
             field:
               type: select
-              display: 'Is the person a medical trainee?'
-              instructions: 'A resident or a fellow is a trainee. Choose "Not a trainee" for everyone else.'
+              display: 'Is the person a trainee?'
+              instructions: 'A resident, a fellow, an intern or a student is a trainee. Choose "Not a trainee" for everyone else.'
               clearable: false
               options:
                 -
@@ -192,10 +192,16 @@ tabs:
                   value: 'Not a trainee'
                 -
                   key: resident
-                  value: 'Medical resident'
+                  value: Resident
                 -
                   key: fellow
-                  value: 'Medical fellow'
+                  value: Fellow
+                -
+                  key: intern
+                  value: Intern
+                -
+                  key: student
+                  value: Student
               localizable: false
               if:
                 uams_worker_query: 'equals true'
