@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+use PHPUnit\Framework\Assert;
+use Statamic\Facades\Collection;
+use Statamic\Fields\Blueprint;
+use Statamic\Fields\Field;
+use Statamic\Fields\FieldsetRepository;
+
+/**
+ * The yes/no field that lets an organization be picked as a clinical service
+ * line although its role is not Service Line (UAMS-Web/aether-people#387).
+ *
+ * @command  vendor/bin/pest tests/Integration/Organizations/ClinicalServiceLineSelectableTest.php
+ */
+beforeEach(function (): void {
+    // Read host fieldsets from the stand-ins, as the host would from its own directory
+    app(FieldsetRepository::class)->setDirectory(__DIR__.'/../../Fixtures/HostFieldsets');
+});
+
+/**
+ * A field of one of the organization blueprints, as the collection serves it.
+ */
+function organizationField(string $blueprint, string $handle): Field
+{
+    Collection::make('organizations')->save();
+
+    $found = Collection::findByHandle('organizations')?->entryBlueprint($blueprint);
+    Assert::assertInstanceOf(Blueprint::class, $found);
+
+    $field = $found->field($handle);
+    Assert::assertInstanceOf(Field::class, $field);
+
+    return $field;
+}
+
+it('offers the flag as a yes/no field, off by default', function (string $blueprint): void {
+    $field = organizationField($blueprint, 'clinical_service_line_selectable_query');
+
+    expect($field->type())->toBe('toggle')
+        ->and($field->defaultValue())->toBeFalse()
+        ->and($field->config()['validate'] ?? null)->toBe(['required', 'sometimes']);
+})->with(['organization', 'external_organization']);
+
+it('shows the flag for every chosen role except service line', function (string $blueprint): void {
+    $conditions = organizationField($blueprint, 'clinical_service_line_selectable_query')->config()['if'] ?? null;
+    Assert::assertIsArray($conditions);
+    $condition = $conditions['organization_role'] ?? null;
+    Assert::assertIsString($condition);
+    Assert::assertStringStartsWith('contains_any ', $condition);
+
+    $options = organizationField($blueprint, 'organization_role')->config()['options'] ?? null;
+    Assert::assertIsArray($options);
+    $roles = array_map(strval(...), array_keys($options));
+
+    $listed = array_map(trim(...), explode(',', substr($condition, strlen('contains_any '))));
+
+    // The Control Panel shows the field when the chosen role contains any listed
+    // word, so an empty role matches none. Apply that to every role.
+    $shown = array_values(array_filter(
+        ['', ...$roles],
+        fn (string $role): bool => array_any($listed, fn (string $word): bool => str_contains($role, $word)),
+    ));
+
+    expect($shown)->toBe(array_values(array_diff($roles, ['service_line'])));
+})->with(['organization', 'external_organization']);

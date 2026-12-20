@@ -10,6 +10,12 @@ The collections, blueprints and fieldsets the add-on serves. Field-level help te
 
 The blueprint `people_group` ("People, Group") has a Main tab with a required `title`, and a Sidebar tab with a required `slug` (at most 200 characters).
 
+## organizations
+
+The blueprints `organization` ("Organization") and `external_organization` ("External Organization") have a Main tab and a Sidebar tab with the slug. Both set the organization's role in `organization_role`; `organization` also holds the Workday supervisory organization, public label and formal name fields.
+
+`clinical_service_line_selectable_query` ("Selectable as a Clinical Service Line", off by default) marks an organization that the clinical service line inputs may offer although its role is not Service Line, such as a college or an academic department. It shows once a role is chosen, for every role except Service Line. The inputs that read it belong to `uams-web/aether-clinical`.
+
 ## people
 
 The blueprint `person` has these tabs:
