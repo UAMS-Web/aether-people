@@ -28,6 +28,10 @@ use UAMSWeb\Aether\People\Support\WorkdayManagedFields;
  * It also marks `workday_gender` "Overridden" when the entry's `gender` differs
  * from it (UAMS-Web/uams-statamic-archive#3133), for every user, administrators included, since the marker
  * only describes the entry and locks nothing.
+ *
+ * A field is written only when what it shows would change (UAMS-Web/aether-people#383):
+ * every write makes Statamic discard and resolve all of the blueprint's fields
+ * again, which a console import, with nobody signed in, paid on every save.
  */
 class MakeWorkdayFieldsReadOnly
 {
@@ -95,8 +99,15 @@ class MakeWorkdayFieldsReadOnly
             // Lock the field for a user held to it, otherwise give back its own visibility
             $locked = $applies && $this->fields->isLocked($handle, $storedData);
 
+            $visibility = $locked ? 'read_only' : $base;
+
+            // Leave a field that already shows it alone: each write resolves every field again
+            if ($field->visibility() === $visibility) {
+                continue;
+            }
+
             $blueprint->ensureFieldHasConfig($handle, [
-                'visibility' => $locked ? 'read_only' : $base,
+                'visibility' => $visibility,
                 self::BASE_VISIBILITY_KEY => $base,
             ]);
         }
@@ -127,6 +138,11 @@ class MakeWorkdayFieldsReadOnly
         // Lead with the marker on an overridden entry, otherwise give back the instructions
         $overridden = $entry instanceof Entry && $this->gender->isOverridden($entry);
         $instructions = $overridden ? trim(self::OVERRIDDEN_MARKER.' '.$base) : $base;
+
+        // Leave a field that already reads so alone, none and empty instructions alike
+        if (($config['instructions'] ?? '') === $instructions) {
+            return;
+        }
 
         $blueprint->ensureFieldHasConfig(WorkdayGender::WORKDAY_FIELD, [
             'instructions' => $instructions,
