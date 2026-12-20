@@ -35,24 +35,24 @@ function organizationField(string $blueprint, string $handle): Field
     return $field;
 }
 
-it('offers the flag as the shared Yes/No input, No by default', function (string $blueprint): void {
-    $field = organizationField($blueprint, 'clinical_service_line_selectable_query');
+it('offers the flag as the shared Yes/No input, No by default', function (): void {
+    $field = organizationField('organization', 'clinical_service_line_selectable_query');
 
     // The fieldtype comes from aether-fieldtypes, whose provider the test app does not boot
     expect($field->type())->toBe('true_false')
         ->and($field->config()['label_true'] ?? null)->toBe('Yes')
         ->and($field->config()['default'] ?? null)->toBeFalse()
         ->and($field->config()['validate'] ?? null)->toBe(['required', 'sometimes']);
-})->with(['organization', 'external_organization']);
+});
 
-it('shows the flag for every chosen role except service line', function (string $blueprint): void {
-    $conditions = organizationField($blueprint, 'clinical_service_line_selectable_query')->config()['if'] ?? null;
+it('shows the flag for every chosen role except service line', function (): void {
+    $conditions = organizationField('organization', 'clinical_service_line_selectable_query')->config()['if'] ?? null;
     Assert::assertIsArray($conditions);
     $condition = $conditions['organization_role'] ?? null;
     Assert::assertIsString($condition);
     Assert::assertStringStartsWith('contains_any ', $condition);
 
-    $options = organizationField($blueprint, 'organization_role')->config()['options'] ?? null;
+    $options = organizationField('organization', 'organization_role')->config()['options'] ?? null;
     Assert::assertIsArray($options);
     $roles = array_map(strval(...), array_keys($options));
 
@@ -66,4 +66,14 @@ it('shows the flag for every chosen role except service line', function (string 
     ));
 
     expect($shown)->toBe(array_values(array_diff($roles, ['service_line'])));
-})->with(['organization', 'external_organization']);
+});
+
+it('leaves the flag off the external organization blueprint', function (): void {
+    Collection::make('organizations')->save();
+
+    $blueprint = Collection::findByHandle('organizations')?->entryBlueprint('external_organization');
+    Assert::assertInstanceOf(Blueprint::class, $blueprint);
+
+    expect($blueprint->hasField('organization_role'))->toBeTrue()
+        ->and($blueprint->hasField('clinical_service_line_selectable_query'))->toBeFalse();
+});
