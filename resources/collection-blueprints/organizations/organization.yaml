@@ -39,10 +39,10 @@ tabs:
               localizable: false
           -
             handle: clinical_service_line_selectable_query
-            field:
-              type: toggle
+            field: aether-shared::uamsweb_common.true_false
+            config:
               display: 'Selectable as a Clinical Service Line'
-              instructions: 'When on, the clinical service line inputs can select this organization even though its role is not Service Line.'
+              instructions: 'When Yes, the clinical service line inputs can select this organization even though its role is not Service Line.'
               default: false
               if:
                 organization_role: 'contains_any brand, college, institute, department_academic, division_academic, program, program_academic, program_academic_degree, department_clinical, department_institutional, campus'

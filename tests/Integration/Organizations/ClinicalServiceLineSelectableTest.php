@@ -35,11 +35,13 @@ function organizationField(string $blueprint, string $handle): Field
     return $field;
 }
 
-it('offers the flag as a yes/no field, off by default', function (string $blueprint): void {
+it('offers the flag as the shared Yes/No input, No by default', function (string $blueprint): void {
     $field = organizationField($blueprint, 'clinical_service_line_selectable_query');
 
-    expect($field->type())->toBe('toggle')
-        ->and($field->defaultValue())->toBeFalse()
+    // The fieldtype comes from aether-fieldtypes, whose provider the test app does not boot
+    expect($field->type())->toBe('true_false')
+        ->and($field->config()['label_true'] ?? null)->toBe('Yes')
+        ->and($field->config()['default'] ?? null)->toBeFalse()
         ->and($field->config()['validate'] ?? null)->toBe(['required', 'sometimes']);
 })->with(['organization', 'external_organization']);
 
