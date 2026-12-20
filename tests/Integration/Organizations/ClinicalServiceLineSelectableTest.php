@@ -77,3 +77,25 @@ it('leaves the flag off the external organization blueprint', function (): void 
     expect($blueprint->hasField('organization_role'))->toBeTrue()
         ->and($blueprint->hasField('clinical_service_line_selectable_query'))->toBeFalse();
 });
+
+it('offers the fellowship and residency program roles after the degree program', function (): void {
+    $options = organizationField('organization', 'organization_role')->config()['options'] ?? null;
+    Assert::assertIsArray($options);
+    $roles = array_map(strval(...), array_keys($options));
+    $position = array_search('program_academic_degree', $roles, true);
+
+    expect(array_slice($roles, (int) $position + 1, 2))->toBe(['program_academic_fellowship', 'program_academic_residency'])
+        ->and($options['program_academic_fellowship'])->toBe('Program, Academic, Fellowship')
+        ->and($options['program_academic_residency'])->toBe('Program, Academic, Residency');
+});
+
+it('shows the flag for the fellowship and residency program roles, and not for service line', function (): void {
+    $conditions = organizationField('organization', 'clinical_service_line_selectable_query')->config()['if'] ?? null;
+    Assert::assertIsArray($conditions);
+    $condition = $conditions['organization_role'] ?? null;
+    Assert::assertIsString($condition);
+    $listed = array_map(trim(...), explode(',', substr($condition, strlen('contains_any '))));
+
+    expect($listed)->toContain('program_academic_fellowship', 'program_academic_residency')
+        ->not->toContain('service_line');
+});
