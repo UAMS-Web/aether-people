@@ -47,6 +47,7 @@ A text input with a paired phonetic input. Options:
 | `require_text` | on | The text is required. |
 | `require_phonetic` | off | The phonetic text is required. |
 | `include_phonetic_instructions` | on | Shows the phonetic entry instructions. |
+| `include_text` | on | Shows the text input. Off, only the phonetic input shows and the text is neither shown nor required; the stored `text` stays an empty string. |
 
 Stored value: `{text, phonetic_text}`, both strings.
 

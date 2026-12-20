@@ -23,6 +23,7 @@
 				:text-required="mustRequireText"
 				:phonetic-required="mustRequirePhonetic"
 				:split-inputs="splitInputs"
+				:include-text="includeText"
 				@update:pair="onPairUpdate"
 			/>
 		</group-fieldtype-shell>
@@ -69,8 +70,12 @@ export default {
 		fieldMarkedRequired() {
 			return !!(this.config?.required || this.fieldValidateHasRequired);
 		},
+		/** Blueprint `include_text` (default true): hide the text input when false. */
+		includeText() {
+			return this.config?.include_text !== false;
+		},
 		mustRequireText() {
-			return this.fieldMarkedRequired || !!this.config?.require_text;
+			return this.includeText && (this.fieldMarkedRequired || !!this.config?.require_text);
 		},
 		mustRequirePhonetic() {
 			return !!this.config?.require_phonetic;

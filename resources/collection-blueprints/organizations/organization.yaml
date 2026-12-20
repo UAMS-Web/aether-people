@@ -100,19 +100,43 @@ tabs:
                 - sometimes
               localizable: false
           -
-            handle: name_pronunciation
+            handle: name_spoken_differs_query
+            field: aether-shared::uamsweb_common.true_false
+            config:
+              display: 'Is the name said differently from how it is written?'
+              instructions: 'Choose Yes when the organization''s name is not said the way it reads, such as an acronym said as a word rather than as letters. Choose No when it is said as written.'
+              if:
+                schema_object: 'equals empty'
+              validate:
+                - required
+                - sometimes
+              localizable: false
+          -
+            handle: name_spoken
+            field:
+              type: text
+              display: 'Organization Spoken Name (Text)'
+              instructions: 'The name as a person would say it, written as plain text.'
+              if:
+                schema_object: 'equals empty'
+                name_spoken_differs_query: 'equals true'
+              validate:
+                - required
+                - sometimes
+              localizable: false
+          -
+            handle: name_phonetic_text
             field:
               type: text_phonetic_pair
-              display: 'Organization Name Pronunciation'
-              text_label: 'Spoken Name (Text)'
-              phonetic_label: 'Spoken Name (Phonetic Text)'
+              display: 'Organization Name Pronunciation (Phonetic Text)'
+              phonetic_label: 'Organization Name Pronunciation (Phonetic Text)'
+              include_text: false
+              include_phonetic_instructions: true
+              require_text: false
               instructions: |-
                 Optional. Fill this in only when a speech engine would read the name wrongly -- an acronym such as "UAMS" is the usual case, because it is read as a word rather than as four letters.
 
-                The spoken name may differ from the official name above: enter the form a person would say, then its pronunciation in IPA.
-
-                Leave both boxes empty and the structured data emits the official name as plain text, exactly as it does today.
-              quote_straight_on_text: true
+                Enter the pronunciation in IPA symbols only. Leave it empty and the structured data emits the official name as plain text, exactly as it does today.
               if:
                 schema_object: 'equals empty'
               localizable: false
@@ -137,11 +161,14 @@ tabs:
               localizable: false
           -
             handle: inherit_public_label_query
-            field:
-              type: toggle
+            field: aether-shared::uamsweb_common.true_false
+            config:
               display: 'Inherit Public Label'
-              instructions: 'When on, this entry displays the public label of its nearest ancestor whose own toggle is off. When off, this entry uses its own public label and is a valid source for descendants that inherit. Inheritance affects display only — the entry remains itself for relationships and schema.'
+              instructions: 'When Yes, this entry displays the public label of its nearest ancestor whose own answer is No. When No, this entry uses its own public label and is a valid source for descendants that inherit. Inheritance affects display only; the entry remains itself for relationships and schema.'
               default: false
+              validate:
+                - required
+                - sometimes
               localizable: false
           -
             handle: public_label

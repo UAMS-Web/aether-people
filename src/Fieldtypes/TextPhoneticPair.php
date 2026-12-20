@@ -121,6 +121,7 @@ class TextPhoneticPair extends Fieldtype
                     'require_text' => $this->configField('require_text', 'toggle', true),
                     'require_phonetic' => $this->configField('require_phonetic', 'toggle', false),
                     'include_phonetic_instructions' => $this->configField('include_phonetic_instructions', 'toggle', true),
+                    'include_text' => $this->configField('include_text', 'toggle', true),
                 ],
             ],
         ];
@@ -215,10 +216,13 @@ class TextPhoneticPair extends Fieldtype
         $mustText = $required || ! empty($config['require_text']);
         $requirePhonetic = ! empty($config['require_phonetic']);
 
+        // Without the text input nothing can fill the text, so it is never required and holds no name
+        $textRules = ($config['include_text'] ?? true) === false
+            ? ['nullable', 'string']
+            : [$mustText ? 'required' : 'nullable', 'string', 'name'];
+
         return [
-            $prefix.'.text' => $mustText
-                ? ['required', 'string', 'name']
-                : ['nullable', 'string', 'name'],
+            $prefix.'.text' => $textRules,
             $prefix.'.phonetic_text' => $requirePhonetic
                 ? ['required', 'string', 'international_phonetic_alphabet']
                 : ['nullable', 'string', 'international_phonetic_alphabet'],

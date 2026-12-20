@@ -8,8 +8,20 @@
  -->
 <template>
 	<div class="min-w-0">
+		<PhoneticTextInput
+			v-if="!includeText"
+			:id="phoId"
+			:name="phoName"
+			:model-value="pair.phonetic_text"
+			:label="phoneticLabel"
+			:label-required="phoneticRequired"
+			:read-only="readOnly"
+			:errors="phoneticErrors"
+			label-wrapper-class="mb-1"
+			@update:model-value="onPhonetic"
+		/>
 		<div
-			v-if="splitInputs && includePhonetic"
+			v-else-if="splitInputs && includePhonetic"
 			class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start min-w-0"
 		>
 			<div class="space-y-3 min-w-0">
@@ -181,6 +193,14 @@ export default {
 		 * in a field of its own (UAMS-Web/uams-statamic-archive#3186).
 		 */
 		includePhonetic: {
+			type: Boolean,
+			default: true
+		},
+		/**
+		 * When false, only the phonetic input is shown: the text is not collected
+		 * (UAMS-Web/aether-people#389).
+		 */
+		includeText: {
 			type: Boolean,
 			default: true
 		}
