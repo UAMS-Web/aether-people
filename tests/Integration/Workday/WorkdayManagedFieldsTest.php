@@ -24,6 +24,7 @@ use Statamic\Fields\Blueprint as BlueprintItem;
 use Statamic\Fields\Field;
 use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\People\Support\WorkdayManagedFields;
+use UAMSWeb\Aether\People\Tests\Support\RecordingBlueprint;
 use UAMSWeb\Aether\People\Workday\MakeWorkdayFieldsReadOnly;
 use UAMSWeb\Aether\People\Workday\RestoreWorkdayManagedFields;
 
@@ -618,4 +619,114 @@ it('locks no trainee type for a provenance entry that is not a handle name', fun
     expect($fields->lockedHandles([WorkdayManagedFields::PROVENANCE_KEY => [true]]))->toBe(WorkdayManagedFields::ALWAYS_LOCKED)
         ->and($fields->lockedHandles([WorkdayManagedFields::PROVENANCE_KEY => ['trainee_type', true]]))
         ->toBe([...WorkdayManagedFields::ALWAYS_LOCKED, 'trainee_type']);
+});
+
+/**
+ * A `people` blueprint that records each field the listener writes to, and
+ * passes the write on.
+ *
+ * @param  array<string, array<string, mixed>>  $fields
+ */
+function workdayFieldsRecordingBlueprint(array $fields): RecordingBlueprint
+{
+    $blueprint = new RecordingBlueprint;
+    $blueprint->setHandle('recording');
+    $blueprint->setNamespace('collections.people');
+    $blueprint->setContents(['tabs' => ['main' => ['sections' => [['fields' => array_map(
+        fn (string $handle): array => ['handle' => $handle, 'field' => $fields[$handle]],
+        array_keys($fields),
+    )]]]]]);
+
+    return $blueprint;
+}
+
+/**
+ * The fields the listener wrote to while handling one entry on a recording blueprint.
+ *
+ * @return list<string>
+ */
+function workdayFieldsWritten(RecordingBlueprint $blueprint, ?EntryItem $entry): array
+{
+    $blueprint->written = [];
+
+    app(MakeWorkdayFieldsReadOnly::class)->handle(new EntryBlueprintFound($blueprint, $entry));
+
+    return $blueprint->written;
+}
+
+/**
+ * The visibility of one field of a blueprint as it stands.
+ */
+function workdayFieldsShown(BlueprintItem $blueprint, string $handle): mixed
+{
+    $field = $blueprint->field($handle);
+    Assert::assertInstanceOf(Field::class, $field);
+
+    return $field->visibility();
+}
+
+it('writes to no field when nothing it shows would change', function (): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'uams_worker_query' => ['type' => 'toggle', 'visibility' => 'hidden'],
+        'uams_workday_id' => ['type' => 'text', 'visibility' => 'visible'],
+        'workday_gender' => ['type' => 'text', 'visibility' => 'read_only', 'instructions' => 'From Workday.'],
+    ]);
+    $nyota = workdayFieldsPerson('nyota');
+
+    expect(workdayFieldsWritten($blueprint, $nyota))->toBe([])
+        ->and(workdayFieldsWritten($blueprint, null))->toBe([])
+        ->and(workdayFieldsShown($blueprint, 'uams_worker_query'))->toBe('hidden');
+});
+
+it('writes only the fields an editor is locked out of, and only once', function (): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'uams_workday_id' => ['type' => 'text', 'visibility' => 'read_only'],
+        'trainee_type' => ['type' => 'text'],
+        'workday_gender' => ['type' => 'text'],
+    ]);
+    $nyota = workdayFieldsPerson('nyota', ['trainee_type' => 'resident', 'workday_supplied' => ['trainee_type']]);
+    $hikaru = workdayFieldsPerson('hikaru');
+
+    test()->actingAs(workdayFieldsEditor());
+
+    expect(workdayFieldsWritten($blueprint, $nyota))->toBe(['person_name', 'workday_gender', 'trainee_type'])
+        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only')
+        ->and(workdayFieldsShown($blueprint, 'trainee_type'))->toBe('read_only')
+        ->and(workdayFieldsWritten($blueprint, $nyota))->toBe([])
+        // The next person on the shared blueprint gets the trainee type back
+        ->and(workdayFieldsWritten($blueprint, $hikaru))->toBe(['trainee_type'])
+        ->and(workdayFieldsShown($blueprint, 'trainee_type'))->toBe('visible')
+        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only');
+});
+
+it('shows a field locked by the legacy `read_only` key to a user the locks do not hold', function (): void {
+    // The listener has always given such a field a `visibility` of `visible`, so skipping must not stop that
+    $blueprint = workdayFieldsRecordingBlueprint(['uams_worker_query' => ['type' => 'toggle', 'read_only' => true]]);
+
+    expect(workdayFieldsWritten($blueprint, null))->toBe(['uams_worker_query'])
+        ->and(workdayFieldsShown($blueprint, 'uams_worker_query'))->toBe('visible');
+});
+
+it('writes the override marker only for the entry that changes it', function (): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'workday_gender' => ['type' => 'text', 'instructions' => 'From Workday.'],
+    ]);
+    $nyota = workdayFieldsPerson('nyota', ['workday_gender' => 'male']);
+    $hikaru = workdayFieldsPerson('hikaru', ['workday_gender' => 'female']);
+
+    $instructions = function () use ($blueprint): mixed {
+        $field = $blueprint->field('workday_gender');
+        Assert::assertInstanceOf(Field::class, $field);
+
+        return $field->instructions();
+    };
+
+    expect(workdayFieldsWritten($blueprint, $hikaru))->toBe([])
+        ->and(workdayFieldsWritten($blueprint, $nyota))->toBe(['workday_gender'])
+        ->and($instructions())->toBe(MakeWorkdayFieldsReadOnly::OVERRIDDEN_MARKER.' From Workday.')
+        ->and(workdayFieldsWritten($blueprint, $nyota))->toBe([])
+        ->and(workdayFieldsWritten($blueprint, $hikaru))->toBe(['workday_gender'])
+        ->and($instructions())->toBe('From Workday.');
 });
