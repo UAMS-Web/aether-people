@@ -54,6 +54,15 @@ it('renders a text and a phonetic input under the field handle', function (): vo
         ->toContain('The phonetic text uses the International Phonetic Alphabet (IPA).');
 });
 
+it('leaves the text input out when the blueprint turns it off, and keeps the phonetic input', function (): void {
+    $html = textPhoneticPairFormViewRender(['include_text' => false, 'text_label' => 'Name', 'phonetic_label' => 'Name (IPA)']);
+
+    expect($html)->not->toContain('name="pronounced[text]"')
+        ->not->toContain('>Name</label>')
+        ->toContain('name="pronounced[phonetic_text]"')
+        ->toContain('>Name (IPA)</label>');
+});
+
 it('hides the IPA note when the blueprint turns it off', function (): void {
     expect(textPhoneticPairFormViewRender(['include_phonetic_instructions' => false]))
         ->not->toContain('International Phonetic Alphabet');

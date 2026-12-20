@@ -84,7 +84,7 @@ it('carries the phonetic instructions and every text_phonetic_pair key in the ad
             'phonetic_instructions.p4_html',
             'phonetic_instructions.p5_html',
         ])
-        ->and(array_filter($langKeys, fn (string $key): bool => str_starts_with($key, 'text_phonetic_pair.config.')))->toHaveCount(19)
+        ->and(array_filter($langKeys, fn (string $key): bool => str_starts_with($key, 'text_phonetic_pair.config.')))->toHaveCount(21)
         ->and(array_filter($langKeys, fn (string $key): bool => str_starts_with($key, 'text_phonetic_pair.field.')))->toHaveCount(4);
 });
 

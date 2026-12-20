@@ -108,6 +108,12 @@ it('appends its own config section to the parent config', function (): void {
                     'instructions' => 'When enabled, the IPA help alert is shown above the pair. When disabled, that alert is hidden.',
                     'default' => true,
                 ],
+                'include_text' => [
+                    'type' => 'toggle',
+                    'display' => 'Include text input',
+                    'instructions' => 'When disabled, only the phonetic (IPA) input is shown, and the text value is neither shown nor required.',
+                    'default' => true,
+                ],
             ],
         ],
     ]);
@@ -166,6 +172,11 @@ it('requires the text when the field, its validate list or require_text says so'
     'a loose required match in the validate list' => [['validate' => [true]], ['nullable', 'string', 'name'], ['nullable', 'string', 'international_phonetic_alphabet']],
     'require_text' => [['require_text' => true], ['required', 'string', 'name'], ['nullable', 'string', 'international_phonetic_alphabet']],
     'require_phonetic' => [['require_phonetic' => true], ['nullable', 'string', 'name'], ['required', 'string', 'international_phonetic_alphabet']],
+    'the text input on, said outright' => [['include_text' => true, 'require_text' => true], ['required', 'string', 'name'], ['nullable', 'string', 'international_phonetic_alphabet']],
+    'the text input off' => [['include_text' => false], ['nullable', 'string'], ['nullable', 'string', 'international_phonetic_alphabet']],
+    'the text input off, with the field and the text required' => [['include_text' => false, 'required' => true, 'require_text' => true], ['nullable', 'string'], ['nullable', 'string', 'international_phonetic_alphabet']],
+    'the text input off, the phonetic text required' => [['include_text' => false, 'require_phonetic' => true], ['nullable', 'string'], ['required', 'string', 'international_phonetic_alphabet']],
+    'the text input setting not a boolean' => [['include_text' => 0], ['nullable', 'string', 'name'], ['nullable', 'string', 'international_phonetic_alphabet']],
 ]);
 
 it('defaults to an empty pair', function (): void {

@@ -14,6 +14,16 @@ The blueprint `people_group` ("People, Group") has a Main tab with a required `t
 
 The blueprints `organization` ("Organization") and `external_organization` ("External Organization") have a Main tab and a Sidebar tab with the slug. Both set the organization's role in `organization_role`; `organization` also holds the Workday supervisory organization, public label and formal name fields.
 
+On `organization`, the spoken name takes three fields, each hidden once a schema object is chosen:
+
+| Field | Handle | Notes |
+| --- | --- | --- |
+| Is the name said differently from how it is written? | `name_spoken_differs_query` | A Yes/No input with no default, so it starts unset and must be answered before the entry saves. |
+| Organization Spoken Name (Text) | `name_spoken` | Shown, and required, only when the answer is Yes. |
+| Organization Name Pronunciation (Phonetic Text) | `name_phonetic_text` | Always shown. A [`text_phonetic_pair`](Fieldtypes.md#text_phonetic_pair) with its text input off, so it holds the IPA symbols in `phonetic_text`, under the transcription instructions. |
+
+`inherit_public_label_query` ("Inherit Public Label") is the same Yes/No input, answered No by default and required. `public_label` shows and is required while the answer is No.
+
 On `organization` only, `clinical_service_line_selectable_query` ("Selectable as a Clinical Service Line", off by default) marks an organization that the clinical service line inputs may offer although its role is not Service Line, such as a college or an academic department. It shows once a role is chosen, for every role except Service Line. The inputs that read it belong to `uams-web/aether-clinical`.
 
 ## people

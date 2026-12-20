@@ -15,6 +15,8 @@
 		</div>
 	{{ /if }}
 
+	{{# `???` keeps a literal `false`: the text input is left out when the blueprint turns it off. #}}
+	{{ if include_text ??? true }}
 	<div class="form-group mb-2">
 		{{ if text_label }}
 			<label for="{{ id }}-text" class="small text-muted mb-1">{{ text_label }}</label>
@@ -39,6 +41,7 @@
 			{{ /if }}
 		>
 	</div>
+	{{ /if }}
 
 	<div class="form-group mb-0">
 		{{ if phonetic_label }}

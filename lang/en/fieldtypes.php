@@ -65,6 +65,8 @@ return [
     'text_phonetic_pair.config.require_phonetic_instructions' => 'When enabled, the phonetic (IPA) value must be filled.',
     'text_phonetic_pair.config.include_phonetic_instructions_display' => 'Include phonetic text instructions',
     'text_phonetic_pair.config.include_phonetic_instructions_instructions' => 'When enabled, the IPA help alert is shown above the pair. When disabled, that alert is hidden.',
+    'text_phonetic_pair.config.include_text_display' => 'Include text input',
+    'text_phonetic_pair.config.include_text_instructions' => 'When disabled, only the phonetic (IPA) input is shown, and the text value is neither shown nor required.',
     'text_phonetic_pair.field.text' => 'Text',
     'text_phonetic_pair.field.phonetic_text' => 'Phonetic text',
     'text_phonetic_pair.field.default_text_label' => 'Text',
