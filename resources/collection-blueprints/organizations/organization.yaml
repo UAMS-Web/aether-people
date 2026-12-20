@@ -29,6 +29,8 @@ tabs:
                 program: Program
                 program_academic: 'Program, Academic'
                 program_academic_degree: 'Program, Academic, Degree'
+                program_academic_fellowship: 'Program, Academic, Fellowship'
+                program_academic_residency: 'Program, Academic, Residency'
                 department_clinical: 'Department, Clinical'
                 department_institutional: 'Department, Institutional'
                 service_line: 'Service Line'
@@ -45,7 +47,7 @@ tabs:
               instructions: 'When Yes, the clinical service line inputs can select this organization even though its role is not Service Line.'
               default: false
               if:
-                organization_role: 'contains_any brand, college, institute, department_academic, division_academic, program, program_academic, program_academic_degree, department_clinical, department_institutional, campus'
+                organization_role: 'contains_any brand, college, institute, department_academic, division_academic, program, program_academic, program_academic_degree, program_academic_fellowship, program_academic_residency, department_clinical, department_institutional, campus'
               validate:
                 - required
                 - sometimes
