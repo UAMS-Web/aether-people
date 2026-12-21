@@ -74,6 +74,15 @@ fields:
         - required
         - 'specialty_taxonomy_term_type:specialty'
   -
+    handle: specialty_free_text
+    field:
+      type: text
+      display: 'Specialty (Free Text)'
+      instructions: 'Deprecated. This text was kept because it matched no specialty term. Choose the matching term in the specialty input below, then clear this field. The field shows only while it holds text.'
+      if:
+        specialty_free_text: 'not empty'
+      localizable: false
+  -
     handle: education
     field:
       collapse: true
@@ -182,6 +191,12 @@ fields:
               display: 'Medical Fellowship'
               fields:
                 -
+                  handle: specialty_free_text
+                  field: aether-people::uamsweb_common_people_background.specialty_free_text
+                  config:
+                    display: 'Subspecialty (Free Text)'
+                    localizable: false
+                -
                   handle: specialty
                   field: aether-people::uamsweb_common_people_background.specialty
                   config:
@@ -223,6 +238,11 @@ fields:
             medical_residency:
               display: 'Medical Residency'
               fields:
+                -
+                  handle: specialty_free_text
+                  field: aether-people::uamsweb_common_people_background.specialty_free_text
+                  config:
+                    localizable: false
                 -
                   handle: specialty
                   field: aether-people::uamsweb_common_people_background.specialty
@@ -270,6 +290,11 @@ fields:
               instructions: 'A position that does not continue into full residency at the same organization'
               fields:
                 -
+                  handle: specialty_free_text
+                  field: aether-people::uamsweb_common_people_background.specialty_free_text
+                  config:
+                    localizable: false
+                -
                   handle: specialty
                   field: aether-people::uamsweb_common_people_background.specialty
                   config:
@@ -305,6 +330,11 @@ fields:
             medical_externship:
               display: 'Medical Externship'
               fields:
+                -
+                  handle: specialty_free_text
+                  field: aether-people::uamsweb_common_people_background.specialty_free_text
+                  config:
+                    localizable: false
                 -
                   handle: specialty
                   field: aether-people::uamsweb_common_people_background.specialty
@@ -377,6 +407,12 @@ fields:
             medical_postdoctoral_fellowship:
               display: 'Medical Postdoctoral Fellowship'
               fields:
+                -
+                  handle: specialty_free_text
+                  field: aether-people::uamsweb_common_people_background.specialty_free_text
+                  config:
+                    display: 'Specialty/Subspecialty (Free Text)'
+                    localizable: false
                 -
                   handle: specialty
                   field: aether-people::uamsweb_common_people_background.specialty
