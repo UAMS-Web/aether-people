@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Validation\ValidationException;
+use Statamic\Facades\Blueprint;
+use Statamic\Facades\YAML;
+use Statamic\Fields\Field;
+use Statamic\Fields\FieldRepository;
+use Statamic\Fields\Fields;
+use Statamic\Fields\FieldsetRepository;
+use Statamic\Fields\Validator as FieldsValidator;
+
+/**
+ * Each training row type with a `specialty` input carries a deprecated
+ * `specialty_free_text` field directly above it (UAMS-Web/aether-people#402).
+ *
+ * @command  vendor/bin/pest tests/Integration/People/TrainingSpecialtyFreeTextTest.php
+ */
+beforeEach(function (): void {
+    // Read host fieldsets from the stand-ins, as the host would from its own directory
+    app(FieldsetRepository::class)->setDirectory(__DIR__.'/../../Fixtures/HostFieldsets');
+});
+
+/**
+ * The five training row types that take a specialty, each with the label of
+ * its free-text field and the rules its `specialty` input carries.
+ *
+ * @return array<string, array{string, list<string>}>
+ */
+function trainingFreeTextSets(): array
+{
+    return [
+        'medical_fellowship' => ['Subspecialty (Free Text)', ['required', 'specialty_taxonomy_term_type:subspecialty']],
+        'medical_residency' => ['Specialty (Free Text)', ['required', 'specialty_taxonomy_term_type:specialty']],
+        'medical_internship' => ['Specialty (Free Text)', ['required', 'specialty_taxonomy_term_type:specialty']],
+        'medical_externship' => ['Specialty (Free Text)', ['required']],
+        'medical_postdoctoral_fellowship' => ['Specialty/Subspecialty (Free Text)', ['required']],
+    ];
+}
+
+/**
+ * The fields of the shipped background fieldset, in order.
+ *
+ * @return list<array<string, mixed>>
+ */
+function backgroundFieldsetEntries(): array
+{
+    $parsed = mustBeStringKeyed(YAML::file(__DIR__.'/../../../resources/fieldsets/uamsweb_common_people_background.yaml')->parse(), 'the background fieldset');
+    $entries = [];
+    foreach (mustBeArray($parsed['fields'] ?? null, 'the background fieldset fields') as $entry) {
+        $entries[] = mustBeStringKeyed($entry, 'a background fieldset field');
+    }
+
+    return $entries;
+}
+
+/**
+ * One entry of the background fieldset by handle.
+ *
+ * @return array<string, mixed>
+ */
+function backgroundFieldsetEntry(string $handle): array
+{
+    foreach (backgroundFieldsetEntries() as $entry) {
+        if (($entry['handle'] ?? null) === $handle) {
+            return $entry;
+        }
+    }
+
+    throw new LogicException("The background fieldset has no {$handle} field.");
+}
+
+/**
+ * The fields of one set of a replicator in the background fieldset, as shipped, keyed in order by handle.
+ *
+ * @param  list<string>  $path  Handles of the replicator's nested set groups, then the set.
+ * @return array<string, array<string, mixed>>
+ */
+function backgroundSetEntries(string $replicator, array $path): array
+{
+    $node = mustBeStringKeyed(backgroundFieldsetEntry($replicator)['field'] ?? null, "the {$replicator} field");
+    $sets = mustBeStringKeyed($node['sets'] ?? null, "the {$replicator} sets");
+    foreach ($path as $index => $handle) {
+        $set = mustBeStringKeyed($sets[$handle] ?? null, "the {$handle} set");
+        if ($index === count($path) - 1) {
+            $entries = [];
+            foreach (mustBeArray($set['fields'] ?? null, "the {$handle} fields") as $entry) {
+                $entry = mustBeStringKeyed($entry, "a {$handle} field");
+                $entries[mustBeString($entry['handle'] ?? null, 'a field handle')] = $entry;
+            }
+
+            return $entries;
+        }
+
+        $sets = mustBeStringKeyed($set['sets'] ?? null, "the {$handle} nested sets");
+    }
+
+    throw new LogicException("The {$replicator} replicator has no set at that path.");
+}
+
+/**
+ * The fields of one training row type, keyed in order by handle.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function trainingSetEntries(string $set): array
+{
+    return backgroundSetEntries('training', ['medical_training', $set]);
+}
+
+/**
+ * One field of a row type with its referenced definition and its override merged, as the replicator builds it.
+ *
+ * @param  array<string, mixed>  $entry
+ */
+function trainingResolvedField(array $entry): Field
+{
+    $handle = mustBeString($entry['handle'] ?? null, 'a field handle');
+    if (! is_string($entry['field'] ?? null)) {
+        return new Field($handle, mustBeStringKeyed($entry['field'] ?? null, "the {$handle} definition"));
+    }
+
+    $found = mustBe(Field::class, app(FieldRepository::class)->find($entry['field']), "the {$handle} reference");
+    $override = array_key_exists('config', $entry) ? mustBeStringKeyed($entry['config'], "the {$handle} override") : [];
+
+    return new Field($handle, [...$found->config(), ...$override]);
+}
+
+it('puts the free-text field directly above the specialty input of each of the five row types', function (string $set): void {
+    $handles = array_keys(trainingSetEntries($set));
+    $position = array_search('specialty', $handles, true);
+
+    expect($position)->toBeInt()
+        ->and($handles[(int) $position - 1] ?? null)->toBe('specialty_free_text')
+        ->and(array_count_values($handles)['specialty_free_text'])->toBe(1);
+})->with(array_keys(trainingFreeTextSets()));
+
+it('labels the free-text field after the specialty input of its row type', function (string $set, string $label): void {
+    $config = trainingResolvedField(trainingSetEntries($set)['specialty_free_text'])->config();
+
+    expect($config['display'])->toBe($label);
+})->with(array_map(static fn (string $set, array $row): array => [$set, $row[0]], array_keys(trainingFreeTextSets()), trainingFreeTextSets()));
+
+it('declares the free-text field as plain, deprecated, not required, not localizable text that shows only while it holds a value', function (string $set): void {
+    $config = trainingResolvedField(trainingSetEntries($set)['specialty_free_text'])->config();
+
+    expect($config['type'])->toBe('text')
+        ->and($config['localizable'])->toBeFalse()
+        ->and($config)->not->toHaveKey('validate')
+        ->and($config['instructions'])->toContain('Deprecated')
+        ->and($config['instructions'])->toContain('specialty input')
+        ->and($config['instructions'])->toContain('clear')
+        ->and($config['if'])->toBe(['specialty_free_text' => 'not empty']);
+})->with(array_keys(trainingFreeTextSets()));
+
+it('leaves the rules of each specialty input as they were', function (string $set, string $label, array $rules): void {
+    $config = trainingResolvedField(trainingSetEntries($set)['specialty'])->config();
+
+    expect($config['validate'])->toBe($rules);
+})->with(array_map(static fn (string $set, array $row): array => [$set, $row[0], $row[1]], array_keys(trainingFreeTextSets()), trainingFreeTextSets()));
+
+it('adds no free-text field to the post-secondary education row type, whose specialty is a field of study', function (): void {
+    $handles = array_keys(backgroundSetEntries('education', ['education_set_group', 'post_secondary']));
+
+    expect($handles)->toContain('specialty')->not->toContain('specialty_free_text');
+});
+
+it('accepts a row with the free-text field filled or left out, since the field is never required', function (): void {
+    $config = trainingResolvedField(trainingSetEntries('medical_residency')['specialty_free_text'])->config();
+
+    foreach ([['specialty_free_text' => 'Pediatric Cardiology'], []] as $values) {
+        $fields = mustBe(Fields::class, Blueprint::makeFromFields(['specialty_free_text' => $config])->fields()->addValues($values), 'the free-text field');
+        $validator = mustBe(FieldsValidator::class, $fields->validator(), 'the free-text validator');
+
+        $failed = false;
+        try {
+            $validator->validate();
+        } catch (ValidationException) {
+            $failed = true;
+        }
+
+        expect($failed)->toBeFalse();
+    }
+});
