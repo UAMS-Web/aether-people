@@ -7,6 +7,7 @@ use Illuminate\Validation\Rules\In;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\Enums\Isco08;
 use UAMSWeb\Aether\People\Fieldtypes\RoleTitle;
+use UAMSWeb\Aether\People\Rules\AcademicFacultyUnitRule;
 use UAMSWeb\Aether\People\Rules\AcademicLeadershipUnitRule;
 use UAMSWeb\Aether\People\Rules\OnetSocOccupationCode;
 use UAMSWeb\Aether\People\Rules\RoleTitlePerConfigurationOptionRule;
@@ -167,6 +168,9 @@ it('tightens every required segment when the field is required with both structu
         'rt.role' => roleTitleRulesRoleRule(true),
         'rt.scope.scope_unit' => ['nullable', ['class' => RoleTitleScopeUnitRule::class, 'data' => [], 'parentFieldPath' => 'rt', 'rowLinkHandle' => 'row_unit']],
     ] + roleTitleRulesOptionalMap();
+
+    // No configuration chosen defaults to faculty, so the linked unit is limited to the offered roles
+    $expected['rt.object'][] = ['class' => AcademicFacultyUnitRule::class, 'data' => [], 'parentFieldPath' => 'rt', 'rowLinkHandle' => 'row_unit', 'implicit' => true];
 
     expect(roleTitleRulesMap([
         'required' => true,
@@ -373,4 +377,29 @@ it('limits the linked unit by the title object only on a row that links its unit
     'the clinical leadership row' => [['enabled_configurations' => ['clinical_leadership'], 'scope_unit_row_link' => 'service_line'], false],
     'the faculty row' => [['enabled_configurations' => ['faculty'], 'scope_unit_row_link' => 'department'], false],
     'the institutional leadership row' => [['enabled_configurations' => ['institutional_leadership'], 'scope_unit_row_link' => 'department'], false],
+]);
+
+it('limits the linked unit to the offered roles only on a row that links its unit and enables faculty alone (UAMS-Web/aether-people#416)', function (array $config, bool $expected): void {
+    $rules = roleTitleRulesMap(mustBeStringKeyed($config, 'the field config'))['rt.object'] ?? [];
+    $unitRules = array_values(array_filter($rules, static fn (mixed $rule): bool => is_array($rule) && ($rule['class'] ?? null) === AcademicFacultyUnitRule::class));
+
+    expect($unitRules !== [])->toBe($expected);
+
+    if ($expected) {
+        $last = mustBeStringKeyed(end($rules), 'the last object rule');
+
+        expect($last['class'] ?? null)->toBe(AcademicFacultyUnitRule::class)
+            ->and($last['parentFieldPath'] ?? null)->toBe('rt')
+            ->and($last['rowLinkHandle'] ?? null)->toBe('department');
+    }
+})->with([
+    'the faculty row' => [['enabled_configurations' => ['faculty'], 'scope_unit_row_link' => ' department '], true],
+    'no row link' => [['enabled_configurations' => ['faculty']], false],
+    'a blank row link' => [['enabled_configurations' => ['faculty'], 'scope_unit_row_link' => '  '], false],
+    'a row link that is not text' => [['enabled_configurations' => ['faculty'], 'scope_unit_row_link' => ['department']], false],
+    'the academic leadership row' => [['enabled_configurations' => ['academic_leadership'], 'scope_unit_row_link' => 'department'], false],
+    'the clinical leadership row' => [['enabled_configurations' => ['clinical_leadership'], 'scope_unit_row_link' => 'service_line'], false],
+    'faculty among other configurations' => [['enabled_configurations' => ['faculty', 'clinical_leadership'], 'scope_unit_row_link' => 'department'], false],
+    'no configuration chosen, which defaults to faculty' => [['scope_unit_row_link' => 'department'], true],
+    'faculty with academic leadership, which the leadership rule alone covers' => [['enabled_configurations' => ['faculty', 'academic_leadership'], 'scope_unit_row_link' => 'department'], false],
 ]);
