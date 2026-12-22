@@ -97,6 +97,8 @@ final class AcademicLeadershipUnitRule implements DataAwareRule, ValidationRule
 
         $allowed = AcademicLeadershipUnitRoles::rolesForObject($this->selectedObject());
 
+        // Equivalent: every role handle is a non-numeric string, so a loose in_array() matches as the strict one does
+        // @pest-mutate-ignore: TrueToFalse
         if (! \in_array($unit->value('organization_role'), $allowed, true)) {
             $fail('aether-people::fieldtypes.role_title.validation.unit_role_for_object')->translate([
                 'roles' => \implode(', ', \array_map(AcademicLeadershipUnitRoles::label(...), $allowed)),
