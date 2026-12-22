@@ -818,8 +818,9 @@ tabs:
               collections:
                 - organizations
               query_scopes:
-                - entries_by_organization_role_department_academic
-                - entries_by_organization_role_division_academic
+                - resident_academic_unit
+              validate:
+                - resident_academic_unit
               select_across_sites: true
               localizable: false
           -

@@ -40,7 +40,7 @@ The blueprint `person` has these tabs:
 | Contact Information | Email, telephone, extension, mobile, fax and location. |
 | Links | Clinical, academic and research profile URLs with link text, and `twitter`. |
 | Professional Background | Education, training, certifications, development activities and memberships. |
-| Resident Role | Academic department, chief and academic year. Shown when `trainee_type` is `resident`. |
+| Resident Role | Academic department, chief and academic year. Shown when `trainee_type` is `resident`. The academic department offers, and a save accepts, only a Department, Academic, Division, Academic, Program, Academic, Residency or Campus organization. |
 | Fellow Role | Academic department. |
 | Institutional Role | No fields of its own in this release. |
 | Academic Role | No fields of its own in this release. |
