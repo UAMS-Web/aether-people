@@ -183,3 +183,40 @@ it('accepts a row with the free-text field filled or left out, since the field i
         expect($failed)->toBeFalse();
     }
 });
+
+it('puts the deprecated degree free-text field directly above the degree input of the post-secondary row type (UAMS-Web/aether-people#410)', function (): void {
+    $entries = backgroundSetEntries('education', ['education_set_group', 'post_secondary']);
+    $handles = array_keys($entries);
+    $position = array_search('activity', $handles, true);
+
+    $freeText = trainingResolvedField($entries['degree_free_text'])->config();
+    $degree = trainingResolvedField($entries['activity'])->config();
+
+    expect($position)->toBeInt()
+        ->and($handles[(int) $position - 1] ?? null)->toBe('degree_free_text')
+        ->and(array_count_values($handles)['degree_free_text'])->toBe(1)
+        ->and($freeText['type'])->toBe('text')
+        ->and($freeText['display'])->toBe('Degree (Free Text)')
+        ->and($freeText['localizable'])->toBeFalse()
+        ->and($freeText)->not->toHaveKey('validate')
+        ->and($freeText['instructions'])->toContain('Deprecated')
+        ->and($freeText['instructions'])->toContain('degree input')
+        ->and($freeText['instructions'])->toContain('clear')
+        ->and($freeText['if'])->toBe(['degree_free_text' => 'not empty'])
+        ->and($degree['validate'])->toBe(['required'])
+        ->and($degree['max_items'])->toBe(1);
+});
+
+it('adds no degree free-text field to any education row type but the post-secondary one', function (): void {
+    $education = mustBeStringKeyed(backgroundFieldsetEntry('education')['field'] ?? null, 'the education field');
+    $group = mustBeStringKeyed(mustBeStringKeyed($education['sets'] ?? null, 'the education sets')['education_set_group'] ?? null, 'the education set group');
+
+    $withField = [];
+    foreach (array_keys(mustBeStringKeyed($group['sets'] ?? null, 'the education row types')) as $set) {
+        if (array_key_exists('degree_free_text', backgroundSetEntries('education', ['education_set_group', $set]))) {
+            $withField[] = $set;
+        }
+    }
+
+    expect($withField)->toBe(['post_secondary']);
+});
