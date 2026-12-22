@@ -678,6 +678,8 @@ class RoleTitle extends Fieldtype
         // An academic leadership row limits its linked unit by the title's object (UAMS-Web/aether-people#399)
         $unitRowLink = $config['scope_unit_row_link'] ?? null;
 
+        // Both sides of the search are strings, so a loose comparison finds the same keys (TrueToFalse is equivalent)
+        // @pest-mutate-ignore: TrueToFalse
         if (
             \is_string($unitRowLink)
             && \trim($unitRowLink) !== ''
