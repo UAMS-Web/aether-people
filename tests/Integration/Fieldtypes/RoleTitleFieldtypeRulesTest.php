@@ -7,6 +7,7 @@ use Illuminate\Validation\Rules\In;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\Enums\Isco08;
 use UAMSWeb\Aether\People\Fieldtypes\RoleTitle;
+use UAMSWeb\Aether\People\Rules\AcademicLeadershipUnitRule;
 use UAMSWeb\Aether\People\Rules\OnetSocOccupationCode;
 use UAMSWeb\Aether\People\Rules\RoleTitlePerConfigurationOptionRule;
 use UAMSWeb\Aether\People\Rules\RoleTitleScopeJoinerRule;
@@ -347,4 +348,29 @@ it('passes the row link to the scope unit rule trimmed, and a blank one as no li
     'a link of spaces only' => ['   ', null],
     'an empty link' => ['', null],
     'no link' => [null, null],
+]);
+
+it('limits the linked unit by the title object only on a row that links its unit and enables academic leadership (UAMS-Web/aether-people#399)', function (array $config, bool $expected): void {
+    $rules = roleTitleRulesMap(mustBeStringKeyed($config, 'the field config'))['rt.object'] ?? [];
+    $unitRules = array_values(array_filter($rules, static fn (mixed $rule): bool => is_array($rule) && ($rule['class'] ?? null) === AcademicLeadershipUnitRule::class));
+
+    expect($unitRules !== [])->toBe($expected);
+
+    if ($expected) {
+        // Last in the list, after the rules that decide whether the object is a known one
+        $last = mustBeStringKeyed(end($rules), 'the last object rule');
+
+        expect($last['class'] ?? null)->toBe(AcademicLeadershipUnitRule::class)
+            ->and($last['parentFieldPath'] ?? null)->toBe('rt')
+            ->and($last['rowLinkHandle'] ?? null)->toBe('department');
+    }
+})->with([
+    'the academic leadership row' => [['enabled_configurations' => ['academic_leadership'], 'scope_unit_row_link' => ' department '], true],
+    'academic leadership among others' => [['enabled_configurations' => ['faculty', 'academic_leadership'], 'scope_unit_row_link' => 'department'], true],
+    'no row link' => [['enabled_configurations' => ['academic_leadership']], false],
+    'a blank row link' => [['enabled_configurations' => ['academic_leadership'], 'scope_unit_row_link' => '  '], false],
+    'a row link that is not text' => [['enabled_configurations' => ['academic_leadership'], 'scope_unit_row_link' => ['department']], false],
+    'the clinical leadership row' => [['enabled_configurations' => ['clinical_leadership'], 'scope_unit_row_link' => 'service_line'], false],
+    'the faculty row' => [['enabled_configurations' => ['faculty'], 'scope_unit_row_link' => 'department'], false],
+    'the institutional leadership row' => [['enabled_configurations' => ['institutional_leadership'], 'scope_unit_row_link' => 'department'], false],
 ]);

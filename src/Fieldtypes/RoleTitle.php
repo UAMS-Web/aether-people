@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fieldtype;
 use UAMSWeb\Aether\Enums\Isco08;
+use UAMSWeb\Aether\People\Rules\AcademicLeadershipUnitRule;
 use UAMSWeb\Aether\People\Rules\OnetSocOccupationCode;
 use UAMSWeb\Aether\People\Rules\RoleTitlePerConfigurationOptionRule;
 use UAMSWeb\Aether\People\Rules\RoleTitleScopeJoinerRule;
@@ -672,6 +673,17 @@ class RoleTitle extends Fieldtype
 
                 $rules[$dot($path)] = $ruleList;
             }
+        }
+
+        // An academic leadership row limits its linked unit by the title's object (UAMS-Web/aether-people#399)
+        $unitRowLink = $config['scope_unit_row_link'] ?? null;
+
+        if (
+            \is_string($unitRowLink)
+            && \trim($unitRowLink) !== ''
+            && \in_array(RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP, $this->enabledConfigurationKeys($config), true)
+        ) {
+            $rules[$dot('object')][] = new AcademicLeadershipUnitRule($fieldPathPrefix, \trim($unitRowLink));
         }
 
         // Unset local variables to free up memory
