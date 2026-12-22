@@ -20,8 +20,9 @@ use UAMSWeb\Aether\People\Support\RoleTitleValue;
  * The unit is the row's own link (the replicator set's `department`, named by
  * the blueprint's `scope_unit_row_link`) and the object is the one the title
  * selects. {@see AcademicLeadershipUnitRoles} says which `organization_role`
- * each object takes; an object it does not list, and no object, take
- * "Department, Academic". A row with no linked unit is not checked here, and
+ * values each object takes; an object it does not list, and no object, take the
+ * fallback roles (a department, a college, a campus or an academic program). A
+ * row with no linked unit is not checked here, and
  * neither is a link that resolves to no entry: the `required` rule and the
  * picker own those.
  *
@@ -94,11 +95,13 @@ final class AcademicLeadershipUnitRule implements DataAwareRule, ValidationRule
             return;
         }
 
-        $expected = AcademicLeadershipUnitRoles::roleForObject($this->selectedObject());
+        $allowed = AcademicLeadershipUnitRoles::rolesForObject($this->selectedObject());
 
-        if ($unit->value('organization_role') !== $expected) {
+        // Equivalent: every role handle is a non-numeric string, so a loose in_array() matches as the strict one does
+        // @pest-mutate-ignore: TrueToFalse
+        if (! \in_array($unit->value('organization_role'), $allowed, true)) {
             $fail('aether-people::fieldtypes.role_title.validation.unit_role_for_object')->translate([
-                'role' => AcademicLeadershipUnitRoles::label($expected),
+                'roles' => \implode(', ', \array_map(AcademicLeadershipUnitRoles::label(...), $allowed)),
             ]);
         }
     }

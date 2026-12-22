@@ -75,7 +75,7 @@ Validation refuses:
 - a linked scope unit that does not exist or is not an organizational unit;
 - a linked scope unit with no public label, or combined with an object;
 - a scope unit that differs from the row's own linked unit;
-- on a field that enables `academic_leadership`, a row whose linked unit (the sibling named by `scope_unit_row_link`) has the wrong `organization_role` for the title's `object`: "Division, Academic" for `division` and `section`, "Program, Academic, Fellowship" for `fellowship_program`, "Program, Academic, Residency" for `residency_program`, and "Department, Academic" for every other object and for no object. The picker still offers every academic unit, so the message names the expected role. A row with no linked unit passes this rule;
+- on a field that enables `academic_leadership`, a row whose linked unit (the sibling named by `scope_unit_row_link`) has the wrong `organization_role` for the title's `object`: "Division, Academic" for `division` and `section`, "Program, Academic, Fellowship" for `fellowship_program`, "Program, Academic, Residency" for `residency_program`, and "Department, Academic", "College", "Campus", "Program, Academic" or "Program, Academic, Degree" for every other object and for no object. The leadership row's picker offers exactly those eight roles, so the message names the roles the object takes. A row with no linked unit passes this rule;
 - an O*Net-SOC code in an unstructured title's occupation rows that does not match the pattern `NN-NNNN.NN`: "The value must be a valid O*Net-SOC Occupation Code beginning with two digits, followed by a hyphen, four digits, a period and two digits (e.g., '11-1011.00', '13-2011.01')." An empty value passes.
 
 The fieldtype cannot be rendered on a public form.
