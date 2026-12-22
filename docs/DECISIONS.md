@@ -135,3 +135,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** A job title row alone: eligibility would have to read title text. A separate yes/no field (`UAMS-Web/uams-statamic#273` proposed one before `trainee_type` existed): it would repeat what `student` records.
 
 **Companion.** `UAMS-Web/aether-people#336`, `UAMS-Web/aether-people#335`, `UAMS-Web/aether-clinical#183`, `UAMS-Web/UAMSWP-Find-a-Doc#1622`.
+
+## 2026-12-22: A dean is offered to academic leadership as well (#420)
+
+**Decision.** `dean` is offered by `academic_leadership` and stays offered by `institutional_leadership`. A deanship imported from a provider's administrative titles is an `academic_leadership` title linked to its college, which the leadership row's unit input offers since #415.
+
+**Why.** About 10 production administrative-title rows are deanships (9 College of Medicine, 1 Regional Campuses). Kept as institutional leadership rows, they lose their college department.
+
+**Supersedes.** The rejection in "An assistant dean is an institutional leadership title (#292)": one title now has two valid stored forms, and an importer or a lens reads both. The stored `configuration` says which one a row uses, and the composed title and its schema.org output are the same under both.
+
+**Companion.** `UAMS-Web/aether-people#420`, `UAMS-Web/aether-wordpress-importer#1105`.

@@ -66,6 +66,7 @@ it('accepts a key the configuration allows', function (string $configuration, st
     'institutional leadership role' => [RoleTitleValue::CONFIGURATION_INSTITUTIONAL_LEADERSHIP, 'role', 'dean'],
     'clinical leadership role' => [RoleTitleValue::CONFIGURATION_CLINICAL_LEADERSHIP, 'role', 'medical_director'],
     'academic leadership chief' => [RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP, 'role', 'chief'],
+    'academic leadership dean' => [RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP, 'role', 'dean'],
     'academic leadership object' => [RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP, 'object', 'department'],
     'faculty honorific' => [RoleTitleValue::CONFIGURATION_FACULTY, 'honorific', 'emeritus'],
 ]);
@@ -80,7 +81,8 @@ it('rejects a key the configuration does not allow', function (string $configura
     'chief under faculty' => [RoleTitleValue::CONFIGURATION_FACULTY, 'role', 'chief'],
     'chief under clinical leadership' => [RoleTitleValue::CONFIGURATION_CLINICAL_LEADERSHIP, 'role', 'chief'],
     'chief under institutional leadership' => [RoleTitleValue::CONFIGURATION_INSTITUTIONAL_LEADERSHIP, 'role', 'chief'],
-    'dean under academic leadership' => [RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP, 'role', 'dean'],
+    'dean under clinical leadership' => [RoleTitleValue::CONFIGURATION_CLINICAL_LEADERSHIP, 'role', 'dean'],
+    'a role only institutional leadership offers, under academic leadership' => [RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP, 'role', 'chancellor'],
     'a faculty role under clinical leadership' => [RoleTitleValue::CONFIGURATION_CLINICAL_LEADERSHIP, 'role', 'professor'],
     'an unknown key' => [RoleTitleValue::CONFIGURATION_FACULTY, 'role', 'wizard'],
     'a key that differs only in case' => [RoleTitleValue::CONFIGURATION_FACULTY, 'role', 'Professor'],
