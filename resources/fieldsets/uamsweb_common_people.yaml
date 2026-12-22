@@ -266,7 +266,7 @@ fields:
                     collections:
                       - organizations
                     query_scopes:
-                      - entries_by_organization_role_academic_unit
+                      - academic_leadership_unit
                     select_across_sites: true
                     max_items: 1
                     create: false

@@ -8,26 +8,52 @@ use UAMSWeb\Aether\People\Rules\AcademicLeadershipUnitRule;
 
 /**
  * The `organization_role` an academic leadership row's unit may have, by the
- * title's `object` (UAMS-Web/aether-people#399).
+ * title's `object` (UAMS-Web/aether-people#399, #415).
  *
- * The `department` input of an `academic_leadership_role` row offers every
- * academic unit, so the limit is enforced on save by
- * {@see AcademicLeadershipUnitRule}, which reads
- * this one table. An object the table does not list, and no object, take
- * {@see self::FALLBACK_ROLE}.
+ * The `department` input of an `academic_leadership_role` row offers the roles
+ * in {@see self::OFFERED_ROLES}, and the limit by object is enforced on save by
+ * {@see AcademicLeadershipUnitRule}, which reads this one table. An object that
+ * selects a unit (a division, a section, a fellowship or a residency program)
+ * takes exactly one role. An object the table does not list, and no object, take
+ * {@see self::FALLBACK_ROLES}: no object selects a college, a campus or a
+ * program, so a title that names none of the four objects may sit on any of them.
  */
 final class AcademicLeadershipUnitRoles
 {
     /**
-     * Role of a unit when the title's object defines no limit of its own.
+     * Roles of a unit when the title's object defines no limit of its own.
+     *
+     * @var list<string>
      */
-    public const string FALLBACK_ROLE = 'department_academic';
+    public const array FALLBACK_ROLES = [
+        'department_academic',
+        'college',
+        'campus',
+        'program_academic',
+        'program_academic_degree',
+    ];
+
+    /**
+     * Every `organization_role` the leadership row's unit input offers (UAMS-Web/aether-people#415).
+     *
+     * @var list<string>
+     */
+    public const array OFFERED_ROLES = [
+        'college',
+        'department_academic',
+        'division_academic',
+        'program_academic',
+        'program_academic_degree',
+        'program_academic_fellowship',
+        'program_academic_residency',
+        'campus',
+    ];
 
     /**
      * Role a unit must have, by the `object` handles that override the fallback.
      *
      * `department`, `medical_student_clerkship` and `training` are not listed:
-     * they take the fallback.
+     * they take the fallback roles.
      *
      * @var array<string, string>
      */
@@ -44,6 +70,10 @@ final class AcademicLeadershipUnitRoles
      * @var array<string, string>
      */
     public const array ROLE_LABELS = [
+        'college' => 'College',
+        'campus' => 'Campus',
+        'program_academic' => 'Program, Academic',
+        'program_academic_degree' => 'Program, Academic, Degree',
         'department_academic' => 'Department, Academic',
         'division_academic' => 'Division, Academic',
         'program_academic_fellowship' => 'Program, Academic, Fellowship',
@@ -51,17 +81,19 @@ final class AcademicLeadershipUnitRoles
     ];
 
     /**
-     * The role a unit must have for a title object.
+     * The roles a unit may have for a title object.
      *
      * @param  string|null  $object  Stored `object` handle, or null when none is selected
-     * @return string The required `organization_role` handle
+     * @return list<string> The allowed `organization_role` handles
      */
-    public static function roleForObject(
+    public static function rolesForObject(
         ?string $object
-    ): string {
+    ): array {
         // No object looks up a key no table row has, whatever text stands in for the empty string
         // @pest-mutate-ignore: EmptyStringToNotEmpty
-        return self::ROLE_BY_OBJECT[$object ?? ''] ?? self::FALLBACK_ROLE;
+        $role = self::ROLE_BY_OBJECT[$object ?? ''] ?? null;
+
+        return $role === null ? self::FALLBACK_ROLES : [$role];
     }
 
     /**
