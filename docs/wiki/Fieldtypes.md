@@ -64,7 +64,7 @@ A section or division chief is an `academic_leadership` title with `object` set 
 | `enabled_configurations` | Which configurations the editor may use. |
 | `default_configuration` | The configuration a new value starts in. Hidden until more than one is enabled. |
 | `required_unstructured_subfields` | Which unstructured subfields must be filled. |
-| `scope_unit_row_link` | The handle of a sibling field naming the organizational unit the role belongs to. A linked scope unit must match it. |
+| `scope_unit_row_link` | The handle of a sibling field naming the organizational unit the role belongs to. A linked scope unit must match it. On a field that enables `academic_leadership`, the unit must also have the `organization_role` the title's `object` takes (see below). |
 | `border` | Draws a border. Default on. |
 
 A structured value stores its parts; the composed title and the schema.org output are rebuilt each time the value is read, and are removed before saving. An unstructured value keeps the typed title and occupation rows.
@@ -75,6 +75,7 @@ Validation refuses:
 - a linked scope unit that does not exist or is not an organizational unit;
 - a linked scope unit with no public label, or combined with an object;
 - a scope unit that differs from the row's own linked unit;
+- on a field that enables `academic_leadership`, a row whose linked unit (the sibling named by `scope_unit_row_link`) has the wrong `organization_role` for the title's `object`: "Division, Academic" for `division` and `section`, "Program, Academic, Fellowship" for `fellowship_program`, "Program, Academic, Residency" for `residency_program`, and "Department, Academic" for every other object and for no object. The picker still offers every academic unit, so the message names the expected role. A row with no linked unit passes this rule;
 - an O*Net-SOC code in an unstructured title's occupation rows that does not match the pattern `NN-NNNN.NN`: "The value must be a valid O*Net-SOC Occupation Code beginning with two digits, followed by a hyphen, four digits, a period and two digits (e.g., '11-1011.00', '13-2011.01')." An empty value passes.
 
 The fieldtype cannot be rendered on a public form.

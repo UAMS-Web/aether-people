@@ -129,6 +129,7 @@ return [
     'role_title.validation.scope_unit_object' => 'A linked scope unit names the unit already, so it cannot be combined with an object. Clear the object or the scope unit.',
     'role_title.validation.scope_joiner_requires_article' => 'A typed scope that uses "in" must use the article "the", or link a scope unit instead.',
     'role_title.validation.scope_unit_row_mismatch' => 'The scope unit must be the same organizational unit this role links.',
+    'role_title.validation.unit_role_for_object' => 'The Academic Organizational Unit must have the role ":role" for this title\'s object.',
     'role_title.field.toggle_options' => 'Title Options',
     'role_title.compose.scope_for' => 'for :name',
     'role_title.compose.scope_for_the' => 'for the :name',
