@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Blueprint;
@@ -41,6 +43,7 @@ use UAMSWeb\Aether\People\Organizations\DepartmentHubResolver;
 use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
+use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
@@ -165,6 +168,16 @@ class ServiceProvider extends AddonServiceProvider
 
         // Offer the people blocks and the people Bard set in the page builder, which reads its registry when a field loads
         $this->registerPageBuilderEntries();
+
+        // Register the rule the person blueprint's resident department field names, reporting its failure on the field (UAMS-Web/aether-people#417)
+        Validator::extend('resident_academic_unit', function (string $attribute, mixed $value, array $parameters, ValidatorContract $validator): bool {
+            (new ResidentAcademicUnitRule)->validate($attribute, $value, function (string $message) use ($attribute, $validator): void {
+                $validator->errors()->add($attribute, $message);
+            });
+
+            // Report success: a failure is already on the error bag, and a false return would add a second message
+            return true;
+        });
     }
 
     /**
