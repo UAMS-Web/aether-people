@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Addon;
 use Statamic\Facades\Blueprint;
+use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Policies\EntryPolicy;
 use Statamic\Widgets\Widget;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
@@ -125,4 +126,20 @@ it('boots the editing scope, Workday and people merge registrars', function (): 
 
 it('registers people once with the scheduled-publishing registry (UAMS-Web/aether-people#316)', function (): void {
     expect(array_keys(app(ScheduledPublishingCollections::class)->all(), 'people', true))->toHaveCount(1);
+});
+
+it('registers the resident academic unit rule, reporting one message on the field (UAMS-Web/aether-people#417)', function (): void {
+    isolateStacheAndBlueprintsIn('service-provider-resident-rule');
+    CollectionFacade::make('organizations')->save();
+    roleTitleScopeUnitEntry('unit-campus', 'organizations', ['organization_role' => 'campus']);
+    roleTitleScopeUnitEntry('unit-college', 'organizations', ['organization_role' => 'college']);
+
+    $rules = ['resident_academic_department' => ['resident_academic_unit']];
+    $accepted = Validator::make(['resident_academic_department' => ['unit-campus']], $rules);
+    $refused = Validator::make(['resident_academic_department' => ['unit-college']], $rules);
+
+    expect($accepted->passes())->toBeTrue()
+        ->and($refused->passes())->toBeFalse()
+        ->and($refused->errors()->get('resident_academic_department'))->toHaveCount(1)
+        ->and($refused->errors()->first('resident_academic_department'))->toStartWith('The academic department for the current residency must have one of these roles');
 });

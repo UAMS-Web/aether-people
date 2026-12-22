@@ -35,6 +35,8 @@ final class ResidentAcademicUnitRule implements ValidationRule
         $id = RoleTitleScopeUnit::normalizeId($value);
 
         // Nothing selected: the field's own rules decide whether that is allowed
+        // Equivalent without the return: find(null) resolves to no entry, which returns below
+        // @pest-mutate-ignore: RemoveEarlyReturn
         if ($id === null) {
             return;
         }
