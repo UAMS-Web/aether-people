@@ -222,6 +222,15 @@ fields:
                       - 'specialty_taxonomy_term_type:subspecialty'
                     localizable: false
                 -
+                  handle: chief_query
+                  field: aether-shared::uamsweb_common.true_false
+                  config:
+                    display: 'As Chief Fellow?'
+                    localizable: false
+                    replicator_preview: false
+                    validate:
+                      - required
+                -
                   handle: organization
                   field: aether-people::uamsweb_common_people_background.education_organization
                   config:
@@ -263,9 +272,9 @@ fields:
                   config:
                     localizable: false
                 -
-                  handle: chief_resident
-                  field:
-                    type: true_false
+                  handle: chief_query
+                  field: aether-shared::uamsweb_common.true_false
+                  config:
                     display: 'As Chief Resident?'
                     localizable: false
                     replicator_preview: false

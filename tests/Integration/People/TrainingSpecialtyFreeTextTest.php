@@ -220,3 +220,40 @@ it('adds no degree free-text field to any education row type but the post-second
 
     expect($withField)->toBe(['post_secondary']);
 });
+
+it('asks the chief question as `chief_query` on the residency and fellowship rows, directly after the specialty input (UAMS-Web/aether-people#413)', function (string $set, string $label): void {
+    $entries = trainingSetEntries($set);
+    $handles = array_keys($entries);
+    $position = array_search('specialty', $handles, true);
+
+    expect($position)->toBeInt()
+        ->and($handles[(int) $position + 1] ?? null)->toBe('chief_query')
+        ->and(array_count_values($handles)['chief_query'])->toBe(1);
+
+    $field = trainingResolvedField($entries['chief_query']);
+
+    // The shared Yes/No boolean, reached by reference and still stored as a boolean
+    expect($entries['chief_query']['field'] ?? null)->toBe('aether-shared::uamsweb_common.true_false')
+        ->and($field->type())->toBe('true_false')
+        ->and($field->display())->toBe($label)
+        ->and($field->get('label_true'))->toBe('Yes')
+        ->and($field->get('label_false'))->toBe('No')
+        ->and($field->get('localizable'))->toBeFalse()
+        ->and($field->get('replicator_preview'))->toBeFalse();
+})->with([
+    'residency' => ['medical_residency', 'As Chief Resident?'],
+    'fellowship' => ['medical_fellowship', 'As Chief Fellow?'],
+]);
+
+it('requires the chief question on both rows and keeps the old handle out of the fieldset', function (string $set): void {
+    $config = trainingResolvedField(trainingSetEntries($set)['chief_query'])->config();
+
+    expect($config['validate'] ?? null)->toBe(['required'])
+        ->and(file_get_contents(__DIR__.'/../../../resources/fieldsets/uamsweb_common_people_background.yaml'))->not->toContain('chief_resident');
+})->with(['medical_residency', 'medical_fellowship']);
+
+it('carries the chief question on no other training row', function (): void {
+    foreach (['medical_internship', 'medical_externship', 'medical_postdoctoral_fellowship'] as $set) {
+        expect(array_keys(trainingSetEntries($set)))->not->toContain('chief_query');
+    }
+});
