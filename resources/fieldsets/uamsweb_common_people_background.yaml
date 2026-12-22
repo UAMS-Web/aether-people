@@ -83,6 +83,15 @@ fields:
         specialty_free_text: 'not empty'
       localizable: false
   -
+    handle: degree_free_text
+    field:
+      type: text
+      display: 'Degree (Free Text)'
+      instructions: 'Deprecated. This text was kept because it matched no degree term. Choose the matching term in the degree input below, and the field of study where the text names a subject, then clear this field. The field shows only while it holds text.'
+      if:
+        degree_free_text: 'not empty'
+      localizable: false
+  -
     handle: education
     field:
       collapse: true
@@ -97,6 +106,11 @@ fields:
             post_secondary:
               display: 'Post-Secondary Education'
               fields:
+                -
+                  handle: degree_free_text
+                  field: aether-people::uamsweb_common_people_background.degree_free_text
+                  config:
+                    localizable: false
                 -
                   handle: activity
                   field:
