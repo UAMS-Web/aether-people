@@ -68,7 +68,7 @@ it('does not offer a role outside the eight, or a unit with no role', function (
     expect(academicLeadershipOffered())->not->toContain($id);
 })->with(['brand', 'institute', 'program', 'department_clinical', 'department_institutional', 'service_line', 'no-role']);
 
-it('is the scope the leadership row names, and the faculty row keeps the shared one', function (): void {
+it('is the scope the leadership row names, and the faculty row names its own', function (): void {
     $fields = mustBeArray(YAML::file(\dirname(__DIR__, 3).'/resources/fieldsets/uamsweb_common_people.yaml')->parse()['fields'] ?? null, 'the people fieldset fields');
     $scopesOf = static function (string $set) use ($fields): mixed {
         foreach ($fields as $field) {
@@ -91,6 +91,6 @@ it('is the scope the leadership row names, and the faculty row keeps the shared 
     };
 
     expect($scopesOf('academic_leadership_role'))->toBe(['academic_leadership_unit'])
-        ->and($scopesOf('faculty_role_title'))->toBe(['entries_by_organization_role_academic_unit'])
+        ->and($scopesOf('faculty_role_title'))->toBe(['academic_faculty_unit'])
         ->and(Scope::find('academic_leadership_unit'))->toBeInstanceOf(AcademicLeadershipUnit::class);
 });
