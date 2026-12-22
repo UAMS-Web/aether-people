@@ -115,6 +115,16 @@ it('composes an assistant dean in institutional leadership', function (): void {
     expect($out)->toBe('assistant dean');
 });
 
+it('composes a dean, and an associate or assistant dean, the same under academic leadership as under institutional leadership (UAMS-Web/aether-people#420)', function (?string $modifier, string $expected): void {
+    foreach ([RoleTitleValue::CONFIGURATION_ACADEMIC_LEADERSHIP, RoleTitleValue::CONFIGURATION_INSTITUTIONAL_LEADERSHIP] as $configuration) {
+        expect(RoleTitleValue::compose(['configuration' => $configuration, 'hierarchical_modifier' => $modifier, 'role' => 'dean']))->toBe($expected);
+    }
+})->with([
+    'a dean' => [null, 'dean'],
+    'an associate dean' => ['associate', 'associate dean'],
+    'an assistant dean' => ['assistant', 'assistant dean'],
+]);
+
 it('composes an institutional administrative title with senior and of scope', function (): void {
     $out = RoleTitleValue::compose([
         'configuration' => RoleTitleValue::CONFIGURATION_INSTITUTIONAL_LEADERSHIP,

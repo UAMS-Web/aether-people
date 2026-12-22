@@ -452,6 +452,7 @@ return [
                 ],
                 'dean' => [
                     'available_in' => [
+                        'academic_leadership',
                         'institutional_leadership',
                     ],
                 ],
