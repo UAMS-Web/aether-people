@@ -133,6 +133,13 @@ fields:
                     display: 'Field of Study'
                     localizable: false
                 -
+                  handle: field_of_study_free_text
+                  field:
+                    type: text
+                    display: 'Field of Study (Free Text)'
+                    instructions: 'Use this only for a field of study that matches no term in the Field of Study input above. Choose the term when one fits.'
+                    localizable: false
+                -
                   handle: organization
                   field: aether-people::uamsweb_common_people_background.education_organization
                   config:

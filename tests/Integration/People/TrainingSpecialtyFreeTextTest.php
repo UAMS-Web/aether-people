@@ -257,3 +257,63 @@ it('carries the chief question on no other training row', function (): void {
         expect(array_keys(trainingSetEntries($set)))->not->toContain('chief_query');
     }
 });
+
+it('puts a permanent free-text field of study directly below the field of study input of the post-secondary row type (UAMS-Web/aether-people#422)', function (): void {
+    $entries = backgroundSetEntries('education', ['education_set_group', 'post_secondary']);
+    $handles = array_keys($entries);
+    $position = array_search('specialty', $handles, true);
+
+    $freeText = trainingResolvedField($entries['field_of_study_free_text'])->config();
+
+    expect($position)->toBeInt()
+        ->and($handles[(int) $position + 1] ?? null)->toBe('field_of_study_free_text')
+        ->and(array_count_values($handles)['field_of_study_free_text'])->toBe(1)
+        ->and($freeText['type'])->toBe('text')
+        ->and($freeText['display'])->toBe('Field of Study (Free Text)')
+        ->and($freeText['localizable'])->toBeFalse()
+        ->and($freeText['instructions'])->toContain('matches no term')
+        ->and($freeText['instructions'])->toContain('Choose the term when one fits')
+        // Unlike the deprecated free-text fields, it always shows and is never required
+        ->and($freeText)->not->toHaveKey('if')
+        ->and($freeText)->not->toHaveKey('validate')
+        ->and($freeText)->not->toHaveKey('max_items');
+});
+
+it('adds the free-text field of study to no education row type but the post-secondary one', function (): void {
+    $education = mustBeStringKeyed(backgroundFieldsetEntry('education')['field'] ?? null, 'the education field');
+    $group = mustBeStringKeyed(mustBeStringKeyed($education['sets'] ?? null, 'the education sets')['education_set_group'] ?? null, 'the education set group');
+
+    $withField = [];
+    foreach (array_keys(mustBeStringKeyed($group['sets'] ?? null, 'the education row types')) as $set) {
+        if (array_key_exists('field_of_study_free_text', backgroundSetEntries('education', ['education_set_group', $set]))) {
+            $withField[] = $set;
+        }
+    }
+
+    expect($withField)->toBe(['post_secondary']);
+});
+
+it('saves a post-secondary row with only free text, and one with only a term (UAMS-Web/aether-people#422)', function (): void {
+    $entries = backgroundSetEntries('education', ['education_set_group', 'post_secondary']);
+    $freeText = trainingResolvedField($entries['field_of_study_free_text'])->config();
+    $term = trainingResolvedField($entries['specialty'])->config();
+
+    // Neither input is required, so a row may fill either one alone (the term input is a host fieldtype, so its own save is not run here)
+    expect($term)->not->toHaveKey('validate')
+        ->and($freeText)->not->toHaveKey('validate');
+
+    // The free text saves filled (a row with no term) and empty (a row with only a term)
+    foreach ([['field_of_study_free_text' => 'Health Informatics at UAMS'], []] as $values) {
+        $fields = mustBe(Fields::class, Blueprint::makeFromFields(['field_of_study_free_text' => $freeText])->fields()->addValues($values), 'the free-text field');
+        $validator = mustBe(FieldsValidator::class, $fields->validator(), 'the free-text validator');
+
+        $failed = false;
+        try {
+            $validator->validate();
+        } catch (ValidationException) {
+            $failed = true;
+        }
+
+        expect($failed)->toBeFalse();
+    }
+});
