@@ -21,6 +21,7 @@
 					{{ if variant == "education" }}
 						{{ $item_heading = activity.full_name }}
 						{{ $item_subtitle = ( ( specialty.title | title ) ?? ( specialty | normalize_list | pluck('title') | sentence_list | title ) ) }}
+						{{ unless $item_subtitle }}{{ $item_subtitle = field_of_study_free_text }}{{ /unless }}{{# A row with no term shows its free-text field of study (UAMS-Web/aether-people#428). #}}
 						{{ if organization }}
 							{{ $item_location = ( organization.schema_object.name ?? organization.name ?? ( organization | normalize_list | pluck('name') | sentence_list ) ) }}
 						{{ /if }}
