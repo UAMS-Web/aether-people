@@ -78,9 +78,7 @@ fields:
     field:
       type: text
       display: 'Specialty (Free Text)'
-      instructions: 'Deprecated. This text was kept because it matched no specialty term. Choose the matching term in the specialty input below, then clear this field. The field shows only while it holds text.'
-      if:
-        specialty_free_text: 'not empty'
+      instructions: 'Use this only for a specialty that matches no term in the input below. Choose the term when one fits.'
       localizable: false
   -
     handle: degree_free_text
