@@ -12,8 +12,8 @@ use Statamic\Fields\FieldsetRepository;
 use Statamic\Fields\Validator as FieldsValidator;
 
 /**
- * Each training row type with a `specialty` input carries a deprecated
- * `specialty_free_text` field directly above it (UAMS-Web/aether-people#402).
+ * Each training row type with a `specialty` input carries a permanent
+ * `specialty_free_text` field directly above it (UAMS-Web/aether-people#402, un-deprecated in #433).
  *
  * @command  vendor/bin/pest tests/Integration/People/TrainingSpecialtyFreeTextTest.php
  */
@@ -142,16 +142,17 @@ it('labels the free-text field after the specialty input of its row type', funct
     expect($config['display'])->toBe($label);
 })->with(array_map(static fn (string $set, array $row): array => [$set, $row[0]], array_keys(trainingFreeTextSets()), trainingFreeTextSets()));
 
-it('declares the free-text field as plain, deprecated, not required, not localizable text that shows only while it holds a value', function (string $set): void {
+it('declares the free-text field as plain, permanent, not required, not localizable text that always shows (UAMS-Web/aether-people#433)', function (string $set): void {
     $config = trainingResolvedField(trainingSetEntries($set)['specialty_free_text'])->config();
 
     expect($config['type'])->toBe('text')
         ->and($config['localizable'])->toBeFalse()
         ->and($config)->not->toHaveKey('validate')
-        ->and($config['instructions'])->toContain('Deprecated')
-        ->and($config['instructions'])->toContain('specialty input')
-        ->and($config['instructions'])->toContain('clear')
-        ->and($config['if'])->toBe(['specialty_free_text' => 'not empty']);
+        ->and($config['instructions'])->toContain('matches no term')
+        ->and($config['instructions'])->toContain('Choose the term when one fits')
+        ->and($config['instructions'])->not->toContain('Deprecated')
+        ->and($config['instructions'])->not->toContain('clear')
+        ->and($config)->not->toHaveKey('if');
 })->with(array_keys(trainingFreeTextSets()));
 
 it('leaves the rules of each specialty input as they were', function (string $set, string $label, array $rules): void {
@@ -273,7 +274,7 @@ it('puts a permanent free-text field of study directly below the field of study 
         ->and($freeText['localizable'])->toBeFalse()
         ->and($freeText['instructions'])->toContain('matches no term')
         ->and($freeText['instructions'])->toContain('Choose the term when one fits')
-        // Unlike the deprecated free-text fields, it always shows and is never required
+        // Unlike the deprecated degree free-text field, it always shows and is never required
         ->and($freeText)->not->toHaveKey('if')
         ->and($freeText)->not->toHaveKey('validate')
         ->and($freeText)->not->toHaveKey('max_items');
