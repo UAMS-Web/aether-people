@@ -54,18 +54,23 @@ it('registers only fieldsets the add-on serves', function (string $fieldset): vo
 
 it('registers only icons that Statamic has', function (): void {
     $registry = app(BlockRegistry::class);
-    $entries = [
-        ...data_get($registry->grouped(BlockRegistry::BLOCK), 'interactive.sets'),
-        ...data_get($registry->grouped(BlockRegistry::SET), 'interactive.sets'),
-    ];
-    $icons = array_column($entries, 'icon');
+    $icons = [];
+
+    foreach ([BlockRegistry::BLOCK, BlockRegistry::SET] as $kind) {
+        $entries = data_get($registry->grouped($kind), 'interactive.sets');
+
+        foreach (is_array($entries) ? $entries : [] as $entry) {
+            $icons[] = is_array($entry) ? ($entry['icon'] ?? null) : null;
+        }
+    }
+
     $icons[] = (new MergePeople)->icon;
 
     foreach ([Isco_08::class, PersonName::class, PersonNameDisplayFormat::class, RoleTitle::class, TextPhoneticPair::class] as $fieldtype) {
         $icons[] = (new $fieldtype)->icon();
     }
 
-    $directory = dirname((string) (new ReflectionClass(Statamic::class))->getFileName(), 2).'/resources/svg/icons';
+    $directory = dirname((string) new ReflectionClass(Statamic::class)->getFileName(), 2).'/resources/svg/icons';
     $missing = array_values(array_filter($icons, fn ($icon): bool => ! is_string($icon) || ! is_file("{$directory}/{$icon}.svg")));
 
     expect($icons)->not->toBeEmpty()
