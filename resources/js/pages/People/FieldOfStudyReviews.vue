@@ -116,6 +116,7 @@ function when(at) {
                         </td>
                         <td>
                             <span>{{ __(row.state === 'unreviewed' ? 'Unreviewed' : row.state === 'approved' ? 'Approved' : 'Dismissed') }}</span>
+                            <span v-if="row.reviewer" class="block text-xs text-gray-600">{{ row.reviewer }}</span>
                             <span v-if="row.at" class="block text-xs text-gray-600">{{ when(row.at) }}</span>
                         </td>
                         <td>
