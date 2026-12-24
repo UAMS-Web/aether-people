@@ -168,6 +168,50 @@ it('lists every use with its person, degree, value and the count of its value', 
             ->where('indexUrl', reviewListUrl('index')));
 });
 
+it('shows the reviewer by name, the stored id for a deleted user, and nothing for a review without one', function (): void {
+    reviewListPerson('p1', 'Ada', [
+        reviewListRow('r1', 'Biostatistics'),
+        reviewListRow('r3', 'Toxicology'),
+        reviewListRow('r4', 'Virology'),
+    ]);
+    $named = reviewListUser(true, 'review-list-named@example.test');
+    $named->set('name', 'Grace Hopper');
+    $named->save();
+
+    test()->actingAs($named);
+
+    $store = app(FieldOfStudyReviewStore::class);
+    $store->record('p1', 'r1', 'Biostatistics', 'approved', mustBeString($named->id(), 'the named user id'), '2026-12-24T08:00:00-06:00');
+    // A user deleted since the review, and a review stored before who was kept
+    $store->record('p1', 'r3', 'Toxicology', 'dismissed', 'deleted-user-id', '2026-12-24T08:00:00-06:00');
+    $store->record('p1', 'r4', 'Virology', 'approved', '', '2026-12-24T08:00:00-06:00');
+
+    $reviewers = [];
+
+    foreach (reviewListRows(['filter' => 'all']) as $row) {
+        $reviewers[mustBeString($row['value'], 'the row value')] = $row['reviewer'];
+    }
+
+    expect($reviewers)->toBe([
+        'Biostatistics' => 'Grace Hopper',
+        'Toxicology' => 'deleted-user-id',
+        'Virology' => '',
+    ]);
+});
+
+it('shows the reviewer by email address when the user has no usable name', function (string $name): void {
+    reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Genomics')]);
+    $unnamed = reviewListUser(true, 'review-list-unnamed@example.test');
+    $unnamed->set('name', $name);
+    $unnamed->save();
+
+    test()->actingAs($unnamed);
+
+    app(FieldOfStudyReviewStore::class)->record('p1', 'r1', 'Genomics', 'approved', mustBeString($unnamed->id(), 'the unnamed user id'), '2026-12-24T08:00:00-06:00');
+
+    expect(array_column(reviewListRows(['filter' => 'all']), 'reviewer'))->toBe(['review-list-unnamed@example.test']);
+})->with(['empty' => [''], 'blank' => ['   ']]);
+
 it('sorts by person and by how many uses hold the value', function (): void {
     reviewListPerson('p1', 'Zed', [reviewListRow('r1', 'Alpha')]);
     reviewListPerson('p2', 'Amy', [reviewListRow('r2', 'Beta'), reviewListRow('r3', 'Gamma')]);
