@@ -196,7 +196,7 @@ class ServiceProvider extends AddonServiceProvider
         $registry->registerBlock('uamsweb_block_people', 'aether-people::uamsweb_block_people', [
             'display' => 'People',
             'instructions' => 'List of people',
-            'icon' => 'user-multiple',
+            'icon' => 'users',
             // The registry files an entry without a group under `interactive`, so dropping it
             // changes nothing.
             // @pest-mutate-ignore: RemoveArrayItem
@@ -209,7 +209,7 @@ class ServiceProvider extends AddonServiceProvider
             // `People`, so dropping it changes nothing.
             // @pest-mutate-ignore: RemoveArrayItem
             'display' => 'People',
-            'icon' => 'user-multiple',
+            'icon' => 'users',
             // The registry files an entry without a group under `interactive`, so dropping it
             // changes nothing.
             // @pest-mutate-ignore: RemoveArrayItem
