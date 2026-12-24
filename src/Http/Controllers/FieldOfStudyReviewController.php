@@ -55,6 +55,8 @@ class FieldOfStudyReviewController extends CpController
         }
 
         $rows = [];
+        // Reviewer display names by stored user id, so each reviewer is looked up once however many rows they reviewed
+        $names = [];
 
         foreach ($all as $use) {
             $state = $use['status'] ?? 'unreviewed';
@@ -63,7 +65,10 @@ class FieldOfStudyReviewController extends CpController
                 continue;
             }
 
-            $rows[] = $use + ['state' => $state, 'value_count' => $counts[mb_strtolower($use['value'])]];
+            $by = $use['by'];
+            $reviewer = $by === '' ? '' : ($names[$by] ??= $this->reviewerName($by));
+
+            $rows[] = $use + ['state' => $state, 'value_count' => $counts[mb_strtolower($use['value'])], 'reviewer' => $reviewer];
         }
 
         usort($rows, static fn (array $a, array $b): int => match ($sort) {
@@ -115,6 +120,29 @@ class FieldOfStudyReviewController extends CpController
         $this->success(__('Review saved.'));
 
         return back();
+    }
+
+    /**
+     * The name to show for the user id stored with a review: the user's name, else their email address, else the
+     * stored id itself when the user no longer exists, so a deleted user never fails the page.
+     */
+    private function reviewerName(string $id): string
+    {
+        $user = User::find($id);
+
+        if (! $user instanceof StatamicUser) {
+            return $id;
+        }
+
+        $name = $user->name();
+
+        if (\is_string($name) && trim($name) !== '') {
+            return $name;
+        }
+
+        $email = $user->email();
+
+        return \is_string($email) ? $email : $id;
     }
 
     /**
