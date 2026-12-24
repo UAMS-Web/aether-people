@@ -16,13 +16,15 @@ use Statamic\Facades\Role;
 use Statamic\Facades\User;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use UAMSWeb\Aether\People\Http\Controllers\FieldOfStudyReviewController;
+use UAMSWeb\Aether\People\Listeners\ForgetFieldOfStudyReviewsOnEntryDeleted;
+use UAMSWeb\Aether\People\Listeners\PruneFieldOfStudyReviewsOnEntrySaved;
 use UAMSWeb\Aether\People\Support\FieldOfStudyFreeTextUses;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewStore;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Widgets\FieldOfStudyReviews;
 
-covers(FieldOfStudyFreeTextUses::class, FieldOfStudyReviewStore::class, FieldOfStudyReviewController::class, FieldOfStudyReviewRegistrar::class, FieldOfStudyReviews::class);
+covers(ForgetFieldOfStudyReviewsOnEntryDeleted::class, PruneFieldOfStudyReviewsOnEntrySaved::class, FieldOfStudyFreeTextUses::class, FieldOfStudyReviewStore::class, FieldOfStudyReviewController::class, FieldOfStudyReviewRegistrar::class, FieldOfStudyReviews::class);
 
 /**
  * The super admin review of free-text fields of study: the list of uses, the widget count, and the
