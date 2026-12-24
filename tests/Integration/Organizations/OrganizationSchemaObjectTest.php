@@ -13,8 +13,6 @@ use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\Enums\Rules\EntrySchemaTypeIn;
 use UAMSWeb\Aether\Enums\Scopes\EntriesBySchemaType;
 
-covers(EntrySchemaTypeIn::class, EntriesBySchemaType::class);
-
 /**
  * The organization blueprints' `schema_object` field takes only Organization-typed schema objects
  * (UAMS-Web/aether-people#388). The `entry_schema_type_in` rule and the
