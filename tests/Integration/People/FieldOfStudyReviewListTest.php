@@ -199,15 +199,18 @@ it('shows the reviewer by name, the stored id for a deleted user, and nothing fo
     ]);
 });
 
-it('shows the reviewer by email address when the user has no name', function (): void {
+it('shows the reviewer by email address when the user has no usable name', function (string $name): void {
     reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Genomics')]);
     $unnamed = reviewListUser(true, 'review-list-unnamed@example.test');
+    $unnamed->set('name', $name);
+    $unnamed->save();
+
     test()->actingAs($unnamed);
 
     app(FieldOfStudyReviewStore::class)->record('p1', 'r1', 'Genomics', 'approved', mustBeString($unnamed->id(), 'the unnamed user id'), '2026-12-24T08:00:00-06:00');
 
     expect(array_column(reviewListRows(['filter' => 'all']), 'reviewer'))->toBe(['review-list-unnamed@example.test']);
-});
+})->with(['empty' => [''], 'blank' => ['   ']]);
 
 it('sorts by person and by how many uses hold the value', function (): void {
     reviewListPerson('p1', 'Zed', [reviewListRow('r1', 'Alpha')]);

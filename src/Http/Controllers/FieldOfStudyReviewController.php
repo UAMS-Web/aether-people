@@ -66,7 +66,9 @@ class FieldOfStudyReviewController extends CpController
             }
 
             $by = $use['by'];
-            $reviewer = $by === '' ? '' : ($names[$by] ??= $this->reviewerName($by));
+            // Looking the user up on every row instead of once gives the same name, only slower
+            // @pest-mutate-ignore: CoalesceEqualToEqual
+            $reviewer = $names[$by] ??= $this->reviewerName($by);
 
             $rows[] = $use + ['state' => $state, 'value_count' => $counts[mb_strtolower($use['value'])], 'reviewer' => $reviewer];
         }
