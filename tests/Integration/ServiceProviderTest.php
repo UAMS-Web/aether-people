@@ -13,6 +13,7 @@ use Statamic\Policies\EntryPolicy;
 use Statamic\Widgets\Widget;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\ServiceProvider;
+use UAMSWeb\Aether\People\Widgets\FieldOfStudyReviews;
 use UAMSWeb\Aether\People\Widgets\WorkdayGenderOverrides;
 use UAMSWeb\Aether\Publishing\ScheduledPublishingCollections;
 
@@ -117,11 +118,19 @@ it('registers the gender override widget', function (): void {
     expect($widgets->get('workday_gender_overrides'))->toBe(WorkdayGenderOverrides::class);
 });
 
-it('boots the editing scope, Workday and people merge registrars', function (): void {
+it('registers the free-text field of study review widget', function (): void {
+    $extensions = mustBe(ArrayAccess::class, app('statamic.extensions'), 'the extensions');
+    $widgets = mustBe(Collection::class, $extensions[Widget::class], 'the registered widgets');
+
+    expect($widgets->get('field_of_study_reviews'))->toBe(FieldOfStudyReviews::class);
+});
+
+it('boots the editing scope, Workday, people merge and field of study review registrars', function (): void {
     // The registrars' own tests cover what each registers; here the provider's call to each shows as its effect
     expect(Validator::make(['organization' => 'org-none'], ['organization' => 'not_top_level_organization'])->passes())->toBeTrue()
         ->and(cp_route('people-workday-gender.confirm', ['id' => 'x']))->toEndWith('/people/workday-gender/x/confirm')
-        ->and(cp_route('people-merge.show'))->toEndWith('/people/merge');
+        ->and(cp_route('people-merge.show'))->toEndWith('/people/merge')
+        ->and(cp_route('people-field-of-study-reviews.index'))->toEndWith('/people/field-of-study-reviews');
 });
 
 it('registers people once with the scheduled-publishing registry (UAMS-Web/aether-people#316)', function (): void {

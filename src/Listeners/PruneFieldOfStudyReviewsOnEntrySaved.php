@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\People\Listeners;
 use Facades\Statamic\Fieldtypes\RowId;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntrySaved;
+use UAMSWeb\Aether\People\Support\FieldOfStudyFreeTextUses;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewStore;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 
@@ -36,6 +37,9 @@ class PruneFieldOfStudyReviewsOnEntrySaved
         if ($entry->collectionHandle() !== PeopleCollection::handle() || ! \is_string($entryId)) {
             return;
         }
+
+        // The list of uses reads this entry's rows, so it is rebuilt on the next read
+        FieldOfStudyFreeTextUses::forget();
 
         $handle = RowId::handle();
         $education = $entry->get('education');

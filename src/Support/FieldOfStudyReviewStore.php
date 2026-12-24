@@ -36,8 +36,10 @@ class FieldOfStudyReviewStore
      * @param  string  $rowId  The education row's `id`.
      * @param  string  $value  The free-text field of study that was reviewed.
      * @param  string  $status  What the review decided, such as `approved` or `dismissed`.
+     * @param  string  $by  The id of the user who made the review, or the empty string when not known.
+     * @param  string  $at  When the review was made, as an ISO 8601 time, or the empty string when not known.
      */
-    public function record(string $entryId, string $rowId, string $value, string $status): void
+    public function record(string $entryId, string $rowId, string $value, string $status, string $by = '', string $at = ''): void
     {
         // A row with no id has no key to find its review by
         if ($rowId === '') {
@@ -45,7 +47,7 @@ class FieldOfStudyReviewStore
         }
 
         $reviews = $this->read($entryId);
-        $reviews[$rowId] = ['hash' => self::hash($value), 'status' => $status];
+        $reviews[$rowId] = ['hash' => self::hash($value), 'status' => $status, 'by' => $by, 'at' => $at];
 
         $this->write($entryId, $reviews);
     }
@@ -59,6 +61,19 @@ class FieldOfStudyReviewStore
      */
     public function status(string $entryId, string $rowId, string $currentValue): ?string
     {
+        return $this->review($entryId, $rowId, $currentValue)['status'] ?? null;
+    }
+
+    /**
+     * A row's review with who made it and when, or null when it was never reviewed or its value has changed since.
+     *
+     * @param  string  $entryId  The entry the row belongs to.
+     * @param  string  $rowId  The education row's `id`.
+     * @param  string  $currentValue  The row's free-text field of study now.
+     * @return array{status: string, by: string, at: string}|null
+     */
+    public function review(string $entryId, string $rowId, string $currentValue): ?array
+    {
         $review = $this->read($entryId)[$rowId] ?? null;
 
         // A review of another value does not carry over
@@ -66,7 +81,21 @@ class FieldOfStudyReviewStore
             return null;
         }
 
-        return $review['status'];
+        return ['status' => $review['status'], 'by' => $review['by'] ?? '', 'at' => $review['at'] ?? ''];
+    }
+
+    /**
+     * Clear a row's review, so the row reads as unreviewed again.
+     *
+     * @param  string  $entryId  The entry the row belongs to.
+     * @param  string  $rowId  The education row's `id`.
+     */
+    public function clear(string $entryId, string $rowId): void
+    {
+        $reviews = $this->read($entryId);
+        unset($reviews[$rowId]);
+
+        $reviews === [] ? $this->forgetEntry($entryId) : $this->write($entryId, $reviews);
     }
 
     /**
@@ -109,7 +138,7 @@ class FieldOfStudyReviewStore
     /**
      * The reviews stored for an entry, keyed by row id.
      *
-     * @return array<string, array{hash: string, status: string}>
+     * @return array<string, array{hash: string, status: string, by?: string, at?: string}>
      */
     private function read(string $entryId): array
     {
@@ -119,12 +148,12 @@ class FieldOfStudyReviewStore
             return [];
         }
 
-        /** @var array<string, array{hash: string, status: string}> */
+        /** @var array<string, array{hash: string, status: string, by?: string, at?: string}> */
         return json_decode(File::get($path), true, flags: JSON_THROW_ON_ERROR);
     }
 
     /**
-     * @param  array<string, array{hash: string, status: string}>  $reviews
+     * @param  array<string, array{hash: string, status: string, by?: string, at?: string}>  $reviews
      */
     private function write(string $entryId, array $reviews): void
     {

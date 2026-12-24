@@ -50,6 +50,7 @@ On the screen, "Merge these entries? The retired entries will be deleted. This c
 | --- | --- | --- | --- |
 | `DuplicatePeople`, titled "Potential Duplicate People" | `merge people entries` | `title`, `cache_ttl` (default 300 seconds), `limit` (default 25) | Clusters of people who may be duplicates, each with a confidence and a link into the merge screen. |
 | `WorkdayGenderOverrides`, titled "Gender Overrides to Review" | `edit people entries` | `title`, `limit` (default 25) | People whose gender was changed by an editor after Workday supplied another value. |
+| `FieldOfStudyReviews`, titled "Free-Text Fields of Study to Review" | a super admin user | `title` | The number of unreviewed free-text fields of study out of all uses, with a link to the review page. |
 
 A scoped editor sees only clusters whose members are all in their editable set, and only their own people in the gender list.
 
@@ -107,6 +108,19 @@ While `gender` differs from `workday_gender`, the instructions of the `workday_g
 | --- | --- | --- |
 | POST | `people/workday-gender/{id}/confirm` | `people-workday-gender.confirm` |
 | POST | `people/workday-gender/{id}/take` | `people-workday-gender.take` |
+
+### Free-text fields of study
+
+The `field_of_study_free_text` field of an education row holds a field of study that matches no `fields_of_study` term. The page behind the `FieldOfStudyReviews` widget lists every use, and a super admin user approves, dismisses or clears each. See [Reviewing free-text fields of study](Reviewing-free-text-fields-of-study.md).
+
+Reviews are kept apart from the entries, one JSON file per person under `storage/statamic/aether-people/field-of-study-reviews/`, keyed by the education row `id`. Each review holds a hash of the reviewed value, the status (`approved` or `dismissed`), the user id and the time. The fields reviewed are a list in `FieldOfStudyFreeTextUses::FIELDS`, which holds `field_of_study_free_text` only; `specialty_free_text` and `degree_free_text` are deprecated and not reviewed.
+
+| Method | Path under the Control Panel | Route name |
+| --- | --- | --- |
+| GET | `people/field-of-study-reviews` | `people-field-of-study-reviews.index` |
+| POST | `people/field-of-study-reviews` | `people-field-of-study-reviews.review` |
+
+The index takes `filter` (`unreviewed`, the default, `approved`, `dismissed` or `all`) and `sort` (`value`, the default, `person` or `count`). The review endpoint takes `entry`, `row`, `field` and `status` (`approved`, `dismissed` or `clear`), and records the value the entry holds when the request arrives.
 
 ## Update script
 

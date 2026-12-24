@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\People\Listeners;
 
 use Statamic\Entries\Entry;
 use Statamic\Events\EntryDeleted;
+use UAMSWeb\Aether\People\Support\FieldOfStudyFreeTextUses;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewStore;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 
@@ -33,6 +34,9 @@ class ForgetFieldOfStudyReviewsOnEntryDeleted
         if ($entry->collectionHandle() !== PeopleCollection::handle()) {
             return;
         }
+
+        // The list of uses held this entry's rows, so it is rebuilt on the next read
+        FieldOfStudyFreeTextUses::forget();
 
         $id = $entry->id();
 

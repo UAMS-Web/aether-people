@@ -172,3 +172,36 @@ it('writes a review into the directory it is given', function (): void {
 
     expect(File::exists($this->reviewDirectory.'/entry-1.json'))->toBeTrue();
 });
+
+it('records who made a review and when, and reads both back', function (): void {
+    $store = fieldOfStudyReviewStore();
+    $store->record('entry-1', 'rowAAAAA', 'Biostatistics', 'approved', 'user-1', '2026-12-24T01:02:03+00:00');
+    $store->record('entry-1', 'rowBBBBB', 'Nursing', 'dismissed');
+
+    expect($store->review('entry-1', 'rowAAAAA', 'Biostatistics'))->toBe(['status' => 'approved', 'by' => 'user-1', 'at' => '2026-12-24T01:02:03+00:00'])
+        ->and($store->review('entry-1', 'rowBBBBB', 'Nursing'))->toBe(['status' => 'dismissed', 'by' => '', 'at' => ''])
+        ->and($store->review('entry-1', 'rowAAAAA', 'Biostatistics II'))->toBeNull();
+});
+
+it('reads a review stored without who and when as made by nobody', function (): void {
+    File::ensureDirectoryExists($this->reviewDirectory);
+    File::put($this->reviewDirectory.'/entry-1.json', json_encode(['rowAAAAA' => ['hash' => hash('sha256', 'Biostatistics'), 'status' => 'approved']], JSON_THROW_ON_ERROR));
+
+    expect(fieldOfStudyReviewStore()->review('entry-1', 'rowAAAAA', 'Biostatistics'))->toBe(['status' => 'approved', 'by' => '', 'at' => '']);
+});
+
+it('clears one review and leaves the others, removing the file with the last', function (): void {
+    $store = fieldOfStudyReviewStore();
+    $store->record('entry-1', 'rowAAAAA', 'Biostatistics', 'approved');
+    $store->record('entry-1', 'rowBBBBB', 'Nursing', 'dismissed');
+
+    $store->clear('entry-1', 'rowAAAAA');
+
+    expect($store->status('entry-1', 'rowAAAAA', 'Biostatistics'))->toBeNull()
+        ->and($store->status('entry-1', 'rowBBBBB', 'Nursing'))->toBe('dismissed');
+
+    $store->clear('entry-1', 'rowBBBBB');
+    $store->clear('entry-1', 'rowNotThere');
+
+    expect(File::exists($this->reviewDirectory.'/entry-1.json'))->toBeFalse();
+});
