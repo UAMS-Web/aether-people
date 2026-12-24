@@ -11,6 +11,7 @@ This wiki holds the documentation: a walkthrough, guides by task, the reference 
 
 - [Merging duplicate people](Merging-duplicate-people.md): retire duplicates and redirect them to one entry.
 - [Reviewing gender overrides](Reviewing-gender-overrides.md): decide whether an editor's gender value stands against Workday's.
+- [Reviewing free-text fields of study](Reviewing-free-text-fields-of-study.md): approve or dismiss each free-text field of study.
 - [Limiting an editor to their organizations](Limiting-an-editor-to-their-organizations.md): scope a user group to the people in certain organizations.
 
 ## Troubleshooting

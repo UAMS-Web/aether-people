@@ -7,6 +7,7 @@ import { evaluateRoleTitleDefaultConfigurationVisible } from './conditions/evalu
 import PersonNameDisplayFormatFieldtype from './components/fieldtypes/PersonNameDisplayFormatFieldtype.vue'
 import PersonNameFieldtype from './components/fieldtypes/PersonNameFieldtype.vue'
 import TextPhoneticPairFieldtype from './components/fieldtypes/TextPhoneticPairFieldtype.vue'
+import FieldOfStudyReviews from './pages/People/FieldOfStudyReviews.vue'
 import PeopleMerge from './pages/People/Merge.vue'
 
 Statamic.booting(() => {
@@ -22,4 +23,7 @@ Statamic.booting(() => {
 
     // The people merge reconciliation screen, rendered by `MergeController::show()`
     Statamic.$inertia.register('aether-people::PeopleMerge', PeopleMerge)
+
+    // The free-text field of study review list, rendered by `FieldOfStudyReviewController::index()`
+    Statamic.$inertia.register('aether-people::FieldOfStudyReviews', FieldOfStudyReviews)
 })
