@@ -65,7 +65,7 @@ permissions:
 jobs:
   # The shared chain.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.34.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.36.0
     with:
       windows-jobs: pest
       changed-tests-paths: tests/Unit tests/Integration
