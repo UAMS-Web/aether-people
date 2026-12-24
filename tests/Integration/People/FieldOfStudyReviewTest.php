@@ -24,16 +24,14 @@ beforeEach(function (): void {
 
     // A mutant that drops the directory from a path would write a relative file; run from the test's own
     // directory so that file lands there and not in the working tree
-    $this->workingDirectory = getcwd();
+    $this->workingDirectory = mustBeString(getcwd(), 'the working directory');
     chdir($directory);
     app()->instance(FieldOfStudyReviewStore::class, new FieldOfStudyReviewStore($this->reviewDirectory));
     Collection::make(PeopleCollection::handle())->save();
 });
 
 afterEach(function (): void {
-    if (\is_string($this->workingDirectory)) {
-        chdir($this->workingDirectory);
-    }
+    chdir(mustBeString($this->workingDirectory, 'the saved working directory'));
 });
 
 /**
