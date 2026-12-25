@@ -55,15 +55,14 @@ it('matches the faculty inactive-clears legacy shape', function (): void {
         ],
         'object' => null,
         'positional_qualifier' => null,
-        // ---
-        // `scope` is deliberately absent (UAMS-Web/uams-statamic-archive#2145). This method returns the subfields
-        // CLEARED on save because the configuration's `available_in` excludes them,
-        // and faculty now carries a scope, so it is active rather than cleared.
-        //
-        // Its presence here was correct until faculty gained the slot; removing it
-        // is the whole visible effect of that change on this shape, and a faculty
-        // title with no scope name still composes byte-identically.
-        // ---
+        // A faculty row offers no scope (UAMS-Web/aether-people#398), so the group is cleared on save, as for
+        // any configuration whose `available_in` excludes it.
+        'scope' => [
+            'scope_joiner' => 'for',
+            'scope_article' => null,
+            'scope_unit' => null,
+            'scope_name' => '',
+        ],
     ];
 
     expect(RoleTitleDefinition::instance()->inactiveSubfieldClearsForConfiguration(
