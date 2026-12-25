@@ -16,6 +16,10 @@ name: CI
 #   and no macOS-only one is on record (#345, `docs/DECISIONS.md`).
 #   `changed-tests-paths` names the test directories that run without a host application.
 #   `vite-build` rebuilds `resources/dist` and fails when the committed build differs.
+#   `compatibility-highest` adds a job that raises `statamic/cms` and its dependencies to the
+#   newest versions `composer.json` allows, then runs static analysis and the tests, so a release
+#   that breaks the add-on on a fresh host shows here while the locked version stays green. It
+#   changes no lock file (UAMS-Web/aether-people#460).
 #   `mutate-paths` is the path the `mutate` job selects changed PHP files from.
 # - The `mutate` job mutates only the PHP files under `mutate-paths` that a pull request or a push
 #   adds, changes or renames; a commit that changes none passes with nothing mutated. The full
@@ -68,6 +72,7 @@ jobs:
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.37.0
     with:
       windows-jobs: pest
+      compatibility-highest: true
       changed-tests-paths: tests/Unit tests/Integration
       # The built files are committed, because a Composer install does not run npm. A fresh
       # build that differs from what is committed means the sources changed without a rebuild.
