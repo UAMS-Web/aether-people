@@ -5,7 +5,7 @@ It needs a super admin user. Other users see neither the widget nor the page, an
 ## Steps
 
 1. Open the "Free-Text Fields of Study to Review" widget on the dashboard. It shows how many uses are unreviewed out of all uses, and links to the review page.
-2. On the page, the list shows unreviewed uses first. Filter by Unreviewed, Approved, Dismissed or All, and sort by Value, Person or Most repeated. A count above 1 in the Uses column means that value appears on several rows, so a repeated value stands out.
+2. On the page, the list shows unreviewed uses first. Filter by Unreviewed, Approved, Dismissed or All, and sort by Value, Person or Most repeated. A count above 1 in the Uses column means that value appears on several rows, so a repeated value stands out. A reviewed row shows the name of the user who made the review under its state, then the date. A reviewer who no longer exists shows as the stored user id.
 3. Open the person with the link on their name to see the education row in context.
 4. Choose one action on the row:
    - Approve records that free text is appropriate for this value.

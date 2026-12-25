@@ -12,7 +12,7 @@ The blueprint `people_group` ("People, Group") has a Main tab with a required `t
 
 ## organizations
 
-The blueprints `organization` ("Organization") and `external_organization` ("External Organization") have a Main tab and a Sidebar tab with the slug. Both set the organization's role in `organization_role`; `organization` also holds the Workday supervisory organization, public label and formal name fields.
+The blueprints `organization` ("Organization") and `external_organization` ("External Organization") have a Main tab and a Sidebar tab with the slug. Both set the organization's role in `organization_role`; `organization` also holds the Workday supervisory organization, public label and formal name fields. Only `organization` carries the [computed lists](Computed-fields.md) of service line members, residents and fellows; `external_organization` has none.
 
 On `organization`, the spoken name takes three fields, each hidden once a schema object is chosen:
 
