@@ -165,8 +165,10 @@ it('fails a row left with free text and no specialty term on the specialty input
     $entries = trainingSetEntries($set);
     $specialty = trainingResolvedField($entries['specialty'])->config();
 
-    // The term-type rule needs the taxonomy the host registers, so only the presence rule is kept
-    $specialty['validate'] = ['required'];
+    // The term input and its term-type rule need fieldtypes and a taxonomy only the host registers, so a text
+    // input stands in and keeps the presence rule the shipped input carries
+    $rules = is_array($specialty['validate'] ?? null) ? $specialty['validate'] : [];
+    $specialty = ['type' => 'text', 'validate' => in_array('required', $rules, true) ? ['required'] : []];
 
     $fields = mustBe(Fields::class, Blueprint::makeFromFields([
         'specialty_free_text' => trainingResolvedField($entries['specialty_free_text'])->config(),
