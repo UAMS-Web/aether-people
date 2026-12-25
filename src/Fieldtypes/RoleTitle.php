@@ -110,7 +110,7 @@ class RoleTitle extends Fieldtype
     #[\Override]
     public function icon(): string
     {
-        return 'text-formatting';
+        return 'fieldtype-text';
     }
 
     /**

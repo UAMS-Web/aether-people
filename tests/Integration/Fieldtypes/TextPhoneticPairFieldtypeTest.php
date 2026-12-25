@@ -41,7 +41,7 @@ it('identifies itself in the Control Panel', function (): void {
 
     expect(TextPhoneticPair::title())->toBe('Text & Phonetic Pair')
         ->and($fieldtype->component())->toBe('text_phonetic_pair')
-        ->and($fieldtype->icon())->toBe('text-formatting')
+        ->and($fieldtype->icon())->toBe('fieldtype-text')
         ->and($fieldtype->selectable())->toBeTrue()
         ->and($fieldtype->selectableInForms())->toBeTrue()
         ->and($fieldtype->keywords())->toBe(['text', 'phonetic', 'ipa', 'pair'])
