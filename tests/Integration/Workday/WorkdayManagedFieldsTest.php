@@ -185,6 +185,9 @@ function workdayFieldsVisibility(string $id, string $handle): string
 {
     Blink::flush();
 
+    // The listener shows its rules only on a Control Panel entry form
+    resolveRequestOnRoute('statamic.cp.collections.entries.edit');
+
     return workdayFieldsFieldVisibility(workdayFieldsFind($id), $handle);
 }
 
@@ -327,6 +330,7 @@ it('greys out the trainee type for an editor only on the entry Workday supplied 
 
     // One blueprint object serves every entry of a request, so resolve both in one
     Blink::flush();
+    resolveRequestOnRoute('statamic.cp.collections.entries.edit');
     $nyota = workdayFieldsFieldVisibility(workdayFieldsFind('nyota'), 'trainee_type');
     $hikaru = workdayFieldsFieldVisibility(workdayFieldsFind('hikaru'), 'trainee_type');
 
@@ -474,6 +478,7 @@ it('holds nothing on another collection', function (): void {
     $pageBlueprint->save();
 
     test()->actingAs(workdayFieldsEditor());
+    resolveRequestOnRoute('statamic.cp.collections.entries.edit');
 
     /** @var EntryItem $page */
     $page = Entry::make();
@@ -538,6 +543,7 @@ it('leaves alone a blueprint that is not a Statamic blueprint, whatever its name
     };
 
     test()->actingAs(workdayFieldsEditor());
+    resolveRequestOnRoute('statamic.cp.collections.entries.edit');
 
     app(MakeWorkdayFieldsReadOnly::class)->handle(new EntryBlueprintFound($lookAlike));
 
@@ -645,9 +651,10 @@ function workdayFieldsRecordingBlueprint(array $fields): RecordingBlueprint
  *
  * @return list<string>
  */
-function workdayFieldsWritten(RecordingBlueprint $blueprint, ?EntryItem $entry): array
+function workdayFieldsWritten(RecordingBlueprint $blueprint, ?EntryItem $entry, ?string $route = 'statamic.cp.collections.entries.edit'): array
 {
     $blueprint->written = [];
+    resolveRequestOnRoute($route);
 
     app(MakeWorkdayFieldsReadOnly::class)->handle(new EntryBlueprintFound($blueprint, $entry));
 
@@ -730,3 +737,43 @@ it('writes the override marker only for the entry that changes it', function ():
         ->and(workdayFieldsWritten($blueprint, $hikaru))->toBe(['workday_gender'])
         ->and($instructions())->toBe('From Workday.');
 });
+
+it('shows its rules on the three Control Panel entry form routes', function (string $route): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'workday_gender' => ['type' => 'text'],
+    ]);
+    $nyota = workdayFieldsPerson('nyota');
+
+    test()->actingAs(workdayFieldsEditor());
+
+    expect(workdayFieldsWritten($blueprint, $nyota, $route))->toBe(['person_name', 'workday_gender'])
+        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only');
+})->with([
+    'create' => 'statamic.cp.collections.entries.create',
+    'edit' => 'statamic.cp.collections.entries.edit',
+    'revision' => 'statamic.cp.collections.entries.revisions.show',
+]);
+
+it('looks up no field and writes none off the entry form routes, even for a signed-in editor', function (?string $route): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'workday_gender' => ['type' => 'text'],
+        'trainee_type' => ['type' => 'text'],
+    ]);
+    $nyota = workdayFieldsPerson('nyota', ['trainee_type' => 'resident', 'workday_supplied' => ['trainee_type']]);
+
+    test()->actingAs(workdayFieldsEditor());
+
+    $blueprint->looked = [];
+
+    expect(workdayFieldsWritten($blueprint, $nyota, $route))->toBe([])
+        ->and($blueprint->looked)->toBe([])
+        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('visible');
+})->with([
+    'a call with no route' => null,
+    'a visitor page' => 'statamic.site.page',
+    'a listing' => 'statamic.cp.collections.show',
+    'a save' => 'statamic.cp.collections.entries.update',
+    'a preview' => 'statamic.cp.collections.entries.preview.edit',
+]);

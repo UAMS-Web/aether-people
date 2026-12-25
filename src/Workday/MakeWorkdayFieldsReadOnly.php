@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\Workday;
 
+use Illuminate\Routing\Route;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntryBlueprintFound;
 use Statamic\Facades\User;
@@ -32,6 +33,11 @@ use UAMSWeb\Aether\People\Support\WorkdayManagedFields;
  * A field is written only when what it shows would change (UAMS-Web/aether-people#383):
  * every write makes Statamic discard and resolve all of the blueprint's fields
  * again, which a console import, with nobody signed in, paid on every save.
+ *
+ * Nothing is read or written outside the three Control Panel routes that show a
+ * `people` entry form (UAMS-Web/aether-people#401): a visitor page, a listing, a
+ * preview, a save and a call with no route resolve the blueprint without ever
+ * showing a field.
  */
 class MakeWorkdayFieldsReadOnly
 {
@@ -39,6 +45,17 @@ class MakeWorkdayFieldsReadOnly
      * The config key holding a field's visibility before this listener changed it.
      */
     private const string BASE_VISIBILITY_KEY = 'workday_managed_base_visibility';
+
+    /**
+     * The Control Panel routes whose response carries an entry form.
+     *
+     * @var list<string>
+     */
+    private const array ENTRY_FORM_ROUTES = [
+        'statamic.cp.collections.entries.create',
+        'statamic.cp.collections.entries.edit',
+        'statamic.cp.collections.entries.revisions.show',
+    ];
 
     /**
      * The `collections.` namespace of the `people` entry blueprints.
@@ -75,6 +92,13 @@ class MakeWorkdayFieldsReadOnly
         $blueprint = $event->blueprint;
 
         if (! $blueprint instanceof Blueprint || $blueprint->namespace() !== self::PEOPLE_NAMESPACE) {
+            return;
+        }
+
+        // Show nothing, and so look at no user or field, where the response holds no entry form
+        $route = request()->route();
+
+        if (! $route instanceof Route || ! \in_array($route->getName(), self::ENTRY_FORM_ROUTES, true)) {
             return;
         }
 
