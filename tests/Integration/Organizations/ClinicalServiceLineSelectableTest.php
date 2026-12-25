@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Assert;
+use Statamic\Facades\Blueprint as BlueprintFacade;
 use Statamic\Facades\Collection;
 use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
 use Statamic\Fields\FieldsetRepository;
+use Statamic\Fields\Validator as FieldsValidator;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\TrueFalse;
 
 /**
  * The yes/no field that lets an organization be picked as a clinical service
@@ -44,6 +49,27 @@ it('offers the flag as the shared Yes/No input, No by default', function (): voi
         ->and($field->config()['default'] ?? null)->toBeFalse()
         ->and($field->config()['validate'] ?? null)->toBe(['required', 'sometimes']);
 });
+
+it('accepts both Yes and No and refuses an unanswered flag', function (mixed $answer, bool $passes): void {
+    // The Yes/No input is a `true_false` field from aether-fieldtypes, whose provider the test app does not boot
+    TrueFalse::register();
+
+    $config = organizationField('organization', 'clinical_service_line_selectable_query')->config();
+    $fields = mustBe(Fields::class, BlueprintFacade::makeFromFields(['clinical_service_line_selectable_query' => $config])->fields()->addValues(['clinical_service_line_selectable_query' => $answer]), 'the flag field');
+
+    $failed = false;
+    try {
+        mustBe(FieldsValidator::class, $fields->validator(), 'the flag validator')->validate();
+    } catch (ValidationException) {
+        $failed = true;
+    }
+
+    expect($failed)->toBe(! $passes);
+})->with([
+    'yes' => [true, true],
+    'no' => [false, true],
+    'unset' => [null, false],
+]);
 
 it('shows the flag for every chosen role except service line', function (): void {
     $conditions = organizationField('organization', 'clinical_service_line_selectable_query')->config()['if'] ?? null;
