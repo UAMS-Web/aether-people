@@ -851,6 +851,10 @@ it('refuses a top-level organization on a group and accepts one below it', funct
     File::copy(__DIR__.'/../../Fixtures/HostUsers/user_group.yaml', $this->fakeBlueprintDirectory.'/user_group.yaml');
     expect(UserGroup::blueprint()->hasField('organizations'))->toBeTrue();
 
+    // A `statamic/cms` release that requires an elevated session to update a group answers 403 to a request
+    // that has none; this test is about the validation, so it turns that requirement off (the key is unused before it)
+    config(['statamic.users.elevated_sessions_enabled' => false]);
+
     test()->actingAs(scopedPeopleAdministrator());
 
     $url = scopedPeopleRoute('user-groups.update', ['cardiology_editors']);
