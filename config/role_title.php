@@ -561,12 +561,11 @@ return [
             'available_in' => [
                 'academic_leadership',
                 'clinical_leadership',
-                // Faculty carries a scope more often than any other configuration
-                // and had no slot for one (UAMS-Web/uams-statamic-archive#2145): `professor in the Department of
-                // Internal Medicine`, `professor emeritus of medicine`. Measured at
-                // 68 exports for `professor in the department of …` and 101 for
-                // `professor of <discipline>`.
-                'faculty',
+                // Faculty appointment rows do not offer a scope (UAMS-Web/aether-people#398). A read of the
+                // production provider records found no scope in any of 812 faculty rows, and each row already
+                // names its unit in `department`. An earlier version offered the slot for faculty
+                // (UAMS-Web/uams-statamic-archive#2145: `professor in the Department of Internal
+                // Medicine`); a scope stored on a faculty row is now cleared on the next save.
                 'institutional_leadership',
             ],
             'fields' => [
