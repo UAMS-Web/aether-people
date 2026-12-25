@@ -134,6 +134,9 @@ function workdayGenderFieldConfig(string $id): array
 {
     Blink::flush();
 
+    // The listener shows its rules only on a Control Panel entry form
+    resolveRequestOnRoute('statamic.cp.collections.entries.edit');
+
     $blueprint = workdayGenderFind($id)->blueprint();
     Assert::assertInstanceOf(BlueprintItem::class, $blueprint);
 
@@ -444,6 +447,7 @@ it('takes the marker away again for the next entry sharing the blueprint', funct
 
     // One blueprint object serves every entry of a request, so resolve both in one
     Blink::flush();
+    resolveRequestOnRoute('statamic.cp.collections.entries.edit');
     $nyota = workdayGenderFind('nyota')->blueprint();
     Assert::assertInstanceOf(BlueprintItem::class, $nyota);
     $nyotaField = $nyota->field('workday_gender');

@@ -7,8 +7,8 @@ namespace UAMSWeb\Aether\People\Tests\Support;
 use Statamic\Fields\Blueprint;
 
 /**
- * A blueprint that records each field it is told to reconfigure, and passes
- * the change on.
+ * A blueprint that records each field it is told to reconfigure and each field
+ * it is asked for, and passes both on.
  */
 class RecordingBlueprint extends Blueprint
 {
@@ -18,6 +18,27 @@ class RecordingBlueprint extends Blueprint
      * @var list<string>
      */
     public array $written = [];
+
+    /**
+     * The handles looked up, in order.
+     *
+     * @var list<string>
+     */
+    public array $looked = [];
+
+    /**
+     * Record the handle, then return the field.
+     *
+     * @param  string  $handle  The field handle.
+     * @return mixed What the parent returns.
+     */
+    #[\Override]
+    public function field($handle)
+    {
+        $this->looked[] = (string) $handle;
+
+        return parent::field($handle);
+    }
 
     /**
      * Record the handle, then merge the config into the field.
