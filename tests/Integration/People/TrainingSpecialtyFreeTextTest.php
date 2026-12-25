@@ -161,6 +161,28 @@ it('leaves the rules of each specialty input as they were', function (string $se
     expect($config['validate'])->toBe($rules);
 })->with(array_map(static fn (string $set, array $row): array => [$set, $row[0], $row[1]], array_keys(trainingFreeTextSets()), trainingFreeTextSets()));
 
+it('fails a row left with free text and no specialty term on the specialty input only', function (string $set): void {
+    $entries = trainingSetEntries($set);
+    $specialty = trainingResolvedField($entries['specialty'])->config();
+
+    // The term-type rule needs the taxonomy the host registers, so only the presence rule is kept
+    $specialty['validate'] = ['required'];
+
+    $fields = mustBe(Fields::class, Blueprint::makeFromFields([
+        'specialty_free_text' => trainingResolvedField($entries['specialty_free_text'])->config(),
+        'specialty' => $specialty,
+    ])->fields()->addValues(['specialty_free_text' => 'Pediatric Cardiology', 'specialty' => null]), 'the training fields');
+
+    $failing = [];
+    try {
+        mustBe(FieldsValidator::class, $fields->validator(), 'the training validator')->validate();
+    } catch (ValidationException $validationException) {
+        $failing = array_keys(mustBeStringKeyed($validationException->errors(), 'the validation errors'));
+    }
+
+    expect($failing)->toBe(['specialty']);
+})->with(array_keys(trainingFreeTextSets()));
+
 it('adds no free-text field to the post-secondary education row type, whose specialty is a field of study', function (): void {
     $handles = array_keys(backgroundSetEntries('education', ['education_set_group', 'post_secondary']));
 
