@@ -755,6 +755,19 @@ it('shows its rules on the three Control Panel entry form routes', function (str
     'revision' => 'statamic.cp.collections.entries.revisions.show',
 ]);
 
+it('shows the locks on a create form, where there is no entry yet', function (): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'trainee_type' => ['type' => 'text'],
+    ]);
+
+    test()->actingAs(workdayFieldsEditor());
+
+    expect(workdayFieldsWritten($blueprint, null, 'statamic.cp.collections.entries.create'))->toBe(['person_name'])
+        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only')
+        ->and(workdayFieldsShown($blueprint, 'trainee_type'))->toBe('visible');
+});
+
 it('looks up no field and writes none off the entry form routes, even for a signed-in editor', function (?string $route): void {
     $blueprint = workdayFieldsRecordingBlueprint([
         'person_name' => ['type' => 'text'],

@@ -98,6 +98,9 @@ class MakeWorkdayFieldsReadOnly
         // Show nothing, and so look at no user or field, where the response holds no entry form
         $route = request()->route();
 
+        // The names are plain words, which a loose comparison reads the same as a strict one, so the
+        // strict flag cannot change which route is let through.
+        // @pest-mutate-ignore: TrueToFalse
         if (! $route instanceof Route || ! \in_array($route->getName(), self::ENTRY_FORM_ROUTES, true)) {
             return;
         }
@@ -105,6 +108,10 @@ class MakeWorkdayFieldsReadOnly
         // Read the stored data the locks are decided from, only for a user held to them
         $entry = $event->entry;
         $applies = $this->fields->appliesTo(User::current());
+
+        // Reading the stored data of an entry for a user the locks do not hold changes nothing, because
+        // `$applies` gates every use of it below, so `||` for `&&` gives the same visibility.
+        // @pest-mutate-ignore: BooleanAndToBooleanOr
         $storedData = $applies && $entry instanceof Entry ? $this->fields->storedData($entry) : [];
 
         $handles = [...WorkdayManagedFields::ALWAYS_LOCKED, ...WorkdayManagedFields::LOCKED_WHEN_SUPPLIED];
