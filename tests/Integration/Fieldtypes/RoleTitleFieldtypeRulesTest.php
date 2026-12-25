@@ -330,7 +330,7 @@ it('returns the blueprint config section with every option, default and conditio
 it('declares its picker metadata', function (): void {
     $fieldtype = new RoleTitle;
 
-    expect($fieldtype->icon())->toBe('text-formatting')
+    expect($fieldtype->icon())->toBe('fieldtype-text')
         ->and($fieldtype->component())->toBe('role_title')
         ->and($fieldtype->selectable())->toBeTrue()
         ->and($fieldtype->selectableInForms())->toBeFalse()

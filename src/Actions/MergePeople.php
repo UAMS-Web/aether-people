@@ -31,7 +31,7 @@ class MergePeople extends Action
      *
      * @var string
      */
-    public $icon = 'arrows-merge-alt';
+    public $icon = 'combine-cells';
 
     /**
      * No confirmation modal — confirmation happens on the reconciliation screen.

@@ -93,7 +93,7 @@ final class Isco_08 extends Fieldtype
     #[\Override]
     public function icon(): string
     {
-        return 'array';
+        return 'fieldtype-array';
     }
 
     /**
