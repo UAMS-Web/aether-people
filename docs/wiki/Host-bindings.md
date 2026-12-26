@@ -40,7 +40,7 @@ A named field is an `entries` field targeting `organizations`, or a replicator o
 
 ## Blueprints and fieldsets
 
-The `people` blueprint imports the host fieldset `uamsweb_entry_sitemap`, and many of its fields come from host `uamsweb_common` fieldsets. The ISCO-08 lists come from `uams-web/aether-enums`.
+The `people` blueprint imports `aether-seo::uamsweb_entry_sitemap` from `uams-web/aether-seo`, so the host supplies no sitemap fieldset. Many of the blueprint's fields come from host `uamsweb_common` fieldsets. The ISCO-08 lists come from `uams-web/aether-enums`.
 
 Blueprints for `people` and `people_groups` are served from the add-on's `resources/collection-blueprints/`. A blueprint saved in the Control Panel is written to the host's `resources/blueprints/vendor/collections/<collection>/` and wins. Listing the add-on's blueprints needs the `statamic-blueprint-namespace-slash.patch` `statamic/cms` patch from the `uams-web/patches-statamic-cms` package: on Statamic 6.40.0 unpatched, a collection that lists blueprints from an added namespace fails with "Undefined array key 0".
 
