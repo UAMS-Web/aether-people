@@ -22,7 +22,7 @@ function peopleBlockItem(?string $level, array $block = ['entry_link_query' => t
         'title' => 'Nyota Uhura',
         'url' => '/people/uhura',
         'visibility_level' => $level === null ? null : ['value' => $level, 'label' => ucfirst($level)],
-        'job_title' => 'Communications Officer',
+        'job_title' => 'Officer',
         'email' => 'uhura@example.test',
         'telephone' => '501-555-0100',
         'display_detail' => [['key' => 'position'], ['key' => 'email'], ['key' => 'telephone']],
@@ -33,7 +33,7 @@ function peopleBlockItem(?string $level, array $block = ['entry_link_query' => t
 it('links the heading and shows every chosen detail at Full', function (?string $level): void {
     $html = peopleBlockItem($level);
 
-    expect($html)->toContain('href="/people/uhura"', 'Communications Officer', 'uhura@example.test', '501-555-0100');
+    expect($html)->toContain('href="/people/uhura"', 'Officer', 'uhura@example.test', '501-555-0100');
 })->with([
     'full' => ['full'],
     'no stored level' => [null],
@@ -42,7 +42,7 @@ it('links the heading and shows every chosen detail at Full', function (?string 
 it('shows only the name and title, unlinked, at Listed', function (): void {
     $html = peopleBlockItem('listed');
 
-    expect($html)->toContain('Uhura', 'Communications Officer')
+    expect($html)->toContain('Uhura', 'Officer')
         ->not->toContain('href=')
         ->not->toContain('uhura@example.test')
         ->not->toContain('501-555-0100');

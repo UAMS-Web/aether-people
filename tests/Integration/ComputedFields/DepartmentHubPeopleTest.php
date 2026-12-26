@@ -152,7 +152,7 @@ it('omits the people zone for an unmapped org role', function (): void {
 
     deptPerson('someone', [['type' => 'academic_leadership_role', 'department' => ['org-brand']]]);
 
-    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair']);
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe([]);
 });
 
 it('omits the people zone for an org with no role', function (): void {
@@ -160,7 +160,7 @@ it('omits the people zone for an org with no role', function (): void {
 
     deptPerson('someone', [['type' => 'academic_leadership_role', 'department' => ['org-none']]]);
 
-    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair']);
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe([]);
 });
 
 it('resolveLeadership returns only the leadership spine, not faculty', function (): void {
@@ -336,7 +336,7 @@ it('treats an empty organization role as unmapped even when the map has an empty
     $org = deptOrg('org-blank-role', '');
     deptPerson('chair', [['type' => 'academic_leadership_role', 'department' => ['org-blank-role']]]);
 
-    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair']);
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe([]);
 });
 
 it('treats a descriptor with no leadership flag as a non-leadership set', function (): void {
