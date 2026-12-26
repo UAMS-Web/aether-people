@@ -84,7 +84,7 @@ it('moves each answer into the level and drops the old field', function (): void
     moveVisibilityPerson($people, 'page', ['profile_page_query' => true]);
     moveVisibilityPerson($people, 'blank', ['profile_page_query' => null]);
     moveVisibilityPerson($people, 'chose', ['profile_page_query' => false, 'visibility_level' => 'withheld']);
-    moveVisibilityPerson($people, 'never-asked', ['bio' => 'Untouched']);
+    moveVisibilityPerson($people, 'a-untouched', ['bio' => 'Untouched']);
 
     moveVisibilityRun();
 
@@ -92,7 +92,7 @@ it('moves each answer into the level and drops the old field', function (): void
         ->and(moveVisibilityData('page'))->toBe(['visibility_level' => 'full'])
         ->and(moveVisibilityData('blank'))->toBe(['visibility_level' => 'full'])
         ->and(moveVisibilityData('chose'))->toBe(['visibility_level' => 'withheld'])
-        ->and(moveVisibilityData('never-asked'))->toBe(['bio' => 'Untouched']);
+        ->and(moveVisibilityData('a-untouched'))->toBe(['bio' => 'Untouched']);
 });
 
 it('leaves an entry in another collection as it is', function (): void {
