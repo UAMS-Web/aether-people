@@ -80,11 +80,12 @@ beforeEach(function (): void {
 
 it('moves each answer into the level and drops the old field', function (): void {
     $people = PeopleCollection::handle();
+    // First, so a loop that stops at an entry with nothing to move is caught by the entries after it
+    moveVisibilityPerson($people, 'a-untouched', ['bio' => 'Untouched']);
     moveVisibilityPerson($people, 'no-page', ['profile_page_query' => false, 'bio' => 'Kept']);
     moveVisibilityPerson($people, 'page', ['profile_page_query' => true]);
     moveVisibilityPerson($people, 'blank', ['profile_page_query' => null]);
     moveVisibilityPerson($people, 'chose', ['profile_page_query' => false, 'visibility_level' => 'withheld']);
-    moveVisibilityPerson($people, 'a-untouched', ['bio' => 'Untouched']);
 
     moveVisibilityRun();
 
