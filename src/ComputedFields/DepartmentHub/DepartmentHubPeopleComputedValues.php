@@ -12,6 +12,7 @@ use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\People\ComputedFields\Reverse\ReverseEntryReferenceResolver;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
+use UAMSWeb\Aether\People\Support\PersonVisibility;
 
 /**
  * Derives a Departmental News Hub's leadership/people zone from the existing
@@ -248,8 +249,10 @@ class DepartmentHubPeopleComputedValues
         $others = [];
 
         foreach ($people as $person) {
-            // Editors Only keeps a published person out of every public listing.
-            if ($person->value('editors_only')) {
+            // Editors Only keeps a published person out of every public listing, and so does a
+            // visibility level below Listed (UAMS-Web/aether-people#468). A person at Listed stays
+            // in the hub without a profile page, so the page that renders it leaves the link out.
+            if ($person->value('editors_only') || ! PersonVisibility::for($person)->isListed()) {
                 continue;
             }
 

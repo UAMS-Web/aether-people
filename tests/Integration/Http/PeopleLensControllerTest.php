@@ -30,6 +30,7 @@ function lensGateEntry(string $status, array $values = []): Entry
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('status')->andReturn($status);
     $entry->shouldReceive('value')->andReturnUsing(fn (string $handle): mixed => $values[$handle] ?? null);
+    $entry->shouldReceive('get')->andReturnUsing(fn (string $handle): mixed => $values[$handle] ?? null);
 
     return mustBe(Entry::class, $entry, 'the mocked entry');
 }
@@ -94,3 +95,11 @@ it('asks the lens gate on the current site', function (bool $passes): void {
 
     expect(lensPassesGate(LensGate::class))->toBe($passes);
 })->with(['the gate admits' => [true], 'the gate refuses' => [false]]);
+
+it('refuses a person below the Full visibility level even when published', function (string $level): void {
+    expect(lensController()->isPubliclyRenderable(lensGateEntry('published', ['visibility_level' => $level])))->toBeFalse();
+})->with(['listed', 'references', 'withheld']);
+
+it('renders a person at the Full visibility level', function (): void {
+    expect(lensController()->isPubliclyRenderable(lensGateEntry('published', ['visibility_level' => 'full'])))->toBeTrue();
+});

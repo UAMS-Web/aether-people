@@ -14,7 +14,7 @@ On the Research Role tab, fill in at least one of: `research_profile_url`, `rese
 
 ## 3. Publish the person
 
-Publish the entry. The page appears only for a published person who has "Editors Only" off and is not password protected.
+Publish the entry. The page appears only for a published person who has "Editors Only" off, is not password protected, and has public visibility set to Full.
 
 ## 4. Visit the profile
 

@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\People\ComputedFields\ProviderPeople;
 
 use Carbon\Carbon;
 use Statamic\Entries\Entry;
+use UAMSWeb\Aether\People\Support\PersonVisibility;
 
 /**
  * Computed-field logic for people listings: separation flags and searchability.
@@ -54,11 +55,11 @@ class ProviderPeopleListingComputedValues
     }
 
     /**
-     * Whether the entry should appear in front-end search (not hidden and not
-     * actively separated).
+     * Whether the entry should appear in front-end search (not hidden, not
+     * actively separated, and at the Full visibility level).
      *
      * @param  Entry  $entry  Provider or people entry
-     * @return bool False when separated in range or when `hidden` is true
+     * @return bool False when separated in range, when `hidden` is true, or below Full visibility
      */
     public function computeSearchable(
         Entry $entry
@@ -73,10 +74,13 @@ class ProviderPeopleListingComputedValues
         );
 
         // ---
-        // Return true if the separated active flag is not true or the hidden flag is not
-        // true
+        // Return true if the separated active flag is not true and the hidden flag is not
+        // true and the person's visibility level lets machine-readable output point at a
+        // profile (only Full does)
         // ---
-        return ! $separatedActive && ! $hidden;
+        return ! $separatedActive
+            && ! $hidden
+            && PersonVisibility::for($entry)->isMachineReadable();
     }
 
     /**

@@ -100,7 +100,9 @@ it('hides the link and denies downloads for people without a public profile', fu
     'editors only' => ['editors_only', true],
     'password' => ['password_protected', true],
     'protected' => ['protect', 'logged_in'],
-    'suppressed' => ['profile_page_query', false],
+    'listed only' => ['visibility_level', 'listed'],
+    'references only' => ['visibility_level', 'references'],
+    'withheld' => ['visibility_level', 'withheld'],
 ]);
 
 it('downloads cards with Editors Only off and for entries that never stored it', function (?bool $stored): void {

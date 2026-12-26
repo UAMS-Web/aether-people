@@ -120,7 +120,7 @@ fields:
       instructions: |-
         Display in search results or lists.
 
-        Computed from 'Separated' values (`clinical_separated_query`) and from the 'Hide from Provider List' field (`hidden_from_provider_list_query`).
+        Computed from 'Separated' values (`clinical_separated_query`), the 'Hide from Provider List' field (`hidden_from_provider_list_query`), and 'Public visibility' (`visibility_level`), which must be Full.
       localizable: false
       visibility: computed
   -

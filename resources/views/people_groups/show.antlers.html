@@ -45,11 +45,19 @@
 				{{ people }}
 					{{# A group/category archive is public, so it must not disclose an
 						entry the visitor cannot open. Mirrors the navigation partials'
-						guard - the scopes constrain membership, not visibility. A password protects
-						only a profile page, so it leaves out a person who has one (UAMS-Web/aether-people#332);
-						the loose `!= false` treats only an explicit "no profile page" as having none. #}}
-					{{ unless editors_only || (password_protected && profile_page_query != false) }}
-						<li class="people-group__person"><a href="{{ url }}">{{ title | strip_tags | entities }}</a></li>
+						guard - the scopes constrain membership, not visibility. Only the Full and Listed
+						visibility levels appear in a list, and only Full links (UAMS-Web/aether-people#468).
+						A password protects only a profile page, so it leaves out a person who has one, which
+						only Full does (UAMS-Web/aether-people#332). The level is the augmented select's
+						`value`; the bare read covers a value that was never augmented, and an unset one
+						takes the field's `full` default. #}}
+					{{ $person_level = visibility_level:value ?? visibility_level ?? 'full' }}
+					{{ unless editors_only || $person_level == 'references' || $person_level == 'withheld' || (password_protected && $person_level == 'full') }}
+						{{ if $person_level == 'full' }}
+							<li class="people-group__person"><a href="{{ url }}">{{ title | strip_tags | entities }}</a></li>
+						{{ else }}
+							<li class="people-group__person">{{ title | strip_tags | entities }}</li>
+						{{ /if }}
 					{{ /unless }}
 				{{ /people }}
 			</ul>

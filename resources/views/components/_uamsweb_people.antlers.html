@@ -45,11 +45,13 @@
 				<div class="ps-theme-white-card-style">
 					{{ items }}
 						{{# The block sits on public pages, so it leaves out a person a visitor may not open.
-							A password protects only a profile page, so it leaves out a person who has one
-							(UAMS-Web/aether-people#332). `profile_page_query` is the augmented value, which
-							takes the field's `true` default when nothing is stored, so the loose `!= false`
-							treats only an explicit "no profile page" as having none, as PersonEntry::route() does. #}}
-						{{ unless editors_only || (password_protected && profile_page_query != false) }}
+							Only the Full and Listed visibility levels appear in a list
+							(UAMS-Web/aether-people#468). A password protects only a profile page, so it leaves
+							out a person who has one, which only Full does (UAMS-Web/aether-people#332). The level
+							is the augmented select's `value`; the bare read covers a value that was never
+							augmented, and an unset one takes the field's `full` default. #}}
+						{{ $person_level = visibility_level:value ?? visibility_level ?? 'full' }}
+						{{ unless editors_only || $person_level == 'references' || $person_level == 'withheld' || (password_protected && $person_level == 'full') }}
 							{{ partial:page_builder/uamsweb_block_people_item }}
 						{{ /unless }}
 					{{ /items }}

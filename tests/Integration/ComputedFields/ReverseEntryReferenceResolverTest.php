@@ -7,6 +7,7 @@ use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\People\ComputedFields\Reverse\ReverseEntryReferenceResolver;
+use UAMSWeb\Aether\People\Support\PeopleCollection;
 
 /*
 |--------------------------------------------------------------------------
@@ -415,4 +416,26 @@ it('leaves an editors only entry out of a published only reverse', function (): 
 
     expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId, publishedOnly: false)))
         ->toBe([REV_PREFIX.'hidden', REV_PREFIX.'open']);
+});
+
+it('leaves a person below the Listed visibility level out of a published only reverse', function (): void {
+    $people = PeopleCollection::handle();
+    Collection::make($people)->save();
+    $targetId = 'zz-visibility-target';
+
+    foreach (['full', 'listed', 'references', 'withheld'] as $level) {
+        $person = revMakeEntry($people, $level, $targetId);
+        $person->set('visibility_level', $level);
+        $person->save();
+    }
+
+    $resolver = app(ReverseEntryReferenceResolver::class);
+
+    expect(revSlugs($resolver->resolve($people, REV_PROBE_FIELD, $targetId)))
+        ->toBe([REV_PREFIX.'full', REV_PREFIX.'listed']);
+
+    Blink::flush();
+
+    expect(revSlugs($resolver->resolve($people, REV_PROBE_FIELD, $targetId, publishedOnly: false)))
+        ->toBe([REV_PREFIX.'full', REV_PREFIX.'listed', REV_PREFIX.'references', REV_PREFIX.'withheld']);
 });

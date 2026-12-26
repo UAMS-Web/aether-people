@@ -16,7 +16,7 @@ The clinical computed fields (`clinical_title`, `appointment_context`, `regions`
 
 | Handle | Value |
 | --- | --- |
-| `searchable` | `true` unless the person is currently separated (see below) or `hidden_from_provider_list_query` is set. |
+| `searchable` | `true` unless the person is currently separated (see below), `hidden_from_provider_list_query` is set, or the person's public visibility is below Full. |
 | `separated_active_query` | `true` when `clinical_separated_query` is set, today falls between `separated_start_date` and `separated_end_date`, and the entry is published. |
 | `separated_unpublish_query` | `true` when the person is separated and `separated_end_date` is before today. |
 | `research_publication_select` | The selected publications, enriched with citation HTML by the host's [`PublicationCitations` binding](Host-bindings.md). |

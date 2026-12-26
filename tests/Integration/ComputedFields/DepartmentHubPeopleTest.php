@@ -519,3 +519,22 @@ it('leaves an editors only person out of both rosters', function (): void {
     expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['open-chair', 'open-prof'])
         ->and(deptPeopleIds(deptPeopleSvc()->resolveLeadership($org)))->toBe(['open-chair']);
 });
+
+it('leaves a person below the Listed visibility level out of both rosters, and keeps a Listed one', function (): void {
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+
+    deptPerson('full-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+    deptPerson('listed-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+    deptPerson('references-prof', [['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']]]);
+    deptPerson('withheld-prof', [['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']]]);
+
+    foreach (['listed-chair' => 'listed', 'references-prof' => 'references', 'withheld-prof' => 'withheld'] as $id => $level) {
+        /** @var EntryObject $person */
+        $person = Entry::find($id);
+        $person->set('visibility_level', $level);
+        $person->saveQuietly();
+    }
+
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair'])
+        ->and(deptPeopleIds(deptPeopleSvc()->resolveLeadership($org)))->toBe(['full-chair', 'listed-chair']);
+});
