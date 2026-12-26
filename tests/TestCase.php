@@ -155,6 +155,9 @@ abstract class TestCase extends AddonTestCase
 
         // Serve the shared fields the add-on's fieldsets point at by namespace, for the same reason
         Fieldset::addNamespace('aether-shared', __DIR__.'/../vendor/uams-web/aether-shared/resources/fieldsets');
+
+        // Serve the SEO fields the collection blueprints import by namespace, for the same reason
+        Fieldset::addNamespace('aether-seo', __DIR__.'/../vendor/uams-web/aether-seo/resources/fieldsets');
     }
 
     /**

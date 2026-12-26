@@ -56,6 +56,21 @@ it('reads each collection blueprint from the add-on directory', function (string
         ->and(ServiceProvider::collectionBlueprintPath($collection))->toBe($registered);
 })->with(ServiceProvider::COLLECTION_BLUEPRINT_DIRECTORIES);
 
+it('imports the SEO fields from aether-seo, so the person blueprint needs no host SEO fieldset (UAMS-Web/aether-people#472)', function (): void {
+    // The stand-ins hold no SEO fieldset, so only a namespaced import can supply its field
+    expect(Fieldset::find('uamsweb_entry_sitemap'))->toBeNull();
+
+    // Resolve the person blueprint as the collection serves it
+    Collection::make('people')->save();
+    $blueprint = Blueprint::in('collections/people')->get('person');
+
+    if (! $blueprint instanceof StatamicBlueprint) {
+        throw new LogicException('The people collection listed no person blueprint.');
+    }
+
+    expect($blueprint->hasField('include_in_xml_sitemap'))->toBeTrue();
+});
+
 it('serves every add-on fieldset under the add-on namespace', function (string $handle): void {
     expect(Fieldset::find("aether-people::{$handle}"))->not->toBeNull();
 })->with(fn (): array => array_map(
