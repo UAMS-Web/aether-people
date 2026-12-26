@@ -37,6 +37,7 @@ final class PersonContactCard
         return $entry->status() === 'published'
             && ! $entry->private()
             && ! $entry->value('editors_only')
+            && PersonVisibility::for($entry)->hasProfilePage()
             && ! $entry->value('password_protected')
             && ! $protection->scheme();
     }

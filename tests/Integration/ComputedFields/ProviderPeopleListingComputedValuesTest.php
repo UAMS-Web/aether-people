@@ -142,3 +142,14 @@ it('reads a separation as active only for a published entry within its dates', f
     'no start date' => [['clinical_separated_query' => true, 'separated_end_date' => '2026-10-31'], 'published', false],
     'no end date' => [['clinical_separated_query' => true, 'separated_start_date' => '2026-10-01'], 'published', false],
 ]);
+
+it('is searchable only at the Full visibility level', function (string $level, bool $expected): void {
+    $entry = providerPeopleListingSearchableMockEntry(['visibility_level' => $level]);
+
+    expect(providerPeopleListingSearchableService()->computeSearchable($entry))->toBe($expected);
+})->with([
+    'full' => ['full', true],
+    'listed' => ['listed', false],
+    'references only' => ['references', false],
+    'withheld' => ['withheld', false],
+]);

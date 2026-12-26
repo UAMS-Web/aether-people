@@ -12,29 +12,28 @@
 
 	{{# Single Profile Link #}}
 
-		{{ if block:entry_link_query }}
-			{{# If the block is configured to include single profile URLs #}}
+		{{# The person's visibility level (UAMS-Web/aether-people#468). Only Full has a profile page, so
+		   only Full links its heading: a person listed without a profile page shows the name and title
+		   as plain text, and none of the other details. The augmented select is a labeled value, so the
+		   level is read from its `value`; the bare read covers a value that was never augmented, and an
+		   unset one takes the field's `full` default. Contact email stays hidden below Full until the
+		   contact-email visibility setting (UAMS-Web/uams-statamic#272) can say otherwise. #}}
 
-			{{# Get the Destination URL. The default arm links to the person's own
-			   profile page (`url`); honor `profile_page_query` so a person flagged
-			   "no profile page" (non-routable - see App\Entries\PersonEntry, whose
-			   `url` is unset) renders an unlinked heading instead of linking to a
-			   page that 404s. The guard is LOOSE (`!= false`), NOT strict: here
-			   `profile_page_query` is the AUGMENTED value - a `LabeledValue`, never
-			   a raw bool - so `!== false` is always true and would never suppress.
-			   Loose `!=` coerces, so only an explicit opt-out (`false`) suppresses;
-			   the field's `default: true` means `true`, `null`, and legacy/unset
-			   entries all augment to `true` and keep linking. (PersonEntry::route()
-			   uses strict `=== false` because it reads RAW data, where null is
-			   genuinely null - a different representation; don't "mirror" it here.)
-			   An explicit profile-type override still wins. #}}
+		{{ $person_level = visibility_level:value ?? visibility_level ?? 'full' }}
+
+		{{ if block:entry_link_query && $person_level == 'full' }}
+			{{# If the block is configured to include single profile URLs and the person has one #}}
+
+			{{# Get the Destination URL. The default arm links to the person's own profile page (`url`),
+			   which is unset below Full because PersonEntry::route() returns null there. An explicit
+			   profile-type override still wins. #}}
 
 				{{ $item_heading_link_url = switch(
 					(block:entry_link_url == 'clinical_profile') => clinical_profile_url,
 					(block:entry_link_url == 'academic_profile') => academic_profile_url,
 					(block:entry_link_url == 'research_profile') => research_profile_url,
 					(block:entry_link_url == 'video') => clinical_video_url,
-					() => (profile_page_query != false ? url : '')
+					() => url
 				) }}
 
 			{{# Construct the Item Heading #}}
@@ -68,7 +67,7 @@
 				{{ /if }}
 
 		{{ else }}
-			{{# If the block is configured to not include single profile URLs #}}
+			{{# If the block is configured to not include single profile URLs, or the person has none #}}
 			{{ $item_heading = title }}
 
 		{{ /if }}
@@ -76,7 +75,7 @@
 {{# Render the Item #}}
 <div class="uamspeople-box ps-float-left ps-col_1">
 	<div class="uamspeople-inner-box ps-float-left">
-		{{ if portrait:url }}
+		{{ if portrait:url && $person_level == 'full' }}
 			{{# Render the portrait box only when the person has a photo. A photoless
 			   profile shows no placeholder image; omitting the whole fixed-width photo
 			   column lets the info column (flex: 1 1 0) reflow to fill the row
@@ -120,35 +119,35 @@
 						<p class="uamspeople-single-position"><span itemprop="https://schema.org/jobTitle">{{ job_title | strip_tags | trim | title | widont }}</span></p>
 					{{ /if }}
 				{{ /if }}
-				{{ if email && ( $display_detail_keys | contains('email') ) }}
+				{{ if $person_level == 'full' && email && ( $display_detail_keys | contains('email') ) }}
 					<div class="uamspeople-single-email" itemprop="https://schema.org/email"><span class="label">Email:</span> <a href="mailto:{{ email }}">{{ email }}</a></div>
 				{{ /if }}
-				{{ if telephone && ( $display_detail_keys | contains('telephone') ) }}
+				{{ if $person_level == 'full' && telephone && ( $display_detail_keys | contains('telephone') ) }}
 					<div class="uamspeople-single-telephone"><span class="label">Phone:</span> <a href="tel:{{ telephone }}">{{ telephone }}</a></div>
 				{{ /if }}
-				{{ if fax && ( $display_detail_keys | contains('fax') ) }}
+				{{ if $person_level == 'full' && fax && ( $display_detail_keys | contains('fax') ) }}
 					<div class="ps-fax"><span class="label">Fax:</span> {{ fax }}</div>
 				{{ /if }}
-				{{ if location && ( $display_detail_keys | contains('location') ) }}
+				{{ if $person_level == 'full' && location && ( $display_detail_keys | contains('location') ) }}
 					<div class="uamspeople-single-location"><span class="label">Location:</span> {{ location }}</div>
 				{{ /if }}
-				{{ if clinical_profile_url && ( $display_detail_keys | contains('website') ) }}
+				{{ if $person_level == 'full' && clinical_profile_url && ( $display_detail_keys | contains('website') ) }}
 					{{ $clinical_profile_link_text = clinical_profile_link_text ?? 'UAMS Health Provider Profile' }}
 					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ clinical_profile_url }}" aria-label="{{ $clinical_profile_link_text }}, {{ title }}">{{ $clinical_profile_link_text }}</a></div>
 				{{ /if }}
-				{{ if ( academic_profile_url == true ) && ( $display_detail_keys | contains('deptweb') ) }}
+				{{ if $person_level == 'full' && ( academic_profile_url == true ) && ( $display_detail_keys | contains('deptweb') ) }}
 					{{ $academic_profile_link_text = academic_profile_link_text ?? 'UAMS Academic Profile' }}
 					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ academic_profile_url }}" aria-label="{{ $academic_profile_link_text }}, {{ title }}">{{ $academic_profile_link_text }}</a></div>
 				{{ /if }}
-				{{ if research_profile_url && ( $display_detail_keys | contains('triweb') ) }}
+				{{ if $person_level == 'full' && research_profile_url && ( $display_detail_keys | contains('triweb') ) }}
 					{{ $research_profile_link_text = research_profile_link_text ?? 'UAMS Research Profile' }}
 					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ research_profile_url }}" aria-label="{{ $research_profile_link_text }}, {{ title }}">{{ $research_profile_link_text }}</a></div>
 				{{ /if }}
-				{{ if clinical_video_url && ( $display_detail_keys | contains('youtube') ) }}
+				{{ if $person_level == 'full' && clinical_video_url && ( $display_detail_keys | contains('youtube') ) }}
 					{{ $video_link_text = clinical_video_link_text ?? ( 'Video Referencing ' + title ) }}
 					<div class="uamspeople-single-__"><span class="label">Video:</span> <a href="{{ clinical_video_url }}" aria-label="{{ $video_link_text }}, {{ title }}">{{ $video_link_text }}</a></div>
 				{{ /if }}
-				{{ if bio_short && ( $display_detail_keys | contains('freehtml') ) }}
+				{{ if $person_level == 'full' && bio_short && ( $display_detail_keys | contains('freehtml') ) }}
 					<div class="uamspeople-single-freehtml">{{ bio_short }}</div>
 				{{ /if }}
 			</div>

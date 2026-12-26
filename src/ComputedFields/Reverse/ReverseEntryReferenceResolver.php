@@ -10,6 +10,8 @@ use Statamic\Facades\Blink;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Stache\Query\EntryQueryBuilder;
+use UAMSWeb\Aether\People\Support\PeopleCollection;
+use UAMSWeb\Aether\People\Support\PersonVisibility;
 
 /**
  * Resolves the reverse of a directional `entries` pointer: every entry in a set
@@ -237,6 +239,7 @@ class ReverseEntryReferenceResolver
         $matches = $candidates
             ->filter(fn (mixed $entry): bool => $entry instanceof Entry
                 && (! $publishedOnly || ! $entry->value('editors_only'))
+                && (! $publishedOnly || $entry->collectionHandle() !== PeopleCollection::handle() || PersonVisibility::for($entry)->isListed())
                 && in_array($targetId, $extractIds($entry), true))
             ->values();
 

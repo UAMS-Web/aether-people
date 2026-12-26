@@ -4,10 +4,23 @@ A lens is a site-specific rendering of one canonical `people` entry. Every perso
 
 1. For each lens and each distinct URL prefix of the sites where the lens is active, the add-on registers a route ahead of Statamic's catch-all.
 2. On a request, the controller resolves the slug against the canonical site.
-3. It renders the lens template only when the person is a published entry, "Editors Only" (`editors_only`) is off, `password_protected` is not `true`, and the lens gate passes.
+3. It renders the lens template only when the person is a published entry, "Editors Only" (`editors_only`) is off, `password_protected` is not `true`, the person's public visibility is Full, and the lens gate passes.
 4. In every other case it hands the request to Statamic's normal front-end handling, so a real page at that URL still renders, and otherwise the response is a 404. An unpublished, Editors Only or password-protected person is never disclosed.
 
 Listings leave out an Editors Only person for every reader, signed-in editors included: the People block, the people group page, the department rosters (`department_leadership`, `department_people`) and the organization lists of service line members, residents and fellows.
+
+## Public visibility
+
+The `visibility_level` field on a person sets how much of the public site shows them. One setting drives every surface:
+
+| Surface | Full | Listed | References only | Withheld |
+| --- | --- | --- | --- | --- |
+| Profile page and every lens | yes | 404 | 404 | 404 |
+| People block, group page, department rosters and organization lists | linked | name and title, unlinked | left out | left out |
+| Mentions in other content | linked | plain name | plain name | omitted |
+| Site search, sitemap, JSON-LD, Find a Doc API (`searchable`) | yes | no | no | no |
+
+A new person starts at Full. Changing the level does not unpublish the entry, and `clinical_profile_disable_query` still turns off the clinical provider lens alone within Full. Since the level replaced the "Create a profile page for this person?" switch (`profile_page_query`), `php please updates:run` moves each existing answer into it: a person without a profile page becomes Listed, and everyone else becomes Full. A Listed person's contact email stays out of listings until the contact-email visibility setting can allow it.
 
 On success the page is rendered with the lens template inside the site layout, and its `permalink` is the lens URL, so each lens URL is its own canonical URL.
 
@@ -36,7 +49,7 @@ The `people_lens_url` tag builds the URL for a lens on the current site. See [Ta
 
 Choose **Download contact card** on a public People profile to save a `.vcf` file. The download URL is `/people/contact-cards/{entry-id}.vcf`. It uses the permanent entry ID, so it stays the same when the person's name or profile URL changes.
 
-Each download uses the profile's current public contact details and includes its profile URL. The card takes the title and organization from the same role, using the first displayed role with either field. Since v0.17.1, the link appears only when the profile can serve the card. Profiles that are unpublished, Editors Only, protected, or disabled have no download link. A card saved to an address book stays as downloaded.
+Each download uses the profile's current public contact details and includes its profile URL. The card takes the title and organization from the same role, using the first displayed role with either field. Since v0.17.1, the link appears only when the profile can serve the card. Profiles that are unpublished, Editors Only, protected, below Full public visibility, or disabled have no download link. A card saved to an address book stays as downloaded.
 
 ## Adding or changing a lens
 

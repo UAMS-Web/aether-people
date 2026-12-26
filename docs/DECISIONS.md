@@ -145,3 +145,47 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Supersedes.** The rejection in "An assistant dean is an institutional leadership title (#292)": one title now has two valid stored forms, and an importer or a lens reads both. The stored `configuration` says which one a row uses, and the composed title and its schema.org output are the same under both.
 
 **Companion.** `UAMS-Web/aether-people#420`, `UAMS-Web/aether-wordpress-importer#1105`.
+
+## 2026-12-25: A person's public visibility is one of four ordered levels (#468)
+
+**Decision.** The `people` blueprint carries one `visibility_level` field that drives every public surface, replacing the separate toggles that each covered a different subset (`profile_page_query`, and the `searchable` and sitemap behavior that followed other fields). Decided 2026-10-20 in `UAMS-Web/uams-statamic-archive#3145`.
+
+| Surface | 1 Full | 2 Listed | 3 References only | 4 Withheld |
+| --- | --- | --- | --- | --- |
+| Profile page and every lens | yes | no (404) | no | no |
+| Listings, blocks, department hubs, provider directory | linked | name and title, unlinked | no | no |
+| Bylines, mentions, speakers, recognition lists | linked | plain name | plain name | omitted |
+| Site search, sitemap, JSON-LD, Find-a-Doc API | yes | no | no | no |
+
+- A new entry starts at Full. An existing entry moves to Listed where `profile_page_query` was false and to Full otherwise, and `profile_page_query` is removed (the `MoveProfilePageQueryToVisibilityLevel` update script).
+- Machine-readable output follows the profile page, so only Full is searchable, in the sitemap and in JSON-LD: each of those points at a profile URL.
+- `clinical_profile_disable_query` stays as a finer control within Full. The separation window and the deprecated hidden field keep their current effect.
+- A listing at Listed shows the name and title as plain text, and a contact email only where the contact-email visibility setting (`UAMS-Web/uams-statamic#272`) allows it.
+- Limiting visibility is not unpublishing: the level never changes an entry's published status, and an entry at any level still needs every required field to publish.
+- A person lowering their level takes effect at once, since it is a privacy request. A person raising it waits for an administrator, like their other changes (`UAMS-Web/uams-statamic-archive#3127`).
+
+**Intake (`UAMS-Web/uams-statamic-archive#3144`, decided 2026-10-20).** What the intake collects depends on the level a person chooses.
+
+| Level | Collect | Entry | Reminders |
+| --- | --- | --- | --- |
+| 1 Full, 2 Listed, 3 References only | every required question and the later requests | publishes once complete, shown as its level allows | continue |
+| 4 Withheld | stop at the answer | stays a draft holding its Workday data | stop |
+
+- The visibility question comes first in the form, so a Withheld answer ends it at once. No editor confirmation is needed, since lowering takes effect immediately and editors see the level on the entry.
+- Raising the level waits for an administrator, and a Withheld draft that is raised is sent the intake again for what is missing.
+- Data already collected when a published person lowers to Withheld is kept: the entry stays published and shows nowhere, and raising the level restores it.
+
+**Rejected.**
+
+- Independent toggles per surface: they reproduce today's mismatches, such as a person with no URL whose lens page still renders.
+- Everything or nothing (two levels): it cannot express a person in their department's list without a profile page.
+- Three levels without References only: it leaves no way to be credited in a byline while staying out of listings.
+- Machine output following the listing: search results and JSON-LD would point at a page that does not exist.
+- Keeping `profile_page_query` as a separate control: it would overlap Listed.
+- Every change by the person waiting for review, or editors only: a request to appear less would wait on an administrator.
+- Intake, a reduced question set for the limited levels: it needs relaxed required rules, and nothing internal needs a subset today.
+- Intake, collecting everything at Withheld: it asks for data nothing would show or use.
+- Intake, the visibility question last: a withheld person would answer everything first.
+- Intake, clearing collected data on a later opt-out: raising the level again would mean collecting it again.
+
+**Companion.** `UAMS-Web/aether-people#468`, `UAMS-Web/uams-statamic-archive#3145`, `UAMS-Web/uams-statamic-archive#3144`, `UAMS-Web/uams-statamic#272`, `UAMS-Web/uams-statamic#284`.

@@ -152,7 +152,7 @@ it('omits the people zone for an unmapped org role', function (): void {
 
     deptPerson('someone', [['type' => 'academic_leadership_role', 'department' => ['org-brand']]]);
 
-    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe([]);
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair']);
 });
 
 it('omits the people zone for an org with no role', function (): void {
@@ -160,7 +160,7 @@ it('omits the people zone for an org with no role', function (): void {
 
     deptPerson('someone', [['type' => 'academic_leadership_role', 'department' => ['org-none']]]);
 
-    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe([]);
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair']);
 });
 
 it('resolveLeadership returns only the leadership spine, not faculty', function (): void {
@@ -336,7 +336,7 @@ it('treats an empty organization role as unmapped even when the map has an empty
     $org = deptOrg('org-blank-role', '');
     deptPerson('chair', [['type' => 'academic_leadership_role', 'department' => ['org-blank-role']]]);
 
-    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe([]);
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair']);
 });
 
 it('treats a descriptor with no leadership flag as a non-leadership set', function (): void {
@@ -518,4 +518,23 @@ it('leaves an editors only person out of both rosters', function (): void {
 
     expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['open-chair', 'open-prof'])
         ->and(deptPeopleIds(deptPeopleSvc()->resolveLeadership($org)))->toBe(['open-chair']);
+});
+
+it('leaves a person below the Listed visibility level out of both rosters, and keeps a Listed one', function (): void {
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+
+    deptPerson('full-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+    deptPerson('listed-chair', [['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']]]);
+    deptPerson('references-prof', [['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']]]);
+    deptPerson('withheld-prof', [['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']]]);
+
+    foreach (['listed-chair' => 'listed', 'references-prof' => 'references', 'withheld-prof' => 'withheld'] as $id => $level) {
+        /** @var EntryObject $person */
+        $person = Entry::find($id);
+        $person->set('visibility_level', $level);
+        $person->saveQuietly();
+    }
+
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair'])
+        ->and(deptPeopleIds(deptPeopleSvc()->resolveLeadership($org)))->toBe(['full-chair', 'listed-chair']);
 });

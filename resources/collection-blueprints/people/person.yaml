@@ -1350,12 +1350,20 @@ tabs:
         display: 'Status and Visibility'
         fields:
           -
-            handle: profile_page_query
-            field: aether-shared::uamsweb_common.true_false
-            config:
-              display: 'Create a profile page for this person?'
+            handle: visibility_level
+            field:
+              type: select
+              display: 'Public visibility'
+              instructions: 'How much of the public site shows this person. Full: a profile page, every listing, and search. Listed: name and title in lists, with no profile page and no search. References only: named as plain text in other content, and in no list. Withheld: shown nowhere. Changing this does not unpublish the entry.'
+              options:
+                full: 'Full: profile page and every listing'
+                listed: 'Listed: name and title in lists, no profile page'
+                references: 'References only: plain name in other content'
+                withheld: 'Withheld: shown nowhere'
+              default: full
+              clearable: false
+              multiple: false
               localizable: false
-              default: true
               validate:
                 - required
                 - sometimes
@@ -1389,7 +1397,7 @@ tabs:
             config:
               localizable: false
               if:
-                profile_page_query: 'equals true'
+                visibility_level: 'equals full'
           -
             handle: visibility_password
             field: aether-shared::uamsweb_common_status.visibility_password
