@@ -4,7 +4,7 @@ The collections, blueprints and fieldsets the add-on serves. Field-level help te
 
 - Statamic serves the two collection blueprint directories from the add-on. A blueprint saved in the Control Panel is written to the host's `resources/blueprints/vendor/collections/<collection>/` and wins over the add-on's file. See [Host bindings](Host-bindings.md#blueprints-and-fieldsets).
 - Fieldsets in `resources/fieldsets/` are served under the `aether-people` namespace, so a host references one as `aether-people::<handle>`.
-- Many fields import host fieldsets such as `uamsweb_common.*` and `uamsweb_entry_sitemap`, which the add-on does not define.
+- Many fields import host fieldsets such as `uamsweb_common.*`, which the add-on does not define. The sitemap field is imported as `aether-seo::uamsweb_entry_sitemap` from `uams-web/aether-seo`, which Composer installs with the add-on.
 
 ## people_groups
 
