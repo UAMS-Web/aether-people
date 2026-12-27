@@ -1,4 +1,4 @@
-The add-on registers computed fields on the `people` collection. A computed field is derived when the entry is read or indexed and is not stored. The field declarations a blueprint imports are in the `uamsweb_computed_person` fieldset.
+The add-on registers computed fields on the `people` and `organizations` collections, and one on the `recognition_lists_series` taxonomy. The first sections are about `people`. A computed field is derived when the entry is read or indexed and is not stored. The field declarations the `person` blueprint imports are in the `uamsweb_computed_person` fieldset.
 
 The clinical computed fields (`clinical_title`, `appointment_context`, `regions`, `portal` and the others the provider pages read) are registered by `uams-web/aether-clinical`, which also serves the provider lens and the Find a Doc API.
 
@@ -22,3 +22,21 @@ The clinical computed fields (`clinical_title`, `appointment_context`, `regions`
 | `research_publication_select` | The selected publications, enriched with citation HTML by the host's [`PublicationCitations` binding](Host-bindings.md). |
 
 Before an entry saves, a listener removes the virtual `pubmed_information` values from `research_publication_select` sets, and the virtual certification activity values from `certifications` sets, so those never reach storage.
+
+## Organizations
+
+| Handle | Value |
+| --- | --- |
+| `resolved_public_label` | The organization's own `public_label`, or, when it inherits, the label of the nearest organization above it that does not inherit. `null` when that label is empty. |
+| `title` | The Workday name, then its ID in parentheses, then the public label. The label is left out when it is empty or repeats the Workday name. Without a Workday name, the title is the public label, else the title an editor typed. |
+| `service_line_members` | The people and clinical locations whose `service_line` names this organization. |
+| `academic_department_residents` | The people whose `resident_academic_department` names this organization. |
+| `academic_department_fellows` | The people whose `fellow_academic_department` names this organization. |
+| `department_leadership` | The people who hold a leadership role in this organization, by the [`people_role_map`](Configuration.md#department_hub). |
+| `department_people` | The same people first, then those with the other roles the map names. |
+
+The lists hold published entries only. They leave out a person marked Editors Only or whose public visibility keeps them out of lists; see [Lenses](Lenses.md).
+
+## Recognition list series
+
+A term of `recognition_lists_series` has the computed `full_name`: the name of its publication, then its own name.

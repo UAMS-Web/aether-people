@@ -36,6 +36,6 @@ The tag prints nothing for a lens that is not active on the current site. See [T
 
 ## Go further
 
-- [Lenses](Lenses.md): the other four lenses and how a gate decides.
+- [Lenses](Lenses.md): the other lenses and how a gate decides.
 - [Merging duplicate people](Merging-duplicate-people.md): a guide for the editors who keep the collection clean.
 - [Reference](Reference.md): every area the add-on adds.
