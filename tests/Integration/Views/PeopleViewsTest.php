@@ -114,6 +114,31 @@ it('renders every moved lens template against the host stubs', function (string 
     'researcher lens' => ['people/researcher/show', '[host:'],
 ]);
 
+it('names the primary UAMS email address in no public template (UAMS-Web/aether-people#487)', function (): void {
+    $resources = dirname(__DIR__, 3).'/resources';
+    $naming = static fn (string $pattern): array => array_values(array_filter(
+        [...viewFilesUnder($resources.'/views'), ...viewFilesUnder($resources.'/search-views')],
+        static fn (string $path): bool => preg_match($pattern, (string) file_get_contents($path)) === 1,
+    ));
+
+    // The same search finds the templates that show the public address, so an empty answer means something
+    expect($naming('/\bemail\b/'))->not->toBeEmpty()
+        ->and($naming('/\buams_email\b/'))->toBe([]);
+});
+
+it('renders no primary UAMS email address on a profile (UAMS-Web/aether-people#487)', function (string $template): void {
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    Collection::make('probe_people')->save();
+
+    $html = View::file(dirname(__DIR__, 3)."/resources/views/{$template}.antlers.html", [
+        'title' => 'Spock',
+        'slug' => 'spock',
+        'uams_email' => 'spock@uams.example.test',
+    ])->render();
+
+    expect($html)->toContain('[host:')->not->toContain('spock@uams.example.test');
+})->with(['people/show', 'people/academic/show', 'people/institutional/show', 'people/researcher/show']);
+
 it('serves the moved templates under their own names', function (string $view): void {
     expect(View::exists($view))->toBeTrue();
 })->with([

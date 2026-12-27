@@ -32,7 +32,7 @@ The blueprint `person` has these tabs:
 
 | Tab | Holds |
 | --- | --- |
-| General | Person name, alternate names, personal details (gender, pronouns, language, nationality), the Workday identity fields, job titles, work location, people groups, priority and the deceased details. |
+| General | Person name, alternate names, personal details (gender, pronouns, language, nationality), the Workday identity fields, the primary UAMS email address (`uams_email`, never public), job titles, work location, people groups, priority and the deceased details. |
 | Portraits | `portrait` and `portrait_wide`. |
 | Hometown Details | Home country and the hometown fields. |
 | Bio | The biography and its short, institutional, clinical, academic, research and creator variants. |
