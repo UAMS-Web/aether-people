@@ -13,12 +13,13 @@ use Statamic\Facades\YAML;
  * The `people` fields Workday owns, which no Control Panel user other than an
  * administrator may change (UAMS-Web/uams-statamic-archive#3186, decided on UAMS-Web/uams-statamic-archive#3130).
  *
- * The Workday IDs, `uams_worker_query`, the two subtypes and the legal name
- * parts in `person_name` are always Workday's; the nickname, the pronunciation
- * and the display format are kept in fields of their own that stay editable
- * (see `PersonNameComposite`), and `gender` stays editable beside the read-only
- * `workday_gender` (see `WorkdayGender`). A trainee status field is Workday's only once the Workday sync has
- * listed it in the entry's `workday_supplied` data, which only the sync writes;
+ * The Workday IDs, `uams_worker_query`, the two subtypes, the primary UAMS
+ * email address and the legal name parts in `person_name` are always
+ * Workday's; the nickname, the pronunciation and the display format are kept in
+ * fields of their own that stay editable (see `PersonNameComposite`), and
+ * `gender` stays editable beside the read-only `workday_gender` (see
+ * `WorkdayGender`). A trainee status field is Workday's only once the Workday
+ * sync has listed it in the entry's `workday_supplied` data, which only the sync writes;
  * until then it is an ordinary field an editor answers. The administrators the
  * people editing scope leaves unscoped (super users, and users who may configure
  * collections) are exempt, so they can enter and correct these values while no
@@ -34,7 +35,8 @@ final class WorkdayManagedFields
 
     /**
      * Fields that are always Workday's. `uams_workday_id` is the group holding
-     * the four Workday IDs, so locking it locks each of them, `person_name`
+     * the four Workday IDs, so locking it locks each of them, `uams_email` is
+     * the primary UAMS address, which no public output shows, `person_name`
      * holds only the legal name parts, and `workday_gender` holds what Workday
      * sent for `gender`, which itself stays editable (UAMS-Web/uams-statamic-archive#3187).
      *
@@ -50,6 +52,7 @@ final class WorkdayManagedFields
         'uams_worker_subtype',
         'uams_employee_subtype',
         'uams_workday_id',
+        'uams_email',
         WorkdayGender::WORKDAY_FIELD,
     ];
 

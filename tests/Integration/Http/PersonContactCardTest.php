@@ -91,6 +91,19 @@ it('downloads the file at the link rendered on a public profile', function (): v
     $this->get($url)->assertNotFound();
 });
 
+it('never puts the primary UAMS email address on a card (UAMS-Web/aether-people#487)', function (array $public): void {
+    /** @var array<string, mixed> $public */
+    contactCardEntry([...$public, 'uams_email' => 'alex@uams.example.test']);
+
+    $response = $this->get('/people/contact-cards/people-example.vcf')->assertOk();
+
+    expect($response->getContent())->toContain('FN:Alex Rivera')
+        ->not->toContain('alex@uams.example.test');
+})->with([
+    'with a public address' => [['email' => 'alex@example.test']],
+    'with no public address' => [[]],
+]);
+
 it('hides the link and denies downloads for people without a public profile', function (string $field, mixed $value): void {
     $person = contactCardEntry([$field => $value]);
     $profile = View::make('people.components._contact_card', ['id' => $person->id(), 'url' => '/people/alex-rivera'])->render();

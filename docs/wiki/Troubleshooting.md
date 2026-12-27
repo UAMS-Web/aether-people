@@ -73,7 +73,7 @@ The same scope produces "You cannot add or remove ...: they are not linked to an
 
 ## A field comes back to its old value after saving
 
-A change to the name, a worker type, a Workday id or `workday_gender` does not stick.
+A change to the name, a worker type, a Workday id, `uams_email` or `workday_gender` does not stick.
 
 **Cause:** these fields are managed by Workday. For a user limited by the editing scope they are read-only, and a save restores the stored value. `trainee_type` is locked only when the entry's `workday_supplied` list names it.
 
