@@ -8,6 +8,11 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 - [A person cannot be saved or edited](#a-person-cannot-be-saved-or-edited)
 - [A field comes back to its old value after saving](#a-field-comes-back-to-its-old-value-after-saving)
 - [Fixed](#fixed)
+  - [Typed characters are missing or read as markup](#typed-characters-are-missing-or-read-as-markup)
+  - [An administrator's save clears the worker fields](#an-administrators-save-clears-the-worker-fields)
+  - [A password-protected person without a profile page is not listed](#a-password-protected-person-without-a-profile-page-is-not-listed)
+  - [A refused save answers with a server error](#a-refused-save-answers-with-a-server-error)
+  - [A contact card link leads to a 404](#a-contact-card-link-leads-to-a-404)
 
 ## The add-on needs a host binding
 
@@ -81,4 +86,34 @@ A change to the name, a worker type, a Workday id or `workday_gender` does not s
 
 ## Fixed
 
-Problems fixed in a release stay here, with the release that fixed them, instead of being deleted. None is recorded yet.
+Problems fixed in a release stay here, with the release that fixed them, instead of being deleted.
+
+### Typed characters are missing or read as markup
+
+An ampersand, a quotation mark or an angle bracket typed in a plain text field was read as markup in the People block and the profile pages.
+
+**Fixed in v0.29.0:** names, contact details, locations, short biographies and link texts print as typed. An HTML tag typed in one of these fields on purpose now shows as text.
+
+### An administrator's save clears the worker fields
+
+An administrator saved a person whose `uams_worker_query` was off, and `uams_worker_subtype`, `uams_employee_subtype` and `uams_workday_id` were gone afterwards.
+
+**Fixed in v0.20.0:** the hidden fields keep their stored values.
+
+### A password-protected person without a profile page is not listed
+
+The People block and the people group page left out a person who was password protected, although the person had no profile page for the password to protect.
+
+**Fixed in v0.20.0:** the person is listed. A person with a profile page and a password is still left out.
+
+### A refused save answers with a server error
+
+A save the [people editing scope](Control-Panel-tools.md#people-editing-scope) refused answered with HTTP 500, and the refusal was reported as a fault.
+
+**Fixed in v0.19.0:** the answer is a 403 with the same message.
+
+### A contact card link leads to a 404
+
+A profile showed the contact card link although the card could not be downloaded.
+
+**Fixed in v0.17.1:** the page and the download use the same check, so the link shows only when the download works.

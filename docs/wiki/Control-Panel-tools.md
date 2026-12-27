@@ -1,4 +1,4 @@
-What the add-on adds to the Control Panel: the merge screen, two dashboard widgets, the people editing scope and the locks on Workday-managed fields.
+What the add-on adds to the Control Panel: the merge screen, three dashboard widgets, the people editing scope and the locks on Workday-managed fields.
 
 ## Permissions
 
@@ -126,5 +126,7 @@ The index takes `filter` (`unreviewed`, the default, `approved`, `dismissed` or 
 ## Update scripts
 
 `CarryTraineeTypeOver` runs with `php please updates:run` (which `statamic:up` calls). It copies the old `resident_query` and `fellow_query` answers on every people entry into `trainee_type`, saving without firing events. It is safe to run again.
+
+`MoveProfilePageQueryToVisibilityLevel` runs after an update too. It moves the old `profile_page_query` answer into `visibility_level` on every people entry that still holds it, without firing events, and is safe to run again. The mapping is on [Lenses](Lenses.md).
 
 `AnswerCredentialsQuery` runs after an update. It answers Yes to `credentials_query` on every people entry that holds credentials and has no answer, so the Control Panel keeps showing them. An entry with no credentials stays unanswered. Run `php please updates:run 0.28.1 --package=uams-web/aether-people` after an import that writes `credentials` without the answer. The command needs a version, and any version runs this script. It is safe to run again.
