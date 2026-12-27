@@ -31,7 +31,7 @@
 	a literal `false`. Use it for every include_*-with-default check below. #}}
 
 <div class="person-name">
-	{{ if include_phonetic_instructions ??? true }}
+	{{ if ( include_phonetic ??? true ) && ( include_phonetic_instructions ??? true ) }}
 		<div class="alert alert-info small mb-3" role="note">
 			{{ trans key="Phonetic text fields use the International Phonetic Alphabet (IPA)." }}
 		</div>
@@ -47,6 +47,7 @@
 			autocomplete="given-name"
 			:pair_value="value.first_name"
 			:require_text="require_text"
+			:include_phonetic="include_phonetic"
 			:require_phonetic="require_phonetic"
 			:parent_required="parent_required"
 		}}
@@ -79,6 +80,7 @@
 				autocomplete="additional-name"
 				:pair_value="value.middle_name"
 				:require_text="require_text"
+				:include_phonetic="include_phonetic"
 				:require_phonetic="require_phonetic"
 				:parent_required="parent_required"
 				hide_when_flag="no_middle_name"
@@ -115,6 +117,7 @@
 					autocomplete="nickname"
 					:pair_value="value.nickname"
 					:require_text="require_text"
+					:include_phonetic="include_phonetic"
 					:require_phonetic="require_phonetic"
 					:parent_required="parent_required"
 					hide_when_flag="no_nickname"
@@ -133,6 +136,7 @@
 			autocomplete="family-name"
 			:pair_value="value.last_name"
 			:require_text="require_text"
+			:include_phonetic="include_phonetic"
 			:require_phonetic="require_phonetic"
 			:parent_required="parent_required"
 		}}
