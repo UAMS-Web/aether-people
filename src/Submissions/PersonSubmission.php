@@ -15,7 +15,7 @@ final readonly class PersonSubmission
      * @param  string  $by  The id of the user who sent it, or the empty string when not known.
      * @param  string  $at  When it arrived, as an ISO 8601 time.
      * @param  bool  $held  True while it waits to go into a working copy, false once it sits in the open one.
-     * @param  array<string, mixed>  $values  The submitted values, as the entry stores them. Empty once they are in a working copy.
+     * @param  array<string, mixed>  $values  The submitted values, as the entry stores them.
      */
     public function __construct(
         public string $id,
@@ -27,10 +27,12 @@ final readonly class PersonSubmission
     ) {}
 
     /**
-     * The same submission, now in the entry's working copy, which holds the values from here on.
+     * The same submission, now in the entry's working copy.
+     *
+     * It keeps the values, since restoring an old revision writes over the working copy.
      */
     public function placed(): self
     {
-        return new self($this->id, $this->entryId, $this->by, $this->at, false, []);
+        return new self($this->id, $this->entryId, $this->by, $this->at, false, $this->values);
     }
 }

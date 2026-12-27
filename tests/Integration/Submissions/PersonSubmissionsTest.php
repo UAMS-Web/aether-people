@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Sleep;
 use Statamic\Auth\File\User as FileStatamicUser;
 use Statamic\Entries\Entry as EntryItem;
 use Statamic\Events\RevisionSaving;
@@ -109,6 +112,19 @@ function submissionWorkingCopy(string $id): ?Revision
     return $copy === null ? null : mustBe(Revision::class, $copy, 'the working copy');
 }
 
+/**
+ * A stored user with no role and no group.
+ */
+function submissionUser(string $id): FileStatamicUser
+{
+    $user = mustBe(FileStatamicUser::class, User::make(), 'the user');
+    $user->id($id);
+    $user->email($id.'@example.test');
+    $user->save();
+
+    return $user;
+}
+
 function submissionService(): PersonSubmissions
 {
     return mustBe(PersonSubmissions::class, app(PersonSubmissions::class), 'the service');
@@ -128,10 +144,7 @@ it('saves a submission as a working copy and leaves the published entry as it wa
     $this->freezeSecond();
     $entry = submissionEntry('nyota');
     // Statamic names only a user who exists on a working copy it reads back
-    $user = mustBe(FileStatamicUser::class, User::make(), 'the user');
-    $user->id('user-nyota');
-    $user->email('nyota-submissions@example.test');
-    $user->save();
+    submissionUser('user-nyota');
 
     $submission = submissionService()->submit($entry, ['bio' => 'Sent bio', 'nickname' => 'Ny'], 'user-nyota');
 
@@ -146,9 +159,9 @@ it('saves a submission as a working copy and leaves the published entry as it wa
         ->and(submissionFind('nyota')->get('nickname'))->toBeNull()
         ->and(submissionFind('nyota')->published())->toBeTrue()
         ->and(submissionWorkingCopy('nyota')?->fileData())->toMatchArray(['user' => 'user-nyota'])
-        // The working copy holds the values now, so the record does not keep a second copy of them
+        // Kept until the working copy is published or discarded, since restoring an old revision writes over it
         ->and(submissionStored('nyota'))->toEqual([
-            new PersonSubmission($submission->id, 'nyota', 'user-nyota', now()->toIso8601String(), false, []),
+            new PersonSubmission($submission->id, 'nyota', 'user-nyota', now()->toIso8601String(), false, ['bio' => 'Sent bio', 'nickname' => 'Ny']),
         ]);
 });
 
@@ -184,6 +197,60 @@ it('holds a submission whose working copy a listener refuses', function (): void
 
     expect(submissionService()->submit($entry, ['bio' => 'Sent bio'])->held)->toBeTrue()
         ->and(submissionWorkingData('nyota'))->toBeNull();
+});
+
+it('holds a submission by a signed-in person who edits for no organization', function (): void {
+    $entry = submissionEntry('nyota');
+    test()->actingAs(submissionUser('user-nyota'));
+
+    $submission = submissionService()->submit($entry, ['bio' => 'Sent bio'], 'user-nyota');
+
+    expect($submission->held)->toBeTrue()
+        ->and($submission->values)->toBe(['bio' => 'Sent bio'])
+        ->and(submissionStored('nyota'))->toEqual([$submission])
+        ->and(submissionWorkingData('nyota'))->toBeNull();
+});
+
+it('holds a submission that waits too long for another one', function (): void {
+    $entry = submissionEntry('nyota');
+    Sleep::fake(syncWithCarbon: true);
+    $other = Cache::lock('aether-people:submissions:nyota', 3600);
+    $other->get();
+
+    $submission = submissionService()->submit($entry, ['bio' => 'Sent bio']);
+
+    expect($submission->held)->toBeTrue()
+        ->and(submissionStored('nyota'))->toEqual([$submission])
+        ->and(submissionWorkingData('nyota'))->toBeNull();
+
+    // Once the other one is done, the same submission goes in
+    $other->release();
+    expect(submissionService()->bringIn($entry, $submission->id))->toBeTrue();
+});
+
+it('keeps a submission when saving its working copy fails', function (): void {
+    $entry = submissionEntry('nyota');
+    Event::listen(RevisionSaving::class, static fn (): never => throw new RuntimeException('The disk is full.'));
+
+    expect(fn (): PersonSubmission => submissionService()->submit($entry, ['bio' => 'Sent bio']))->toThrow(RuntimeException::class, 'The disk is full.')
+        ->and(submissionStored('nyota'))->toHaveCount(1)
+        ->and(submissionStored('nyota')[0]->held)->toBeTrue()
+        ->and(submissionStored('nyota')[0]->values)->toBe(['bio' => 'Sent bio']);
+});
+
+it('builds the working copy on the entry as it is stored now', function (): void {
+    $stale = clone submissionEntry('nyota');
+    submissionEntry('nyota', data: ['bio' => 'Newer bio']);
+
+    submissionService()->submit($stale, ['nickname' => 'Ny']);
+    expect(submissionWorkingData('nyota'))->toMatchArray(['bio' => 'Newer bio', 'nickname' => 'Ny']);
+});
+
+it('holds a submission to an entry deleted meanwhile', function (): void {
+    $stale = clone submissionEntry('nyota');
+    submissionFind('nyota')->delete();
+
+    expect(submissionService()->submit($stale, ['bio' => 'Sent bio'])->held)->toBeTrue();
 });
 
 it('keeps the Workday-managed fields as stored, with nobody signed in', function (): void {
@@ -288,10 +355,24 @@ it('refuses an id that could name a file elsewhere', function (string $id): void
         })->toThrow(InvalidArgumentException::class, 'plain token');
 })->with(['', '..', '../nyota', 'nyota/01', "nyota\n", 'nyota.json']);
 
-it('throws on a damaged file rather than reading it as no submission', function (): void {
+it('leaves out and logs a damaged file, which stops neither the others nor publishing', function (): void {
+    Exceptions::fake();
     $directory = mustBeString($this->submissionDirectory, 'the test directory').'/submissions/nyota';
     File::ensureDirectoryExists($directory);
     File::put($directory.'/01.json', '{');
 
-    expect(fn (): array => submissionStored('nyota'))->toThrow(JsonException::class);
+    $entry = submissionEntry('nyota');
+    submissionService()->submit($entry, ['bio' => 'Sent bio']);
+    $held = submissionService()->submit($entry, ['bio' => 'Second bio']);
+
+    $entry->publishWorkingCopy();
+
+    expect(submissionStored('nyota'))->toEqual([$held])
+        ->and(File::exists($directory.'/01.json'))->toBeTrue()
+        ->and(submissionService()->bringIn(submissionFind('nyota'), $held->id))->toBeTrue()
+        // Asked for by its id, it is an error and not an unknown submission
+        ->and(fn (): bool => submissionService()->bringIn(submissionFind('nyota'), '01'))->toThrow(JsonException::class);
+
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => str_contains($exception->getMessage(), '01.json cannot be read')
+        && $exception->getPrevious() instanceof JsonException);
 });

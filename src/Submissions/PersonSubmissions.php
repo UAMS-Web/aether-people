@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\Submissions;
 
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Statamic\Entries\Entry;
@@ -17,8 +19,9 @@ use UAMSWeb\Aether\People\Support\WorkdayManagedFields;
  * entry has one working copy, so while one is open a submission is held beside the entry rather
  * than mixed into an editor's work (UAMS-Web/uams-statamic-archive#3127).
  *
- * The caller checks that the person may change this entry, and that the values are valid and limited
- * to the fields it asked about. The Workday-only fields are kept as stored here, whoever is signed in.
+ * The caller of either method checks that the user may act on this entry, and the caller of `submit()`
+ * that the values are valid and limited to the fields it asked about. The Workday-only fields are kept
+ * as stored here, whoever is signed in.
  */
 class PersonSubmissions
 {
@@ -46,12 +49,25 @@ class PersonSubmissions
             values: $values,
         );
 
-        return $this->alone($entry, function () use ($entry, $submission): PersonSubmission {
-            $saved = $this->place($entry, $submission) ? $submission->placed() : $submission;
-            $this->store->put($saved);
+        // Stored before anything that can fail, so that what the person sent is never lost
+        $this->store->put($submission);
 
-            return $saved;
-        });
+        try {
+            return $this->alone($entry, function () use ($entry, $submission): PersonSubmission {
+                if (! $this->place($entry, $submission)) {
+                    return $submission;
+                }
+
+                $placed = $submission->placed();
+                $this->store->put($placed);
+
+                return $placed;
+            });
+        } catch (AuthorizationException|LockTimeoutException) {
+            // The editing scope refuses a working copy by a user who does not edit for the person's
+            // organizations, which most people are not. An editor can still bring the submission in.
+            return $submission;
+        }
     }
 
     /**
@@ -62,6 +78,7 @@ class PersonSubmissions
      * @return bool False when it stays held, because the entry cannot take a working copy yet.
      *
      * @throws \InvalidArgumentException When the entry holds no such submission.
+     * @throws AuthorizationException When the signed-in user does not edit for the person's organizations.
      */
     public function bringIn(Entry $entry, string $submissionId): bool
     {
@@ -100,7 +117,10 @@ class PersonSubmissions
      */
     private function place(Entry $entry, PersonSubmission $submission): bool
     {
-        if (! $this->takesWorkingCopy($entry)) {
+        // Read again, since an editor may have published it while this waited for the lock
+        $entry = $entry->fresh();
+
+        if (! $entry instanceof Entry || ! $this->takesWorkingCopy($entry)) {
             return false;
         }
 

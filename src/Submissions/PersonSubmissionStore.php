@@ -27,14 +27,18 @@ class PersonSubmissionStore
      */
     public function put(PersonSubmission $submission): void
     {
-        $path = $this->entryDirectory($submission->entryId).'/'.self::token($submission->id).'.json';
+        $path = $this->path($submission->entryId, $submission->id);
 
         File::ensureDirectoryExists(\dirname($path));
-        File::put($path, json_encode($submission, JSON_THROW_ON_ERROR));
+        // Written whole or not at all, so a read at the same moment never sees half a file
+        File::replace($path, json_encode($submission, JSON_THROW_ON_ERROR));
     }
 
     /**
      * An entry's submissions, oldest first.
+     *
+     * A file that cannot be read is logged and left out, so that it blocks neither the others nor the
+     * publishing of the entry. It stays on disk.
      *
      * @param  string  $entryId  The entry they are for.
      * @return list<PersonSubmission>
@@ -45,7 +49,17 @@ class PersonSubmissionStore
         /** @var list<string> $paths */
         $paths = File::glob($this->entryDirectory($entryId).'/*.json');
 
-        return array_map(self::read(...), $paths);
+        $submissions = [];
+
+        foreach ($paths as $path) {
+            try {
+                $submissions[] = self::read($path);
+            } catch (\JsonException $exception) {
+                report(new \RuntimeException("The submission file {$path} cannot be read.", previous: $exception));
+            }
+        }
+
+        return $submissions;
     }
 
     /**
@@ -56,10 +70,15 @@ class PersonSubmissionStore
      */
     public function held(string $entryId, string $submissionId): ?PersonSubmission
     {
-        return array_find(
-            $this->forEntry($entryId),
-            static fn (PersonSubmission $submission): bool => $submission->held && $submission->id === $submissionId,
-        );
+        $path = $this->path($entryId, $submissionId);
+
+        if (! File::exists($path)) {
+            return null;
+        }
+
+        $submission = self::read($path);
+
+        return $submission->held ? $submission : null;
     }
 
     /**
@@ -71,7 +90,7 @@ class PersonSubmissionStore
     {
         foreach ($this->forEntry($entryId) as $submission) {
             if (! $submission->held) {
-                File::delete($this->entryDirectory($entryId).'/'.$submission->id.'.json');
+                File::delete($this->path($entryId, $submission->id));
             }
         }
     }
@@ -87,7 +106,9 @@ class PersonSubmissionStore
     }
 
     /**
-     * Read one submission's file. A damaged file throws, so that it is never taken for no submission.
+     * Read one submission's file.
+     *
+     * @throws \JsonException When the file is damaged
      */
     private static function read(string $path): PersonSubmission
     {
@@ -95,6 +116,14 @@ class PersonSubmissionStore
         $stored = json_decode(File::get($path), true, flags: JSON_THROW_ON_ERROR);
 
         return new PersonSubmission(...$stored);
+    }
+
+    /**
+     * The file holding one submission.
+     */
+    private function path(string $entryId, string $submissionId): string
+    {
+        return $this->entryDirectory($entryId).'/'.self::token($submissionId).'.json';
     }
 
     /**
