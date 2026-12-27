@@ -54,7 +54,7 @@ The blueprint `person` has these tabs:
 
 | Fieldset | Purpose |
 | --- | --- |
-| `uamsweb_common_people_name` | Legal name, nickname, name pronunciation, preferred display format and credentials. |
+| `uamsweb_common_people_name` | Legal name, nickname, name pronunciation, preferred display format and credentials. `credentials_query` ("Does this person hold any credentials?") starts unset and must be answered before the entry saves; `credentials` shows, and is required, only when the answer is Yes. |
 | `uamsweb_common_people` | Alternate names, gender, pronouns, work location, language, job titles and awards. |
 | `uamsweb_common_people_background` | Education, training, certifications and development activities. |
 | `uamsweb_common_people_background_certification`, `..._certification_board`, `..._certification_general` | The fields of one certification. |

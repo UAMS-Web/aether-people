@@ -65,7 +65,22 @@ fields:
       instructions: 'Choose how the name should be displayed.'
       localizable: false
   -
+    handle: credentials_query
+    field: aether-shared::uamsweb_common.true_false
+    config:
+      display: 'Does this person hold any credentials?'
+      instructions: 'Answer No only when the person holds none. Until it is answered, nobody can tell "none" from "not asked yet".'
+      localizable: false
+      validate:
+        - required
+        - sometimes
+  -
     handle: credentials
     field: aether-people::uamsweb_common_people.credentials
     config:
       localizable: false
+      validate:
+        - required
+        - sometimes
+      if:
+        credentials_query: 'equals true'

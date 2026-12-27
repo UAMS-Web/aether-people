@@ -122,6 +122,8 @@ Reviews are kept apart from the entries, one JSON file per person under `storage
 
 The index takes `filter` (`unreviewed`, the default, `approved`, `dismissed` or `all`) and `sort` (`value`, the default, `person` or `count`). The review endpoint takes `entry`, `row`, `field` and `status` (`approved`, `dismissed` or `clear`), and records the value the entry holds when the request arrives.
 
-## Update script
+## Update scripts
 
 `CarryTraineeTypeOver` runs with `php please updates:run` (which `statamic:up` calls). It copies the old `resident_query` and `fellow_query` answers on every people entry into `trainee_type`, saving without firing events. It is safe to run again.
+
+`AnswerCredentialsQuery` runs the same way. It answers Yes to `credentials_query` on every people entry that holds credentials and has no answer, so the Control Panel keeps showing them. An entry with no credentials stays unanswered. Run `php please updates:run` again after an import that writes `credentials` without the answer.
