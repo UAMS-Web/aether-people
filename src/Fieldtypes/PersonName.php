@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fieldtype;
 use UAMSWeb\Aether\People\Rules\PersonNameDisplayFormatRule;
+use UAMSWeb\Aether\People\Support\FormFieldError;
 use UAMSWeb\Aether\People\Support\PersonNameDisplayFormats;
 
 /**
@@ -189,6 +190,7 @@ class PersonName extends Fieldtype
                     $startingValue
                 )
             ),
+            ...FormFieldError::viewData($this->field()),
         ];
     }
 
