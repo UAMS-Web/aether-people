@@ -98,3 +98,18 @@ it('returns leadership only from the bound lookup, and the fuller roster from re
         ->and($peopleResult)->toBe($people)
         ->and($peopleResult)->toHaveCount(2);
 });
+
+it("answers hasPerson() with the roster computeds' answer, without the roster", function (bool $member): void {
+    $organization = mustBe(Entry::class, Mockery::mock(Entry::class), 'the mocked organization');
+
+    $computed = Mockery::mock(DepartmentHubPeopleComputedValues::class);
+    $computed->shouldReceive('hasPerson')->once()->with($organization, 'p1')->andReturn($member);
+    $computed->shouldNotReceive('resolvePeople');
+
+    $roster = new DepartmentHubPeopleRoster(
+        mustBe(DepartmentHubResolver::class, Mockery::mock(DepartmentHubResolver::class), 'the mocked hub resolver'),
+        mustBe(DepartmentHubPeopleComputedValues::class, $computed, 'the mocked roster computeds'),
+    );
+
+    expect($roster->hasPerson($organization, 'p1'))->toBe($member);
+})->with([true, false]);

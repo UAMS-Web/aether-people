@@ -555,3 +555,40 @@ it('ignores a role row that is switched off, and reads the rows after it (UAMS-W
         ->and($report['academic_leadership_role']['rows'])->toBe(1)
         ->and($report['faculty_role_title']['rows'])->toBe(1);
 });
+
+it('answers for one person exactly as the roster does (UAMS-Web/aether-people#505)', function (): void {
+    $org = deptOrg('org-member', 'department_academic');
+    $faculty = [['type' => 'faculty_role_title', 'department' => 'org-member']];
+
+    deptPerson('member', $faculty);
+    deptPerson('draft', $faculty, published: false);
+    deptPerson('elsewhere', [['type' => 'faculty_role_title', 'department' => 'org-other']]);
+    deptPerson('switched-off', [['type' => 'faculty_role_title', 'department' => 'org-member', 'enabled' => false]]);
+    deptPerson('editors-only', $faculty);
+    deptPerson('withheld', $faculty);
+
+    foreach (['editors-only' => ['editors_only', true], 'withheld' => ['visibility_level', 'withheld']] as $id => [$field, $value]) {
+        mustBe(EntryObject::class, Entry::find($id), 'the saved person')->set($field, $value)->saveQuietly();
+    }
+
+    $roster = deptPeopleIds(deptPeopleSvc()->resolvePeople($org));
+    $asked = array_values(array_filter(
+        ['member', 'draft', 'elsewhere', 'switched-off', 'editors-only', 'withheld', 'nobody'],
+        fn (string $id): bool => deptPeopleSvc()->hasPerson($org, $id),
+    ));
+
+    expect($asked)->toBe(['member'])
+        ->and($asked)->toBe($roster);
+});
+
+it('answers for each person apart, and for none in an unmapped organization', function (): void {
+    $org = deptOrg('org-apart', 'department_academic');
+    deptPerson('in', [['type' => 'faculty_role_title', 'department' => 'org-apart']]);
+    deptPerson('out', []);
+
+    // The answers of one request are kept, so one person's answer must not stand in for another's or the roster's
+    expect(deptPeopleSvc()->hasPerson($org, 'out'))->toBeFalse()
+        ->and(deptPeopleSvc()->hasPerson($org, 'in'))->toBeTrue()
+        ->and(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['in'])
+        ->and(deptPeopleSvc()->hasPerson(deptOrg('org-unmapped', 'no_such_role'), 'in'))->toBeFalse();
+});

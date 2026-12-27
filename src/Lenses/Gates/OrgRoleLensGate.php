@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\People\Lenses\Gates;
 
 use Statamic\Entries\Entry;
 use Statamic\Sites\Site;
+use UAMSWeb\Aether\People\Contracts\DepartmentHubMembership;
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Lenses\LensGate;
 
@@ -62,6 +63,11 @@ abstract class OrgRoleLensGate implements LensGate
 
         if (! \is_string($personId) || $personId === '') {
             return false;
+        }
+
+        // Ask about this one person where the roster can, since building it loads every person
+        if ($this->hubs instanceof DepartmentHubMembership) {
+            return $this->hubs->hasPerson($organization, $personId);
         }
 
         // Membership in the org's derived roster (leadership + mapped members).
