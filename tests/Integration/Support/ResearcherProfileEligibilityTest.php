@@ -132,3 +132,14 @@ it('ignores a non-string signal handle even when that key is non-empty', functio
         ]),
     ))->toBeFalse();
 });
+
+it('qualifies a person by research-interest rows only while one is switched on (UAMS-Web/aether-people#502)', function (array $rows, bool $qualifies): void {
+    $person = researcherEntry(['research_interests' => $rows]);
+
+    expect(app(ResearcherProfileEligibility::class)->qualifies($person))->toBe($qualifies);
+})->with([
+    'every row off' => [[['type' => 'free_text', 'enabled' => false], ['type' => 'free_text', 'enabled' => false]], false],
+    'one row on' => [[['type' => 'free_text', 'enabled' => false], ['type' => 'free_text', 'enabled' => true]], true],
+    'a row with no switch' => [[['type' => 'free_text']], true],
+    'a plain list of values' => [['cardiology'], true],
+]);

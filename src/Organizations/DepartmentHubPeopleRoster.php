@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\People\Organizations;
 use Statamic\Entries\Entry;
 use Statamic\Entries\EntryCollection;
 use UAMSWeb\Aether\People\ComputedFields\DepartmentHub\DepartmentHubPeopleComputedValues;
+use UAMSWeb\Aether\People\Contracts\DepartmentHubMembership;
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
 
@@ -22,7 +23,7 @@ use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
  * It is also the implementation of `aether-shared`'s `DepartmentHubPeopleLookup`, which the add-on binds
  * to it (UAMS-Web/aether-people#213).
  */
-final readonly class DepartmentHubPeopleRoster implements DepartmentHubPeopleLookup, DepartmentHubRoster
+final readonly class DepartmentHubPeopleRoster implements DepartmentHubMembership, DepartmentHubPeopleLookup, DepartmentHubRoster
 {
     /**
      * Create the roster over the site's hub resolver and roster computeds.
@@ -57,6 +58,18 @@ final readonly class DepartmentHubPeopleRoster implements DepartmentHubPeopleLoo
     public function resolvePeople(Entry $organization): EntryCollection
     {
         return $this->roster->resolvePeople($organization);
+    }
+
+    /**
+     * Whether a person is in the roster `resolvePeople()` returns, read without building it.
+     *
+     * @param  Entry  $organization  The organization returned by `organization()`.
+     * @param  string  $personId  The id of the `people` entry.
+     */
+    #[\Override]
+    public function hasPerson(Entry $organization, string $personId): bool
+    {
+        return $this->roster->hasPerson($organization, $personId);
     }
 
     /**

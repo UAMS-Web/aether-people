@@ -6,7 +6,9 @@ use Illuminate\Support\Facades\View;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
+use Statamic\Facades\Site;
 use Statamic\Query\Scopes\Scope;
+use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\SanitizeUrlStandIn;
 
 /**
  * Who the people group archive and the People page-builder block list. Both are public, so a person
@@ -140,3 +142,41 @@ it('links a person on the group page only at the Full level (UAMS-Web/aether-peo
     'full' => ['full', true],
     'listed' => ['listed', false],
 ]);
+
+it('lists people in the block on a page of another site (UAMS-Web/aether-people#503)', function (string $site): void {
+    config(['statamic.system.multisite' => true, 'statamic.editions.pro' => true]);
+    Site::setSites([
+        'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => '/'],
+        'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => '/health/'],
+    ]);
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    groupedPerson('uhura', ['title' => 'Nyota Uhura']);
+    groupedPerson('spock', ['title' => 'Mister Spock', 'editors_only' => true]);
+    Site::setCurrent($site);
+
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/components/_uamsweb_people.antlers.html', [
+        'id' => 'page', 'title' => 'A page', 'order_by' => 'title',
+    ])->render();
+
+    expect(substr_count($html, 'Uhura'))->toBeGreaterThan(0)
+        ->and($html)->not->toContain('Spock');
+})->with(['default', 'health']);
+
+it('links a person in the block at the domain of the site that holds them (UAMS-Web/aether-people#503)', function (string $site): void {
+    config(['statamic.system.multisite' => true, 'statamic.editions.pro' => true]);
+    Site::setSites([
+        'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => 'https://main.example.test/'],
+        'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => 'https://health.example.test/'],
+    ]);
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    app('statamic.modifiers')->put('sanitize_url', SanitizeUrlStandIn::class);
+    groupedPerson('uhura', ['title' => 'Nyota Uhura']);
+    Site::setCurrent($site);
+
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/components/_uamsweb_people.antlers.html', [
+        'id' => 'page', 'title' => 'A page', 'order_by' => 'title',
+        'block' => ['entry_link_query' => true, 'entry_link_url' => 'default', 'entry_link_target' => false],
+    ])->render();
+
+    expect($html)->toContain('href="https://main.example.test/people/uhura"');
+})->with(['default', 'health']);

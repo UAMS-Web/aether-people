@@ -51,10 +51,12 @@
 							{{ else }}
 								{{ $job_title_name = title }}
 							{{ /if }}
+							{{# An organization with a Schema Object has no name of its own (UAMS-Web/aether-people#504). #}}
+							{{ $job_title_department = department.schema_object.name ?? department.name }}
 							{{
 								partial:people/components/job_title
 								:job_title_name="$job_title_name"
-								:job_title_department="department.name"
+								:job_title_department="$job_title_department"
 							}}
 						{{ /job_title }}
 					{{ elseif job_title }}

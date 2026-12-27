@@ -31,16 +31,18 @@
 		{{ if block:entry_link_query && $person_level == 'full' }}
 			{{# If the block is configured to include single profile URLs and the person has one #}}
 
-			{{# Get the Destination URL. The default arm links to the person's own profile page (`url`),
-			   which is unset below Full because PersonEntry::route() returns null there. An explicit
-			   profile-type override still wins. #}}
+			{{# Get the Destination URL. The default arm links to the person's own profile page, which
+			   is unset below Full because PersonEntry::route() returns null there. It takes `permalink`,
+			   because `url` drops the domain and the person may be on another site than this page
+			   (UAMS-Web/aether-people#503). An explicit profile-type override still wins. #}}
 
+				{{ $person_url = permalink ?? url }}
 				{{ $item_heading_link_url = switch(
 					(block:entry_link_url == 'clinical_profile') => clinical_profile_url,
 					(block:entry_link_url == 'academic_profile') => academic_profile_url,
 					(block:entry_link_url == 'research_profile') => research_profile_url,
 					(block:entry_link_url == 'video') => clinical_video_url,
-					() => url
+					() => $person_url
 				) }}
 
 			{{# Construct the Item Heading #}}
@@ -114,7 +116,8 @@
 							{{ /if }}
 							{{ if $position_title }}
 								{{ $position_name = $position_title | strip_tags | trim | title }}
-								{{ $position_department = department.name | strip_tags | trim | title }}
+								{{# An organization with a Schema Object has no name of its own (UAMS-Web/aether-people#504). #}}
+								{{ $position_department = ( department.schema_object.name ?? department.name ) | strip_tags | trim | title }}
 								{{ if $position_department }}
 									<p class="uamspeople-single-position"><span itemprop="https://schema.org/jobTitle">{{ $position_name }}</span> &mdash; {{ $position_department | widont }}</p>
 								{{ else }}
