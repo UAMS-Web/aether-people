@@ -145,3 +145,18 @@ it('prints the telephone lines of an institutional profile as text', function ()
         ->toContain('<dd>Fax&lt;b&gt;x&lt;/b&gt;</dd>')
         ->not->toContain('<b>');
 });
+
+it('names the department by its Schema Object, else by its own name (UAMS-Web/aether-people#504)', function (array $department, string $expected): void {
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/page_builder/_uamsweb_block_people_item.antlers.html', [
+        'title' => 'Leonard McCoy',
+        'job_title' => [['title' => 'Chair', 'department' => $department]],
+        'display_detail' => [['key' => 'position']],
+        'block' => ['entry_link_query' => false],
+    ])->render();
+
+    // The last two words are joined with a non-breaking space
+    expect(str_replace(["\u{00A0}", '&nbsp;'], ' ', $html))->toContain('Chair</span> &mdash; '.$expected.'</p>');
+})->with([
+    'a Schema Object' => [['name' => null, 'schema_object' => ['name' => 'Starfleet Medical']], 'Starfleet Medical'],
+    'a name of its own' => [['name' => 'Department of Surgery', 'schema_object' => null], 'Department Of Surgery'],
+]);
