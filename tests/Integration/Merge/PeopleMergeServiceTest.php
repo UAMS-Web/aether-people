@@ -301,6 +301,34 @@ it('commits a merge: survivor identity preserved, selection applied, refs re-poi
     expect(Entry::find('lose'))->toBeNull();
 });
 
+/**
+ * @param  array<string, mixed>  $survivor  The survivor's data.
+ * @param  array<string, mixed>  $loser  The retired person's data.
+ */
+it('answers yes to the credentials question when the merged person holds credentials', function (array $survivor, array $loser): void {
+    pmMakePerson('surv', 'survivor', $survivor);
+    pmMakePerson('lose', 'loser', $loser);
+
+    pmService()->merge(['surv', 'lose'], 'surv', []);
+
+    expect(pmData('surv'))->toMatchArray(['credentials' => ['md'], 'credentials_query' => true]);
+})->with([
+    'no on the survivor, credentials on the other' => [['credentials_query' => false], ['credentials_query' => true, 'credentials' => ['md']]],
+    'credentials on the survivor, no on the other' => [['credentials' => ['md']], ['credentials_query' => false]],
+    'credentials and no answer at all' => [['credentials' => ['md']], ['bio' => 'B']],
+]);
+
+it('keeps the answer of no when the merged person holds no credentials', function (): void {
+    pmMakePerson('surv', 'survivor', ['credentials_query' => false]);
+    pmMakePerson('lose', 'loser', ['credentials_query' => true, 'credentials' => ['md']]);
+
+    // Take the credentials from the survivor, which has none
+    pmService()->merge(['surv', 'lose'], 'surv', ['credentials' => 'surv']);
+
+    expect(pmData('surv'))->toHaveKey('credentials_query', false)
+        ->and(pmData('surv'))->not->toHaveKey('credentials');
+});
+
 it('creates a redirect from the retired URL to the survivor URL', function (): void {
     pmMakePerson('surv', 'jane-smith', ['bio' => 'A']);
     pmMakePerson('lose', 'jane-smith-2', ['bio' => 'B']);

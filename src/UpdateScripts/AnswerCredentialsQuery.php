@@ -19,9 +19,11 @@ use UAMSWeb\Aether\People\Support\PeopleCollection;
  * credentials were stored before the question existed would show none there. An entry with no credentials
  * stays unanswered, because an empty value does not say that the person holds none.
  *
- * Statamic finds the script in this folder by itself and runs it with `php please updates:run`, which
- * `statamic:up` also calls after an update. It is safe to run again: an entry with an answer is left as it
- * is. The entries are saved without events, because the answer changes nothing a listener refreshes.
+ * Statamic finds the script in this folder by itself and runs it after an update of this package. To run
+ * it by hand, use `php please updates:run 0.28.1 --package=uams-web/aether-people`: the command
+ * needs a version to update from, and any version runs this script. It is safe to run again: an entry with
+ * an answer is left as it is. The entries are saved without events, because the answer changes nothing a
+ * listener refreshes.
  */
 final class AnswerCredentialsQuery extends UpdateScript
 {
@@ -54,6 +56,7 @@ final class AnswerCredentialsQuery extends UpdateScript
 
         foreach ($entries as $entry) {
             // An entry query returns only entries; the guard is for the static analysis.
+            // owner: @joshdaugherty, review: 2027-01-22
             // @pest-mutate-ignore: InstanceOfToTrue, ContinueToBreak
             if (! $entry instanceof Entry) {
                 continue;
