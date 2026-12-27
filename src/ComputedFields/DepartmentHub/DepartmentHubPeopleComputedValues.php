@@ -214,6 +214,7 @@ class DepartmentHubPeopleComputedValues
             return EntryCollection::make();
         }
 
+        // The key ends in the one person's id, or in nothing for everyone.
         // Swapping the two labels keeps the two reads on distinct keys, so the
         // memo returns the same collections either way.
         // @pest-mutate-ignore: TernaryNegated
@@ -222,7 +223,7 @@ class DepartmentHubPeopleComputedValues
             $orgId,
             $role,
             $leadershipOnly ? 'leadership' : 'people',
-            $personId ?? ''
+            $personId
         );
 
         /** @var EntryCollection<int, Entry> $result */
