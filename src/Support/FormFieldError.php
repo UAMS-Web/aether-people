@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\Support;
 
 use Illuminate\Support\ViewErrorBag;
+use Statamic\Contracts\Forms\Form;
 use Statamic\Fields\Field;
 
 /**
@@ -29,7 +30,7 @@ final class FormFieldError
         $form = $field?->form();
         $errors = session('errors');
 
-        if ($form === null || ! $errors instanceof ViewErrorBag) {
+        if (! $form instanceof Form || ! $errors instanceof ViewErrorBag) {
             return [];
         }
 

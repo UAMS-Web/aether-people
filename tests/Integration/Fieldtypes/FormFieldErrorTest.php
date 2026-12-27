@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Statamic\Facades\Form;
@@ -31,7 +32,7 @@ covers(FormFieldError::class, PersonName::class, TextPhoneticPair::class);
  */
 function formFieldErrorViewData(string $type, array $messages, string $bag = 'form.contact', bool $inForm = true): array
 {
-    request()->setLaravelSession(session()->driver());
+    request()->setLaravelSession(mustBe(Session::class, session()->driver(), 'the session'));
     session()->put('errors', new ViewErrorBag()->put($bag, new MessageBag($messages)));
 
     $field = new Field('pronounced', ['type' => $type]);
@@ -68,13 +69,13 @@ it('leaves a message under the handle of the field as it is', function (string $
     expect(formFieldErrorViewData($type, ['pronounced.text' => ['A part.'], 'pronounced' => ['The field.']])['error'])->toBe('The field.');
 })->with(['text_phonetic_pair', 'person_name']);
 
-it('gives no message where the field has none', /** @param array<string, list<string>> $messages */ function (string $type, array $messages, string $bag, bool $inForm): void {
-    expect(formFieldErrorViewData($type, $messages, $bag, $inForm)['error'])->toBeNull();
+it('gives no message where the field has none', function (string $type, ?string $key, string $bag, bool $inForm): void {
+    expect(formFieldErrorViewData($type, $key === null ? [] : [$key => ['A message.']], $bag, $inForm)['error'])->toBeNull();
 })->with(['text_phonetic_pair', 'person_name'])->with([
-    'no message at all' => [[], 'form.contact', true],
-    'another field, whose handle starts the same' => [['pronounced_other.text' => ['Another field.']], 'form.contact', true],
-    'another form' => [['pronounced.text' => ['Another form.']], 'form.other', true],
-    'a field outside a form' => [['pronounced.text' => ['No form.']], 'form.contact', false],
+    'no message at all' => [null, 'form.contact', true],
+    'another field, whose handle starts the same' => ['pronounced_other.text', 'form.contact', true],
+    'another form' => ['pronounced.text', 'form.other', true],
+    'a field outside a form' => ['pronounced.text', 'form.contact', false],
 ]);
 
 it('adds nothing before a form was submitted', function (): void {
@@ -88,7 +89,9 @@ it('adds nothing before a form was submitted', function (): void {
 
 it('marks both inputs of the phonetic pair and names the message', function (): void {
     $data = formFieldErrorViewData('text_phonetic_pair', ['pronounced.text' => ['This part is required.']]);
-    $html = view('statamic::forms.fields.text_phonetic_pair', mustBeStringKeyed($data, 'view data'))->render();
+    /** @var view-string $view */
+    $view = 'statamic::forms.fields.text_phonetic_pair';
+    $html = view($view, mustBeStringKeyed($data, 'view data'))->render();
 
     expect(substr_count($html, 'aria-invalid="true"'))->toBe(2)
         ->and($html)->toContain('aria-describedby="'.mustBeString($data['id'], 'id').'-error"');

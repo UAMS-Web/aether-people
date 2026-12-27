@@ -74,15 +74,14 @@ it('renders a text and a phonetic input under the field handle', function (): vo
         ->and(textPhoneticPairFormViewLabel($html, 'contact_pronounced-phonetic'))->toBe('Name (IPA)');
 });
 
-it('labels each input with default words when the blueprint sets no label', function (array $config): void {
-    $html = textPhoneticPairFormViewRender($config);
+it('labels each input with default words when the blueprint sets no label or an empty one', function (): void {
+    foreach ([[], ['text_label' => '', 'phonetic_label' => '']] as $config) {
+        $html = textPhoneticPairFormViewRender($config);
 
-    expect(textPhoneticPairFormViewLabel($html, 'contact_pronounced-text'))->toBe('Text')
-        ->and(textPhoneticPairFormViewLabel($html, 'contact_pronounced-phonetic'))->toBe('Phonetic text');
-})->with([
-    'not set' => [[]],
-    'empty' => [['text_label' => '', 'phonetic_label' => '']],
-]);
+        expect(textPhoneticPairFormViewLabel($html, 'contact_pronounced-text'))->toBe('Text')
+            ->and(textPhoneticPairFormViewLabel($html, 'contact_pronounced-phonetic'))->toBe('Phonetic text');
+    }
+});
 
 it('gives only the input without a label the default words', function (): void {
     $html = textPhoneticPairFormViewRender(['text_label' => 'Name']);
