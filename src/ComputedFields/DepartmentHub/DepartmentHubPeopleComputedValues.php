@@ -135,7 +135,7 @@ class DepartmentHubPeopleComputedValues
             }
 
             foreach ($rows as $row) {
-                if (! \is_array($row)) {
+                if (! \is_array($row) || ($row['enabled'] ?? true) === false) {
                     continue;
                 }
 
@@ -293,6 +293,12 @@ class DepartmentHubPeopleComputedValues
 
         foreach ($rows as $row) {
             if (! \is_array($row)) {
+                continue;
+            }
+
+            // A row switched off with "Included in output" is not shown on the person, so it links nobody
+            // here either (UAMS-Web/aether-people#502)
+            if (($row['enabled'] ?? true) === false) {
                 continue;
             }
 

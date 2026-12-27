@@ -163,7 +163,8 @@ final class RedirectsGlobalWriter implements MergeRedirectWriter
      *
      * Indexes the existing sources so repeated or overlapping merges (e.g. a new duplicate reusing a
      * freed slug) never append a second row for a path that already redirects on this site, which keeps
-     * the global from bloating.
+     * the global from bloating. A row that is turned off redirects nothing, so it does not count
+     * (UAMS-Web/aether-people#501).
      *
      * @param  list<array{site: string, source: string, target: string, response: string}>  $rows
      * @return list<array{site: string, source: string, target: string, response: string}>
@@ -175,6 +176,11 @@ final class RedirectsGlobalWriter implements MergeRedirectWriter
 
         $existingSources = [];
         foreach ($redirects as $existing) {
+            // `aether-redirects` skips a row whose `enabled` is false, and serves one with no such value
+            if (\is_array($existing) && ! ($existing['enabled'] ?? true)) {
+                continue;
+            }
+
             if (\is_array($existing) && isset($existing['source']) && \is_string($existing['source'])) {
                 // isset() is true for a stored false too, so the flag is never read.
                 // @pest-mutate-ignore: TrueToFalse

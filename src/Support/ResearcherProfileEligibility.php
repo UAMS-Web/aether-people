@@ -56,9 +56,10 @@ final class ResearcherProfileEligibility
             return false;
         }
 
-        // An empty array (e.g. no research-interest terms) is empty.
+        // An empty array (e.g. no research-interest terms) is empty, and so is one that holds only rows
+        // switched off with "Included in output" (UAMS-Web/aether-people#502).
         if (\is_array($value)) {
-            return $value !== [];
+            return array_any($value, static fn (mixed $row): bool => ! \is_array($row) || ($row['enabled'] ?? true) !== false);
         }
 
         // An empty Laravel collection is empty.

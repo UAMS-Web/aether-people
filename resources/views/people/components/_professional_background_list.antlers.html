@@ -19,7 +19,7 @@
 					{{ $item_date_prepend = null }}
 
 					{{ if variant == "education" }}
-						{{ $item_heading = activity.full_name }}
+						{{ $item_heading = activity.full_name ?? activity.label }}{{# A secondary row stores an option, which has a label and no full name (UAMS-Web/aether-people#504). #}}
 						{{ $item_subtitle = ( ( specialty.title | title ) ?? ( specialty | normalize_list | pluck('title') | sentence_list | title ) ) }}
 						{{ unless $item_subtitle }}{{ $item_subtitle = field_of_study_free_text }}{{ /unless }}{{# A row with no term shows its free-text field of study (UAMS-Web/aether-people#428). #}}
 						{{ if organization }}

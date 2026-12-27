@@ -538,3 +538,20 @@ it('leaves a person below the Listed visibility level out of both rosters, and k
     expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['full-chair', 'listed-chair'])
         ->and(deptPeopleIds(deptPeopleSvc()->resolveLeadership($org)))->toBe(['full-chair', 'listed-chair']);
 });
+
+it('ignores a role row that is switched off, and reads the rows after it (UAMS-Web/aether-people#502)', function (): void {
+    $org = deptOrg('org-anesthesiology', 'department_academic');
+    $chair = ['type' => 'academic_leadership_role', 'department' => ['org-anesthesiology']];
+    $faculty = ['type' => 'faculty_role_title', 'department' => ['org-anesthesiology']];
+
+    deptPerson('former-chair', [[...$chair, 'enabled' => false]]);
+    deptPerson('now-faculty', [[...$chair, 'enabled' => false], $faculty]);
+    deptPerson('chair', [[...$chair, 'enabled' => true]]);
+
+    $report = deptPeopleSvc()->auditRoleLinkCompleteness();
+
+    expect(deptPeopleIds(deptPeopleSvc()->resolvePeople($org)))->toBe(['chair', 'now-faculty'])
+        ->and(deptPeopleIds(deptPeopleSvc()->resolveLeadership($org)))->toBe(['chair'])
+        ->and($report['academic_leadership_role']['rows'])->toBe(1)
+        ->and($report['faculty_role_title']['rows'])->toBe(1);
+});

@@ -38,8 +38,11 @@
 	{{# `people_groups` is a structured collection, not a taxonomy (UAMS-Web/uams-statamic-archive#1863), so the
 		group filter is an entries-reference lookup via the `people_in_groups`
 		scope rather than a `:taxonomy:` parameter. `$group_field` is already the
-		raw id (or list of ids) - the `| raw` above keeps it out of augmented form. #}}
-	{{ collection:people query_scope="people_in_groups" :groups="$group_field" as="items" :sort="$people_sort" }}
+		raw id (or list of ids) - the `| raw` above keeps it out of augmented form.
+		People are stored once, on the canonical site, so the query spans the sites: without
+		`site`, the tag asks only for the current one and other sites list nobody
+		(UAMS-Web/aether-people#503). #}}
+	{{ collection:people site="*" query_scope="people_in_groups" :groups="$group_field" as="items" :sort="$people_sort" }}
 		<div class="{{ $people_wrapper_class }}">
 			<div class="uamspeople">
 				<div class="ps-theme-white-card-style">

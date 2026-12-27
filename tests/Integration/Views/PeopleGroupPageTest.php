@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\View;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
+use Statamic\Facades\Site;
 use Statamic\Query\Scopes\Scope;
 
 /**
@@ -140,3 +141,22 @@ it('links a person on the group page only at the Full level (UAMS-Web/aether-peo
     'full' => ['full', true],
     'listed' => ['listed', false],
 ]);
+
+it('lists people in the block on a page of another site (UAMS-Web/aether-people#503)', function (string $site): void {
+    config(['statamic.system.multisite' => true, 'statamic.editions.pro' => true]);
+    Site::setSites([
+        'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => '/'],
+        'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => '/health/'],
+    ]);
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    groupedPerson('uhura', ['title' => 'Nyota Uhura']);
+    groupedPerson('spock', ['title' => 'Mister Spock', 'editors_only' => true]);
+    Site::setCurrent($site);
+
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/components/_uamsweb_people.antlers.html', [
+        'id' => 'page', 'title' => 'A page', 'order_by' => 'title',
+    ])->render();
+
+    expect(substr_count($html, 'Uhura'))->toBeGreaterThan(0)
+        ->and($html)->not->toContain('Spock');
+})->with(['default', 'health']);
