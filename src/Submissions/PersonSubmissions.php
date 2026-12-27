@@ -155,8 +155,13 @@ class PersonSubmissions
     private function alone(Entry $entry, \Closure $change): mixed
     {
         // The two times, in seconds, only matter to two requests at once, which a test cannot stage reliably
+        // owner: @joshdaugherty, review: 2027-01-27
         // @pest-mutate-ignore: IncrementInteger, DecrementInteger
-        return Cache::lock('aether-people:submissions:'.self::entryId($entry), 30)->block(10, $change);
+        $lock = Cache::lock('aether-people:submissions:'.self::entryId($entry), 30);
+
+        // owner: @joshdaugherty, review: 2027-01-27
+        // @pest-mutate-ignore: IncrementInteger, DecrementInteger
+        return $lock->block(10, $change);
     }
 
     /**
