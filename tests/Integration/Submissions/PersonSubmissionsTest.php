@@ -43,7 +43,7 @@ beforeEach(function (): void {
     ]);
     app()->instance(PersonSubmissionStore::class, new PersonSubmissionStore($directory.'/submissions'));
 
-    foreach (['people', 'vessels'] as $handle) {
+    foreach (['people', 'people_aboard'] as $handle) {
         Blueprint::addNamespace("collections.{$handle}", "{$directory}/blueprints/collections/{$handle}");
         $blueprint = Blueprint::makeFromFields(['title' => ['type' => 'text'], 'bio' => ['type' => 'text']]);
         $blueprint->setHandle('entry');
@@ -176,7 +176,9 @@ it('holds a submission while a working copy is open, and leaves that copy as it 
         ->and(submissionWorkingData('nyota'))->toMatchArray(['bio' => 'First bio'])->not->toHaveKey('nickname')
         ->and(submissionStored('nyota'))->toHaveCount(3)
         ->and(array_slice(submissionStored('nyota'), 1))->toEqual([$second, $third])
-        ->and($second->values)->toBe(['bio' => 'Second bio']);
+        ->and($second->values)->toBe(['bio' => 'Second bio'])
+        // No sender was given, which is stored as the empty string
+        ->and($third->by)->toBe('');
 });
 
 it('holds a submission to an entry whose working copy would be lost or never seen', function (bool $published, bool $revisions): void {
@@ -313,9 +315,10 @@ it("drops an entry's submissions with the entry, and no other entry's", function
 });
 
 it("leaves submissions alone when a kept revision, or another collection's item, is deleted", function (): void {
-    // The same id in another collection stands for any working copy or entry that is not a person's
+    // The same id in another collection stands for any working copy or entry that is not a person's.
+    // Its handle starts with `people`, so matching only the start of the handle is not enough.
     $store = mustBe(PersonSubmissionStore::class, app(PersonSubmissionStore::class), 'the store');
-    $ship = submissionEntry('enterprise', collection: 'vessels');
+    $ship = submissionEntry('enterprise', collection: 'people_aboard');
     $placed = new PersonSubmission('01', 'enterprise', '', '2266-01-01T00:00:00+00:00', false, []);
     $store->put($placed);
 
