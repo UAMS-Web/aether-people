@@ -44,8 +44,10 @@
 						{{ /if }}
 					</h1>
 					{{ partial:people/components/contact_card }}
+					{{# The contact email shows only after a yes to `email_public_query`; no answer hides it (UAMS-Web/uams-statamic#272). #}}
+					{{ $contact_email = ( email_public_query == true ? email : '' ) }}
 					{{ if (
-						email
+						$contact_email
 						|| telephone
 						|| telephone_mobile
 						|| mitel_extension
@@ -57,9 +59,9 @@
 					) }}
 						<h2 class="h3">Overview</h2>
 						<dl>
-							{{ if email }}
+							{{ if $contact_email }}
 								<dt>Email</dt>
-								<dd><a href="mailto:{{ email | sanitize }}" rel="noopener">{{ email | sanitize }}</a></dd>
+								<dd><a href="mailto:{{ $contact_email | sanitize }}" rel="noopener">{{ $contact_email | sanitize }}</a></dd>
 							{{ /if }}
 							{{ if telephone }}
 								<dt>Office Telephone Number</dt>

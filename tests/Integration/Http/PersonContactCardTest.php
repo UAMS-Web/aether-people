@@ -47,7 +47,7 @@ function contactCardEntry(array $fields = [], string $collection = 'people'): En
 
 it('downloads the file at the link rendered on a public profile', function (): void {
     $person = contactCardEntry([
-        'email' => 'alex@example.test', 'telephone' => '+1-501-555-0100',
+        'email' => 'alex@example.test', 'email_public_query' => true, 'telephone' => '+1-501-555-0100',
         'telephone_mobile' => '+1-501-555-0101', 'fax' => '+1-501-555-0102',
         'location' => "Room 1, East; North\\South\nWing",
         'job_title' => ' Coordinator ', 'private_notes' => 'Confidential',
@@ -91,6 +91,17 @@ it('downloads the file at the link rendered on a public profile', function (): v
     $this->get($url)->assertNotFound();
 });
 
+it('leaves the email out of the card without a yes to showing it', function (array $answer): void {
+    /** @var array<string, mixed> $answer */
+    contactCardEntry([...$answer, 'email' => 'alex@example.test', 'telephone' => '+1-501-555-0100']);
+    $card = $this->get('/people/contact-cards/people-example.vcf')->assertOk()->getContent();
+
+    expect($card)->toContain('TEL;TYPE=WORK,VOICE:+1-501-555-0100')->not->toContain('EMAIL', 'alex@example.test');
+})->with([
+    'answered no' => [['email_public_query' => false]],
+    'not answered' => [[]],
+]);
+
 it('never puts the primary UAMS email address on a card (UAMS-Web/aether-people#487)', function (array $public): void {
     /** @var array<string, mixed> $public */
     contactCardEntry([...$public, 'uams_email' => 'alex@uams.example.test']);
@@ -100,7 +111,7 @@ it('never puts the primary UAMS email address on a card (UAMS-Web/aether-people#
     expect($response->getContent())->toContain('FN:Alex Rivera')
         ->not->toContain('alex@uams.example.test');
 })->with([
-    'with a public address' => [['email' => 'alex@example.test']],
+    'with a public address' => [['email' => 'alex@example.test', 'email_public_query' => true]],
     'with no public address' => [[]],
 ]);
 
