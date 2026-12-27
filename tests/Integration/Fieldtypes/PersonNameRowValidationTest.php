@@ -157,7 +157,7 @@ it('checks the format chosen for a name in a row by the name in that row (UAMS-W
     $empty = ['first_name' => ['text' => null, 'phonetic_text' => null]];
 
     // The top-level name allows no format. Only the row's own name can refuse one.
-    expect(nestedNameErrors($empty, $empty, rowName(['display_format' => 'not_a_format@ns']), $config))
+    expect(nestedNameErrors($empty, $empty, rowName(['no_nickname' => true, 'display_format' => 'not_a_format@ns']), $config))
         ->toBe(['alternate_name.0.person_name.display_format'])
-        ->and(nestedNameErrors($empty, $empty, rowName(['display_format' => 'full_first_only@ns']), $config))->toBe([]);
+        ->and(nestedNameErrors($empty, $empty, rowName(['no_nickname' => true, 'display_format' => 'full_first_only@ns']), $config))->toBe([]);
 });
