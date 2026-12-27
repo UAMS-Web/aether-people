@@ -59,27 +59,27 @@
 						<dl>
 							{{ if email }}
 								<dt>Email</dt>
-								<dd><a href="mailto:{{ email }}" rel="noopener">{{ email }}</a></dd>
+								<dd><a href="mailto:{{ email | sanitize }}" rel="noopener">{{ email | sanitize }}</a></dd>
 							{{ /if }}
 							{{ if telephone }}
 								<dt>Office Telephone Number</dt>
-								<dd><a href="tel:{{ telephone }}" rel="noopener">{{ telephone | format_phone }}</a></dd>
+								<dd><a href="tel:{{ telephone | sanitize }}" rel="noopener">{{ telephone | format_phone | sanitize }}</a></dd>
 							{{ /if }}
 							{{ if telephone_mobile }}
 								<dt>Mobile Telephone Number</dt>
-								<dd><a href="tel:{{ telephone_mobile }}" rel="noopener">{{ telephone_mobile | format_phone }}</a></dd>
+								<dd><a href="tel:{{ telephone_mobile | sanitize }}" rel="noopener">{{ telephone_mobile | format_phone | sanitize }}</a></dd>
 							{{ /if }}
 							{{ if mitel_extension }}
 								<dt>Office Mitel Extension</dt>
-								<dd>{{ mitel_extension }}</dd>
+								<dd>{{ mitel_extension | sanitize }}</dd>
 							{{ /if }}
 							{{ if fax }}
 								<dt>Office Fax Number</dt>
-								<dd>{{ fax | format_phone }}</dd>
+								<dd>{{ fax | format_phone | sanitize }}</dd>
 							{{ /if }}
 							{{ if location }}
 								<dt>Office Location</dt>
-								<dd>{{ location }}</dd>
+								<dd>{{ location | sanitize }}</dd>
 							{{ /if }}
 							{{ $other_profiles_count = [(clinical_profile_url | trim), (academic_profile_url | trim), (research_profile_url | trim)] | filter_empty | count }}
 							{{ if ( $other_profiles_count > 0 ) }}

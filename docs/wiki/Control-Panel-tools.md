@@ -1,4 +1,4 @@
-What the add-on adds to the Control Panel: the merge screen, two dashboard widgets, the people editing scope and the locks on Workday-managed fields.
+What the add-on adds to the Control Panel: the merge screen, three dashboard widgets, the people editing scope and the locks on Workday-managed fields.
 
 ## Permissions
 
@@ -90,10 +90,12 @@ A user group can limit its members to the people linked to certain organizations
 
 For users the editing scope applies to, these fields are read-only, and any attempt to change them is undone on save:
 
-- `person_name`, `uams_worker_query`, `uams_worker_subtype`, `uams_employee_subtype`, `uams_workday_id` and `workday_gender`, always;
+- `person_name`, `uams_worker_query`, `uams_worker_subtype`, `uams_employee_subtype`, `uams_workday_id`, `uams_email` and `workday_gender`, always;
 - `trainee_type`, only when the entry's `workday_supplied` list names it.
 
 The nickname, pronunciation and display format fields, and `gender`, stay editable. Locked fields are restored to their stored values in entries, working copies and restored revisions, so a locked field cannot be given a first value either.
+
+`uams_email` is the primary UAMS email address, for messages sent to the person. It is optional, and no page, block, contact card or search card of this add-on shows it. The public address is `email`, on the Contact Information tab.
 
 ### Gender overrides
 
@@ -126,5 +128,7 @@ The index takes `filter` (`unreviewed`, the default, `approved`, `dismissed` or 
 ## Update scripts
 
 `CarryTraineeTypeOver` runs with `php please updates:run` (which `statamic:up` calls). It copies the old `resident_query` and `fellow_query` answers on every people entry into `trainee_type`, saving without firing events. It is safe to run again.
+
+`MoveProfilePageQueryToVisibilityLevel` runs after an update too. It moves the old `profile_page_query` answer into `visibility_level` on every people entry that still holds it, without firing events, and is safe to run again. The mapping is on [Lenses](Lenses.md).
 
 `AnswerCredentialsQuery` runs after an update. It answers Yes to `credentials_query` on every people entry that holds credentials and has no answer, so the Control Panel keeps showing them. An entry with no credentials stays unanswered. Run `php please updates:run 0.28.1 --package=uams-web/aether-people` after an import that writes `credentials` without the answer. The command needs a version, and any version runs this script. It is safe to run again.

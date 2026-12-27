@@ -24,8 +24,8 @@ This wiki holds the documentation: a walkthrough, guides by task, the reference 
 - [Configuration](Configuration.md): every config key and environment variable.
 - [Lenses](Lenses.md): routes, gates and templates.
 - [Fieldtypes](Fieldtypes.md): the five fieldtypes.
-- [Tags and modifiers](Tags-and-modifiers.md): the Antlers tag, modifiers and query scope.
-- [Computed fields](Computed-fields.md): the derived people fields.
+- [Tags and modifiers](Tags-and-modifiers.md): the two Antlers tags. The clinical modifiers and query scope moved to `uams-web/aether-clinical`.
+- [Computed fields](Computed-fields.md): the derived fields of people, organizations and recognition list series.
 - [Control Panel tools](Control-Panel-tools.md): merge, widgets, permissions, editing scope and Workday locks.
 - [Blueprints and fieldsets](Blueprints-and-fieldsets.md): the blueprints, tabs, fieldsets and views.
 - [Host bindings](Host-bindings.md): what the host application supplies.

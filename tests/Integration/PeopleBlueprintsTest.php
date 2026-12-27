@@ -148,6 +148,16 @@ it('records the trainee type in one select field in place of the per-type yes/no
         ->and(personBlueprint()->hasField('fellow_query'))->toBeFalse();
 });
 
+it('holds an optional primary UAMS email address beside the Workday fields (UAMS-Web/aether-people#487)', function (): void {
+    $field = personField('uams_email');
+
+    expect($field->type())->toBe('email')
+        ->and($field->get('validate'))->toBeNull()
+        ->and($field->get('localizable'))->toBeFalse()
+        ->and($field->conditions())->toBe([])
+        ->and($field->get('instructions'))->toContain('never shown publicly');
+});
+
 it('shows each trainee-dependent field from the trainee type (UAMS-Web/aether-people#58)', function (string $handle, array $conditions): void {
     expect(personField($handle)->conditions())->toBe($conditions);
 })->with([

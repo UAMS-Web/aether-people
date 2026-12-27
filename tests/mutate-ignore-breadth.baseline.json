@@ -82,7 +82,7 @@
             "path": "src/Support/WorkdayManagedFields.php",
             "marker": "// @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
-            "detail": "RemoveArrayItem=6"
+            "detail": "RemoveArrayItem=7"
         }
     ]
 }
