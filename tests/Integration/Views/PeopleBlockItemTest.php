@@ -158,5 +158,5 @@ it('names the department by its Schema Object, else by its own name (UAMS-Web/ae
     expect(str_replace(["\u{00A0}", '&nbsp;'], ' ', $html))->toContain('Chair</span> &mdash; '.$expected.'</p>');
 })->with([
     'a Schema Object' => [['name' => null, 'schema_object' => ['name' => 'Starfleet Medical']], 'Starfleet Medical'],
-    'a name of its own' => [['name' => 'Department of Surgery', 'schema_object' => null], 'Department Of Surgery'],
+    'a name of its own' => [['name' => 'Department of Surgery', 'schema_object' => null], 'Department of Surgery'],
 ]);
