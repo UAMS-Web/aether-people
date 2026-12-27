@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fe7f31c0efedd6cd91fadaf1c1e17058",
+    "content-hash": "72bbad75ead17d06d446d3e2e6c498ea",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -9608,16 +9608,16 @@
         },
         {
             "name": "uams-web/aether-fieldtypes",
-            "version": "v0.8.0",
+            "version": "v0.9.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-fieldtypes.git",
-                "reference": "ea5d5188c6f20597cad41a164f0756366388f14a"
+                "reference": "29cfde458ca7f65b3c50e77234132c1b519b5e81"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/ea5d5188c6f20597cad41a164f0756366388f14a",
-                "reference": "ea5d5188c6f20597cad41a164f0756366388f14a",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/29cfde458ca7f65b3c50e77234132c1b519b5e81",
+                "reference": "29cfde458ca7f65b3c50e77234132c1b519b5e81",
                 "shasum": ""
             },
             "require": {
@@ -9687,7 +9687,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-fieldtypes/issues",
                 "source": "https://github.com/UAMS-Web/aether-fieldtypes"
             },
-            "time": "2026-12-17T16:24:23+00:00"
+            "time": "2026-12-27T02:44:25+00:00",
+            "published-time": "2026-12-27T02:53:24+00:00"
         },
         {
             "name": "uams-web/aether-geography",
@@ -15235,5 +15236,5 @@
     "platform-overrides": {
         "php": "8.4.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
