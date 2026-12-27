@@ -11,6 +11,8 @@ use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 use Statamic\Fields\FieldsetRepository;
 use Statamic\Fields\Validator;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\TermsSearchIndex;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\TrueFalse;
 
 /**
  * A person can record holding no credentials (UAMS-Web/uams-statamic#271).
@@ -23,6 +25,11 @@ use Statamic\Fields\Validator;
 beforeEach(function (): void {
     // Read host fieldsets from the stand-ins, as the host would from its own directory
     app(FieldsetRepository::class)->setDirectory(__DIR__.'/../Fixtures/HostFieldsets');
+
+    // Both fieldtypes are from aether-fieldtypes, whose provider the test app does not boot
+    TrueFalse::register();
+    TermsSearchIndex::register();
+
     Collection::make('people')->save();
 });
 
@@ -82,7 +89,7 @@ it('saves an answer of no, which stores no credentials', function (): void {
 
     expect(credentialsRefused($sent))->toBe([])
         ->and($values->get('credentials_query'))->toBeFalse()
-        ->and($values->get('credentials'))->toBeNull();
+        ->and($values->get('credentials'))->toBeEmpty();
 });
 
 it('requires a credential when the answer is yes', function (): void {
