@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\View;
+use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\SanitizeUrlStandIn;
 
 /**
  * What the People block shows for one person at each visibility level (UAMS-Web/aether-people#468): the
@@ -10,6 +11,11 @@ use Illuminate\Support\Facades\View;
  *
  * @command vendor/bin/pest tests/Integration/Views/PeopleBlockItemTest.php
  */
+
+beforeEach(function (): void {
+    // Stand in for the host's modifier, which the item's links go through
+    app('statamic.modifiers')->put('sanitize_url', SanitizeUrlStandIn::class);
+});
 
 /**
  * The block item for a person at the given level, as the augmented select hands it to the view.
@@ -53,3 +59,42 @@ it('leaves the heading unlinked at Full when the block links no profiles', funct
 
     expect($html)->toContain('Uhura')->not->toContain('href="/people/uhura"');
 });
+
+it('links a chosen profile only to a web address', function (): void {
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/page_builder/_uamsweb_block_people_item.antlers.html', [
+        'title' => 'Nyota Uhura',
+        'visibility_level' => ['value' => 'full', 'label' => 'Full'],
+        'clinical_profile_url' => 'example:profile',
+        'display_detail' => [['key' => 'website']],
+        'block' => ['entry_link_query' => true, 'entry_link_url' => 'clinical_profile', 'entry_link_target' => false],
+    ])->render();
+
+    // Expect the heading and the website line to drop the address
+    expect($html)->toContain('href="#"')->not->toContain('example:profile');
+});
+
+it('prints the typed details as text, escaped once', function (bool $linked): void {
+    // Render a person whose plain text fields hold typed markup and an entity
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/page_builder/_uamsweb_block_people_item.antlers.html', [
+        'title' => 'Nyota<b>x</b>&amp;',
+        'url' => '/people/uhura',
+        'visibility_level' => ['value' => 'full', 'label' => 'Full'],
+        'location' => 'Bridge<b>x</b>',
+        'bio_short' => 'Officer<b>x</b>',
+        'clinical_profile_url' => 'https://example.test/uhura',
+        'clinical_profile_link_text' => 'Profile "one"',
+        'display_detail' => [['key' => 'location'], ['key' => 'freehtml'], ['key' => 'website']],
+        'block' => ['entry_link_query' => $linked, 'entry_link_url' => 'default', 'entry_link_target' => false],
+    ])->render();
+
+    // Expect each value as typed, with no tag of its own and the quotes kept inside the attribute
+    expect($html)->toContain('Nyota&lt;b&gt;x&lt;/b&gt;&amp;')
+        ->toContain('Bridge&lt;b&gt;x&lt;/b&gt;')
+        ->toContain('Officer&lt;b&gt;x&lt;/b&gt;')
+        ->toContain('aria-label="Profile &quot;one&quot;, ')
+        ->not->toContain('<b>')
+        ->not->toContain('&amp;amp;');
+})->with([
+    'a linked heading' => [true],
+    'an unlinked heading' => [false],
+]);

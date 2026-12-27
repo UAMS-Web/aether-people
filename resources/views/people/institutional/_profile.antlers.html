@@ -35,7 +35,7 @@
 			{{ /if }}
 			{{ if fax }}
 				<dt>Office Fax Number</dt>
-				<dd>{{ fax | format_phone }}</dd>
+				<dd>{{ fax | format_phone | sanitize }}</dd>
 			{{ /if }}
 			{{ if location }}
 				<dt>Office Location</dt>
