@@ -92,6 +92,7 @@ it('downloads the file at the link rendered on a public profile', function (): v
 });
 
 it('leaves the email out of the card without a yes to showing it', function (array $answer): void {
+    /** @var array<string, mixed> $answer */
     contactCardEntry([...$answer, 'email' => 'alex@example.test', 'telephone' => '+1-501-555-0100']);
     $card = $this->get('/people/contact-cards/people-example.vcf')->assertOk()->getContent();
 

@@ -20,6 +20,22 @@ Every setting the add-on reads. The provider merges five config files under thei
 | --- | --- | --- | --- |
 | `researcher_profile.signals` | a list of people field handles | `research_profile_url`, `research_interests`, `orcid_id`, `researcherid`, `scopus_author_id`, `google_scholar_author_id`, `pubmed_author_id` | A person counts as a researcher when any listed field is non-empty. The researcher lens uses it. |
 
+## department_hub
+
+`config/department_hub.php` decides who appears as the people of a department news hub: the `department_leadership` and `department_people` [computed fields](Computed-fields.md#organizations), and the roster the `academic` and `institutional` lenses check.
+
+| Key | Values | Default | Effect |
+| --- | --- | --- | --- |
+| `department_hub.people_role_map` | an organization role, each with a list of `set`, `link` and `leadership` | the four roles below | `set` is a job title set on the person, `link` is the field in that set that names the organization, and `leadership` marks the roles listed first. |
+
+| Organization role | Leadership set | Other set | Link field |
+| --- | --- | --- | --- |
+| `department_academic`, `division_academic` | `academic_leadership_role` | `faculty_role_title` | `department` |
+| `service_line` | `clinical_leadership_role` | none | `service_line` |
+| `department_institutional` | `institutional_leadership_role` | `institutional_role` | `department` |
+
+An organization whose role is not in the map has no people on its hub.
+
 ## role_title
 
 `config/role_title.php` defines the structured role titles the [`role_title` fieldtype](Fieldtypes.md#role_title) builds. It is data, not a list of switches: its top-level keys are `schema_version` (3), `sentinel`, `configurations`, `subfields` and `schema`.

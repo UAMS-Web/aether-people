@@ -329,6 +329,9 @@ it('keeps the answer of no when the merged person holds no credentials', functio
 });
 
 it('drops a yes to showing the contact email that was given for another address', function (array $survivor, array $loser, array $selections): void {
+    /** @var array<string, mixed> $survivor */
+    /** @var array<string, mixed> $loser */
+    /** @var array<string, string> $selections */
     pmMakePerson('surv', 'survivor', $survivor);
     pmMakePerson('lose', 'loser', $loser);
 
@@ -336,7 +339,7 @@ it('drops a yes to showing the contact email that was given for another address'
 
     expect(pmData('surv'))->not->toHaveKey('email_public_query')
         ->and($result->appliedFields)->not->toContain('email_public_query')
-        ->and(array_is_list($result->appliedFields))->toBeTrue();
+        ->and(json_encode($result->appliedFields))->toStartWith('[');
 })->with([
     'a yes on the other entry only' => [['email' => 'a@example.test'], ['email' => 'b@example.test', 'email_public_query' => true, 'zz_note' => 'N'], []],
     'the address taken from an entry with no answer' => [['email' => 'a@example.test', 'email_public_query' => true], ['email' => 'b@example.test'], ['email' => 'lose']],
@@ -344,6 +347,8 @@ it('drops a yes to showing the contact email that was given for another address'
 ]);
 
 it('keeps the answer that belongs to the merged contact email', function (array $survivor, array $loser, bool $answer): void {
+    /** @var array<string, mixed> $survivor */
+    /** @var array<string, mixed> $loser */
     pmMakePerson('surv', 'survivor', $survivor);
     pmMakePerson('lose', 'loser', $loser);
 
