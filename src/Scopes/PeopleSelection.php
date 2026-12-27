@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Statamic\Facades\Entry;
 use Statamic\Query\Builder;
 use Statamic\Query\Scopes\Scope;
+use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 
 /**
@@ -62,7 +63,10 @@ class PeopleSelection extends Scope
 
         // Most blocks choose nobody, so they cost no query
         if ($ids !== [] || $numbers !== []) {
-            foreach (Entry::query()->where('collection', PeopleCollection::handle())->pluck('id') as $id) {
+            /** @var EntryQueryBuilder $query */
+            $query = Entry::query();
+
+            foreach ($query->where('collection', PeopleCollection::handle())->pluck('id') as $id) {
                 if (is_string($id) && (in_array($id, $ids, true) || in_array($this->number($id), $numbers, true))) {
                     $found[] = $id;
                 }
