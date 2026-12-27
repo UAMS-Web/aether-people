@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\Scopes;
 
 use Illuminate\Support\Str;
+use Statamic\Entries\EntryCollection;
 use Statamic\Facades\Entry;
 use Statamic\Query\Builder;
 use Statamic\Query\Scopes\Scope;
@@ -66,7 +67,14 @@ class PeopleSelection extends Scope
             /** @var EntryQueryBuilder $query */
             $query = Entry::query();
 
-            foreach ($query->where('collection', PeopleCollection::handle())->pluck('id') as $id) {
+            $query->where('collection', PeopleCollection::handle());
+
+            /** @var EntryCollection<int, \Statamic\Entries\Entry> $people */
+            $people = $query->get();
+
+            foreach ($people as $person) {
+                $id = $person->id();
+
                 if (is_string($id) && (in_array($id, $ids, true) || in_array($this->number($id), $numbers, true))) {
                     $found[] = $id;
                 }
