@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\People\Http\Controllers;
 use Facades\Statamic\Fieldtypes\RowId;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 use Statamic\Auth\User as StatamicUser;
@@ -112,8 +113,8 @@ class FieldOfStudyReviewController extends CpController
 
         $value = $this->currentValue($entryId, $rowId, $request->string('field')->toString());
 
-        // Compared without outer spaces, which a host's middleware trims from the request
-        if ($status !== 'clear' && trim($value) !== trim($request->string('value')->toString())) {
+        // Compared without outer spaces, no-break and invisible ones included, as a host's middleware trims the request
+        if ($status !== 'clear' && Str::trim($value) !== Str::trim($request->string('value')->toString())) {
             $request->session()->flash('error', __('This text changed after the page was opened, so nothing was saved. Review the new text.'));
 
             return back();

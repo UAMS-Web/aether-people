@@ -304,18 +304,22 @@ it('stores no review when the entry holds another text than the page showed (UAM
         ->and($store->status('p1', 'r1', 'Biostatistics'))->toBeNull();
 })->with(['approved', 'dismissed']);
 
-it('reviews a text with outer spaces, which the request may have lost, and clears one without its text', function (): void {
-    reviewListPerson('p1', 'Ada', [reviewListRow('r1', ' Biostatistics ')]);
+it('reviews a text with outer spaces, which the request may have lost, and clears one without its text', function (string $held): void {
+    reviewListPerson('p1', 'Ada', [reviewListRow('r1', $held)]);
     test()->actingAs(reviewListUser(true, 'review-list-spaces@example.test'));
     $body = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text'];
     $store = app(FieldOfStudyReviewStore::class);
 
     test()->post(reviewListUrl('review'), $body + ['status' => 'approved', 'value' => 'Biostatistics'])->assertRedirect();
-    expect($store->status('p1', 'r1', ' Biostatistics '))->toBe('approved');
+    expect($store->status('p1', 'r1', $held))->toBe('approved');
 
     test()->post(reviewListUrl('review'), $body + ['status' => 'clear'])->assertRedirect();
-    expect($store->status('p1', 'r1', ' Biostatistics '))->toBeNull();
-});
+    expect($store->status('p1', 'r1', $held))->toBeNull();
+})->with([
+    'spaces' => [' Biostatistics '],
+    'no-break space' => ["Biostatistics\u{00A0}"],
+    'zero-width space' => ["\u{200B}Biostatistics"],
+]);
 
 it('refuses a review of a row or entry that does not exist, or whose text is blank', function (array $body): void {
     reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Biostatistics'), reviewListRow('r2', '   '), ['id' => 'r3', 'degree_free_text' => 'MD']]);
