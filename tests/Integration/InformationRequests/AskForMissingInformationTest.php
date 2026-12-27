@@ -17,6 +17,7 @@ use Statamic\Auth\UserGroup as StatamicUserGroup;
 use Statamic\Contracts\Auth\RoleRepository as RoleRepositoryContract;
 use Statamic\Contracts\Auth\UserGroupRepository as UserGroupRepositoryContract;
 use Statamic\Entries\Entry as EntryItem;
+use Statamic\Events\EntryDeleted;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
@@ -39,6 +40,7 @@ use UAMSWeb\Aether\People\InformationRequests\InformationRequestStore;
 use UAMSWeb\Aether\People\Mail\InformationRequestMail;
 use UAMSWeb\Aether\People\Merge\PeopleMergeService;
 use UAMSWeb\Aether\People\Merge\RedirectsGlobalWriter;
+use UAMSWeb\Aether\People\ServiceProvider;
 use UAMSWeb\Aether\People\Support\UnboundPublishingReadiness;
 use UAMSWeb\Aether\People\Tests\Support\HostFakes;
 
@@ -50,6 +52,8 @@ covers(
     InformationRequestState::class,
     InformationRequestStore::class,
     InformationRequests::class,
+    PeopleMergeService::class,
+    ServiceProvider::class,
     UnboundPublishingReadiness::class,
 );
 
@@ -209,6 +213,30 @@ function informationRequestSelection(mixed ...$items): Illuminate\Support\Collec
 function recordedRequests(string $id = 'chapel'): array
 {
     return app(InformationRequestStore::class)->forEntry($id);
+}
+
+/**
+ * Count the exceptions of the given classes that are reported from here on. Statamic takes over exception
+ * handling in the Control Panel, so a report is read from the log.
+ *
+ * @param  class-string<Throwable>  ...$classes
+ * @return Closure(): int The number reported so far.
+ */
+function informationRequestReportsOf(string ...$classes): Closure
+{
+    $reports = 0;
+
+    Event::listen(MessageLogged::class, static function (MessageLogged $message) use (&$reports, $classes): void {
+        $exception = $message->context['exception'] ?? null;
+
+        foreach ($classes as $class) {
+            $reports += $exception instanceof $class ? 1 : 0;
+        }
+    });
+
+    return static function () use (&$reports): int {
+        return $reports;
+    };
 }
 
 /**
@@ -382,6 +410,7 @@ it('records nothing and tells the editor when the send fails', function (): void
 });
 
 it('refuses rather than guess when an earlier record cannot be read', function (string $contents): void {
+    $reports = informationRequestReportsOf(JsonException::class, ValueError::class);
     informationRequestEntry('chapel');
     earlierRequest(InformationRequestState::Open);
     File::put(mustBeString($this->requestDirectory, 'the test directory').'/requests/chapel/01earlier.json', $contents);
@@ -390,6 +419,7 @@ it('refuses rather than guess when an earlier record cannot be read', function (
     runInformationRequest('chapel')->assertJson(['success' => false, 'message' => 'The record of earlier requests to this person cannot be read. Ask an administrator to check it.']);
 
     Mail::assertNothingSent();
+    expect($reports())->toBe(1);
 })->with([
     'not JSON' => ['{'],
     'an unknown state' => ['{"id":"01earlier","entryId":"chapel","by":"","at":"","kind":"first_intake","state":"lost","reminders":[]}'],
@@ -500,4 +530,105 @@ it('keeps a waiting request when a merge retires the duplicate it was sent for',
 it('refuses an id that could name a file elsewhere', function (): void {
     expect(static fn (): array => app(InformationRequestStore::class)->forEntry('../chapel'))
         ->toThrow(InvalidArgumentException::class);
+});
+
+it('allows only a user who may edit a person the action is offered on', function (): void {
+    $action = new AskForMissingInformation;
+    $person = informationRequestEntry('chapel');
+    $editor = informationRequestEditor();
+
+    // The form has no address, so the action is not offered, whoever asks
+    config(['people.information_request_url' => null]);
+    expect($action->authorize($editor, $person))->toBeFalse();
+
+    config(['people.information_request_url' => INFORMATION_REQUEST_FORM]);
+
+    // Something that answers `can` with yes is still no user account
+    $notAUser = new class
+    {
+        public function can(): bool
+        {
+            return true;
+        }
+    };
+
+    expect($action->authorize($editor, $person))->toBeTrue()
+        // @phpstan-ignore argument.type
+        ->and($action->authorize($notAUser, $person))->toBeFalse()
+        ->and($action->authorize(null, $person))->toBeFalse();
+});
+
+it('refuses a selection that holds no person', function (): void {
+    expect(static fn (): string => new AskForMissingInformation()->run(informationRequestSelection('chapel'), []))
+        ->toThrow(InformationRequestRefused::class, 'Ask one person at a time.');
+});
+
+it('keeps the requests of an entry that is not a person', function (): void {
+    informationRequestEntry('chapel');
+    earlierRequest(InformationRequestState::Open);
+    earlierRequest(InformationRequestState::Open, 'org-cardiology');
+
+    mustBe(EntryItem::class, Entry::find('org-cardiology'), 'the organization')->delete();
+
+    // An event whose entry is not a Statamic entry is left alone, even when it names a person
+    $other = Mockery::mock(Statamic\Contracts\Entries\Entry::class);
+    $other->shouldReceive('collectionHandle')->andReturn('people');
+    $other->shouldReceive('id')->andReturn('chapel');
+    app(ForgetInformationRequests::class)->handle(new EntryDeleted($other));
+
+    expect(recordedRequests('org-cardiology'))->toHaveCount(1)
+        ->and(recordedRequests())->toHaveCount(1);
+});
+
+it('uses the form address and the person data without the spaces around them', function (): void {
+    config(['people.information_request_url' => '  '.INFORMATION_REQUEST_FORM.'  ']);
+    informationRequestEntry('chapel', ['uams_email' => ' chapel@uams.example.test ', 'title' => '  Christine Chapel  ']);
+    informationRequestEditor();
+
+    expect(InformationRequests::formUrl())->toBe(INFORMATION_REQUEST_FORM);
+
+    runInformationRequest('chapel')->assertJson(['success' => true]);
+
+    Mail::assertSent(InformationRequestMail::class, static fn (InformationRequestMail $mail): bool => $mail->hasTo('chapel@uams.example.test')
+        && $mail->personName === 'Christine Chapel'
+        && $mail->formUrl === INFORMATION_REQUEST_FORM);
+});
+
+it('greets a person with no title by no name', function (): void {
+    informationRequestEntry('chapel', ['title' => null]);
+    informationRequestEditor();
+
+    runInformationRequest('chapel')->assertJson(['success' => true]);
+
+    Mail::assertSent(InformationRequestMail::class, static fn (InformationRequestMail $mail): bool => $mail->personName === '');
+});
+
+it("holds a person's lock for two minutes", function (): void {
+    $person = mustBe(EntryItem::class, informationRequestEntry('chapel'), 'the person');
+    $lock = Cache::lock('aether-people.information-request.chapel', 120);
+    Cache::partialMock()->shouldReceive('lock')->once()->with('aether-people.information-request.chapel', 120)->andReturn($lock);
+
+    expect(app(InformationRequests::class)->send($person, 'kirk')->entryId)->toBe('chapel');
+});
+
+it('binds a publishing check that names itself until the host binds one', function (): void {
+    app()->forgetInstance(PublishingReadiness::class);
+
+    expect(app(PublishingReadiness::class))->toBeInstanceOf(UnboundPublishingReadiness::class);
+});
+
+it('leaves the files of a record it cannot read when a merge retires the duplicate, and reports them', function (): void {
+    $reports = informationRequestReportsOf(JsonException::class, ValueError::class);
+    informationRequestEntry('chapel');
+    informationRequestEntry('chapel-2');
+    earlierRequest(InformationRequestState::Open, 'chapel-2');
+    $file = mustBeString($this->requestDirectory, 'the test directory').'/requests/chapel-2/01earlier.json';
+    File::put($file, '{');
+
+    new PeopleMergeService(HostFakes::entryReferenceRepointer(), new RedirectsGlobalWriter)->merge(['chapel', 'chapel-2'], 'chapel', []);
+
+    expect(Entry::find('chapel-2'))->toBeNull()
+        ->and(File::exists($file))->toBeTrue()
+        ->and(recordedRequests())->toBe([])
+        ->and($reports())->toBe(1);
 });

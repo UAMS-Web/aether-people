@@ -141,6 +141,9 @@ class InformationRequests
         }
 
         // Someone who answered before is past the first intake, whether or not they are published
+        // A loose comparison of two enum cases is true only for the same case, so strict and loose agree.
+        // owner: @joshdaugherty, review: 2027-01-27
+        // @pest-mutate-ignore: TrueToFalse
         if (\in_array(InformationRequestState::Answered, $states, true)) {
             return InformationRequestKind::Later;
         }
