@@ -180,6 +180,13 @@ tabs:
                       - 'unique_identifier:people,{id},uams_workday_id.workday_universal_id,uams_workday_id.workday_employee_id,uams_workday_id.workday_contingent_worker_id,uams_workday_id.workday_student_id'
                     localizable: false
           -
+            handle: uams_email
+            field: aether-shared::uamsweb_common_contact.email_address
+            config:
+              display: 'Primary UAMS Email Address'
+              instructions: 'The address UAMS uses to reach this person. It is never shown publicly. The public address is Email, on the Contact Information tab.'
+              localizable: false
+          -
             handle: trainee_type
             field:
               type: select

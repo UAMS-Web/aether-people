@@ -30,6 +30,7 @@ function peopleBlockItem(?string $level, array $block = ['entry_link_query' => t
         'visibility_level' => $level === null ? null : ['value' => $level, 'label' => ucfirst($level)],
         'job_title' => 'Officer',
         'email' => 'uhura@example.test',
+        'uams_email' => 'uhura@uams.example.test',
         'telephone' => '501-555-0100',
         'display_detail' => [['key' => 'position'], ['key' => 'email'], ['key' => 'telephone']],
         'block' => $block,
@@ -39,7 +40,8 @@ function peopleBlockItem(?string $level, array $block = ['entry_link_query' => t
 it('links the heading and shows every chosen detail at Full', function (?string $level): void {
     $html = peopleBlockItem($level);
 
-    expect($html)->toContain('href="/people/uhura"', 'Officer', 'uhura@example.test', '501-555-0100');
+    expect($html)->toContain('href="/people/uhura"', 'Officer', 'uhura@example.test', '501-555-0100')
+        ->not->toContain('uhura@uams.example.test');
 })->with([
     'full' => ['full'],
     'no stored level' => [null],

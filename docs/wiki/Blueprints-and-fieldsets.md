@@ -2,7 +2,7 @@ The collections, blueprints and fieldsets the add-on serves. Field-level help te
 
 ## Where they come from
 
-- Statamic serves the two collection blueprint directories from the add-on. A blueprint saved in the Control Panel is written to the host's `resources/blueprints/vendor/collections/<collection>/` and wins over the add-on's file. See [Host bindings](Host-bindings.md#blueprints-and-fieldsets).
+- Statamic serves four collection blueprint directories from the add-on: `people`, `people_groups`, `recognition_lists` and `organizations`. A blueprint saved in the Control Panel is written to the host's `resources/blueprints/vendor/collections/<collection>/` and wins over the add-on's file. See [Host bindings](Host-bindings.md#blueprints-and-fieldsets).
 - Fieldsets in `resources/fieldsets/` are served under the `aether-people` namespace, so a host references one as `aether-people::<handle>`.
 - Many fields import host fieldsets such as `uamsweb_common.*`, which the add-on does not define. The sitemap field is imported as `aether-seo::uamsweb_entry_sitemap` from `uams-web/aether-seo`, which Composer installs with the add-on.
 
@@ -10,9 +10,13 @@ The collections, blueprints and fieldsets the add-on serves. Field-level help te
 
 The blueprint `people_group` ("People, Group") has a Main tab with a required `title`, and a Sidebar tab with a required `slug` (at most 200 characters).
 
+## recognition_lists
+
+The blueprint `recognition_list` ("Recognition List") has a Main tab with the required `title`, `series`, `data_source` and `list_date`, the landing page `url` and the `members`, and a Sidebar tab with `active` (on by default) and the slug. The blueprint `recognition_list_category` ("Recognition List Category") holds the `title`, `members` and slug of one category, which is placed under its list in the collection tree. `members` names the people recognized, and each person's `recognition_lists` field links back.
+
 ## organizations
 
-The blueprints `organization` ("Organization") and `external_organization` ("External Organization") have a Main tab and a Sidebar tab with the slug. Both set the organization's role in `organization_role`; `organization` also holds the Workday supervisory organization, public label and formal name fields. Only `organization` carries the [computed lists](Computed-fields.md) of service line members, residents and fellows; `external_organization` has none.
+The blueprints `organization` ("Organization") and `external_organization` ("External Organization") have a Main tab and a Sidebar tab with the slug. Both set the organization's role in `organization_role`; `organization` also holds the Workday supervisory organization, public label and formal name fields. Only `organization` carries the [computed lists](Computed-fields.md#organizations) of service line members, residents and fellows; `external_organization` has none.
 
 On `organization`, the spoken name takes three fields, each hidden once a schema object is chosen:
 
@@ -32,7 +36,7 @@ The blueprint `person` has these tabs:
 
 | Tab | Holds |
 | --- | --- |
-| General | Person name, alternate names, personal details (gender, pronouns, language, nationality), the Workday identity fields, job titles, work location, people groups, priority and the deceased details. |
+| General | Person name, alternate names, personal details (gender, pronouns, language, nationality), the Workday identity fields, the primary UAMS email address (`uams_email`, never public), job titles, work location, people groups, priority and the deceased details. |
 | Portraits | `portrait` and `portrait_wide`. |
 | Hometown Details | Home country and the hometown fields. |
 | Bio | The biography and its short, institutional, clinical, academic, research and creator variants. |
@@ -64,9 +68,12 @@ The blueprint `person` has these tabs:
 | `uamsweb_common_people_continuity` | Continuity of care: separation flags, new location and dates. |
 | `uamsweb_common_people_google_clinical` | Google Business Profile fields for clinical locations. |
 | `uamsweb_common_people_research` | Research interests, profile URL and publication selection. |
+| `uamsweb_common_contact` | The Mitel extension. |
+| `uamsweb_common_identifiers` | ORCID, ResearcherID, Scopus, Google Scholar, PubMed, Epic SER and Workday identifiers. |
+| `uamsweb_common_images` | The 3:4 image the portrait uses. |
 | `uamsweb_computed_person` | Declarations of the computed fields. |
 
 ## Views and Control Panel assets
 
-- A copy of a view in the host's `resources/views` wins over the add-on's. The add-on ships the lens templates under `people/`, the people page-builder block, the `people_groups/show` archive, the public form field views for `person_name` and `text_phonetic_pair`, a people card for the search views and two dashboard widgets.
+- A copy of a view in the host's `resources/views` wins over the add-on's. The add-on ships the lens templates under `people/`, the people page-builder block, the `people_groups/show` archive, the public form field views for `person_name` and `text_phonetic_pair`, a people card for the search views and three dashboard widgets.
 - The Control Panel scripts and styles build from `resources/js/cp.js` and `resources/css/cp.css` into the committed `resources/dist` directory.
