@@ -27,6 +27,7 @@ This wiki holds the documentation: a walkthrough, guides by task, the reference 
 - [Tags and modifiers](Tags-and-modifiers.md): the Antlers tag, modifiers and query scope.
 - [Computed fields](Computed-fields.md): the derived people fields.
 - [Control Panel tools](Control-Panel-tools.md): merge, widgets, permissions, editing scope and Workday locks.
+- [Submissions from a person](Submissions-from-a-person.md): how a person's own changes wait for an editor.
 - [Blueprints and fieldsets](Blueprints-and-fieldsets.md): the blueprints, tabs, fieldsets and views.
 - [Host bindings](Host-bindings.md): what the host application supplies.
 
