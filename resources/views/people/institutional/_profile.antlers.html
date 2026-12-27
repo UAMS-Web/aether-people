@@ -12,14 +12,16 @@
 #}}
 {{ partial:people/components/identity_header lens="institutional" }}
 
-{{ if ( email || telephone || telephone_mobile || mitel_extension || fax || location ) }}
+{{# The contact email shows only after a yes to `email_public_query`; no answer hides it (UAMS-Web/uams-statamic#272). #}}
+{{ $contact_email = ( email_public_query == true ? email : '' ) }}
+{{ if ( $contact_email || telephone || telephone_mobile || mitel_extension || fax || location ) }}
 	<section class="container-fluid p-0 p-xs-8 p-sm-10 person-info bg-white">
 		<h2 class="h3">Contact</h2>
 		<dl>
 			{{# Editor/importer-controlled contact fields: `sanitize` HTML-encodes each href value so a `"`-breakout payload cannot escape the attribute (Antlers is raw by default). The `mailto:`/`tel:` scheme is a literal prefix, so there is no scheme-injection sink. #}}
-			{{ if email }}
+			{{ if $contact_email }}
 				<dt>Email</dt>
-				<dd><a href="mailto:{{ email | sanitize }}" rel="noopener">{{ email | strip_tags }}</a></dd>
+				<dd><a href="mailto:{{ $contact_email | sanitize }}" rel="noopener">{{ $contact_email | strip_tags }}</a></dd>
 			{{ /if }}
 			{{ if telephone }}
 				<dt>Office Telephone Number</dt>
