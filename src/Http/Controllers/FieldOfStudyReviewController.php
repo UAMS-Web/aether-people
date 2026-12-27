@@ -23,7 +23,8 @@ use UAMSWeb\Aether\People\Support\PeopleCollection;
  * (UAMS-Web/aether-people#423, shape decided on UAMS-Web/aether-people#425).
  *
  * Both are for super admin users only. A review is written against the value the entry holds when the
- * request arrives, never a value the request carries, so a stale page cannot approve a value it did not show.
+ * request arrives. The request carries the value the page showed, and a review is refused when the two differ, so a
+ * stale page cannot approve a value it did not show (UAMS-Web/aether-people#507).
  */
 class FieldOfStudyReviewController extends CpController
 {
@@ -102,6 +103,7 @@ class FieldOfStudyReviewController extends CpController
             'row' => ['required', 'string'],
             'field' => ['required', 'in:'.implode(',', FieldOfStudyFreeTextUses::FIELDS)],
             'status' => ['required', 'in:approved,dismissed,clear'],
+            'value' => ['required_unless:status,clear', 'string'],
         ]);
 
         $entryId = $request->string('entry')->toString();
@@ -109,6 +111,13 @@ class FieldOfStudyReviewController extends CpController
         $status = $request->string('status')->toString();
 
         $value = $this->currentValue($entryId, $rowId, $request->string('field')->toString());
+
+        // Compared without outer spaces, which a host's middleware trims from the request
+        if ($status !== 'clear' && trim($value) !== trim($request->string('value')->toString())) {
+            $request->session()->flash('error', __('This text changed after the page was opened, so nothing was saved. Review the new text.'));
+
+            return back();
+        }
 
         if ($status === 'clear') {
             $store->clear($entryId, $rowId);

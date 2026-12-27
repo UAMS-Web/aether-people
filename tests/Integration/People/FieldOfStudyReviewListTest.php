@@ -226,7 +226,7 @@ it('sorts by person and by how many uses hold the value', function (): void {
 
 it('refuses anyone but a super admin the page and the review endpoint', function (): void {
     reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Biostatistics')]);
-    $body = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved'];
+    $body = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved', 'value' => 'Biostatistics'];
 
     test()->actingAs(reviewListUser(false, 'review-list-plain@example.test'));
     test()->get(reviewListUrl('index'))->assertForbidden();
@@ -240,7 +240,7 @@ it('approves, dismisses and clears a use, recording who and when', function (): 
     $user = reviewListUser(true, 'review-list-act@example.test');
     test()->actingAs($user);
     $url = reviewListUrl('review');
-    $body = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text'];
+    $body = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'value' => 'Biostatistics'];
     $store = app(FieldOfStudyReviewStore::class);
 
     test()->post($url, $body + ['status' => 'approved'])->assertRedirect();
@@ -271,7 +271,7 @@ it('approves, dismisses and clears a use, recording who and when', function (): 
 it('makes an approved use unreviewed again when its value changes, and drops it when the text is cleared', function (): void {
     reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Biostatistics')]);
     test()->actingAs(reviewListUser(true, 'review-list-change@example.test'));
-    test()->post(reviewListUrl('review'), ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved'])->assertRedirect();
+    test()->post(reviewListUrl('review'), ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved', 'value' => 'Biostatistics'])->assertRedirect();
     expect(reviewListRows())->toBe([]);
 
     // The value changes on a save, which also rebuilds the cached list
@@ -289,13 +289,32 @@ it('makes an approved use unreviewed again when its value changes, and drops it 
     expect(reviewListRows(['filter' => 'all']))->toBe([]);
 });
 
-it('reviews the value the entry holds, not one the request names', function (): void {
-    reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Biostatistics')]);
+it('stores no review when the entry holds another text than the page showed (UAMS-Web/aether-people#507)', function (string $status): void {
+    reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Biostatistics II')]);
     test()->actingAs(reviewListUser(true, 'review-list-value@example.test'));
 
-    test()->post(reviewListUrl('review'), ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved', 'value' => 'Something else'])->assertRedirect();
+    test()->post(reviewListUrl('review'), ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => $status, 'value' => 'Biostatistics'])
+        ->assertRedirect()
+        ->assertSessionHas('error', 'This text changed after the page was opened, so nothing was saved. Review the new text.')
+        ->assertSessionMissing('success');
 
-    expect(app(FieldOfStudyReviewStore::class)->status('p1', 'r1', 'Biostatistics'))->toBe('approved');
+    $store = app(FieldOfStudyReviewStore::class);
+
+    expect($store->status('p1', 'r1', 'Biostatistics II'))->toBeNull()
+        ->and($store->status('p1', 'r1', 'Biostatistics'))->toBeNull();
+})->with(['approved', 'dismissed']);
+
+it('reviews a text with outer spaces, which the request may have lost, and clears one without its text', function (): void {
+    reviewListPerson('p1', 'Ada', [reviewListRow('r1', ' Biostatistics ')]);
+    test()->actingAs(reviewListUser(true, 'review-list-spaces@example.test'));
+    $body = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text'];
+    $store = app(FieldOfStudyReviewStore::class);
+
+    test()->post(reviewListUrl('review'), $body + ['status' => 'approved', 'value' => 'Biostatistics'])->assertRedirect();
+    expect($store->status('p1', 'r1', ' Biostatistics '))->toBe('approved');
+
+    test()->post(reviewListUrl('review'), $body + ['status' => 'clear'])->assertRedirect();
+    expect($store->status('p1', 'r1', ' Biostatistics '))->toBeNull();
 });
 
 it('refuses a review of a row or entry that does not exist, or whose text is blank', function (array $body): void {
@@ -303,7 +322,7 @@ it('refuses a review of a row or entry that does not exist, or whose text is bla
     roleTitleScopeUnitEntry('other', 'pages', ['education' => [reviewListRow('r9', 'Elsewhere')]]);
     test()->actingAs(reviewListUser(true, 'review-list-refuse@example.test'));
 
-    test()->post(reviewListUrl('review'), $body + ['status' => 'approved', 'field' => 'field_of_study_free_text'])->assertNotFound();
+    test()->post(reviewListUrl('review'), $body + ['status' => 'approved', 'field' => 'field_of_study_free_text', 'value' => 'Biostatistics'])->assertNotFound();
 
     expect(app(FieldOfStudyReviewStore::class)->status('p1', 'r2', ''))->toBeNull();
 })->with([
@@ -317,7 +336,7 @@ it('refuses a review of a row or entry that does not exist, or whose text is bla
 it('refuses a review request that is not well formed, naming the field', function (array $body, string $invalid): void {
     reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Biostatistics')]);
     test()->actingAs(reviewListUser(true, 'review-list-invalid@example.test'));
-    $valid = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved'];
+    $valid = ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved', 'value' => 'Biostatistics'];
 
     test()->post(reviewListUrl('review'), array_filter($body + $valid, static fn (mixed $value): bool => $value !== null))->assertSessionHasErrors($invalid);
 
@@ -331,6 +350,8 @@ it('refuses a review request that is not well formed, naming the field', functio
     'field that is a list' => [['field' => ['field_of_study_free_text']], 'field'],
     'field that is not reviewed' => [['field' => 'degree_free_text'], 'field'],
     'no status' => [['status' => null], 'status'],
+    'no value' => [['value' => null], 'value'],
+    'value that is a list' => [['value' => ['Biostatistics']], 'value'],
     'status that is a list' => [['status' => ['approved']], 'status'],
     'status that does not exist' => [['status' => 'maybe'], 'status'],
 ]);
@@ -347,7 +368,7 @@ it('tells the user the review was saved', function (): void {
     reviewListPerson('p1', 'Ada', [reviewListRow('r1', 'Biostatistics')]);
     test()->actingAs(reviewListUser(true, 'review-list-toast@example.test'));
 
-    test()->post(reviewListUrl('review'), ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved'])
+    test()->post(reviewListUrl('review'), ['entry' => 'p1', 'row' => 'r1', 'field' => 'field_of_study_free_text', 'status' => 'approved', 'value' => 'Biostatistics'])
         ->assertSessionHas('success', 'Review saved.');
 });
 
