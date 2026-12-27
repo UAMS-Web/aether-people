@@ -105,6 +105,7 @@ function workdayFieldsPerson(string $id, array $data = [], bool $published = fal
         'uams_worker_subtype' => 'employee',
         'uams_employee_subtype' => 'regular',
         'uams_workday_id' => ['workday_universal_id' => 'WD-100', 'workday_employee_id' => 'E-100'],
+        'uams_email' => 'uhura@uams.example.test',
         'gender' => 'female',
         'person_name' => ['first_name' => 'Nyota', 'last_name' => 'Uhura'],
         ...$data,
@@ -131,6 +132,7 @@ function workdayFieldsChange(string $id): array
         'uams_worker_subtype' => 'contingent_worker',
         'uams_employee_subtype' => 'temporary',
         'uams_workday_id' => ['workday_universal_id' => 'WD-999', 'workday_employee_id' => 'E-999'],
+        'uams_email' => 'changed@uams.example.test',
         'trainee_type' => 'resident',
         'gender' => 'male',
         'person_name' => ['first_name' => 'Changed', 'last_name' => 'Name'],
@@ -268,6 +270,7 @@ beforeEach(function (): void {
             ['handle' => 'workday_universal_id', 'field' => ['type' => 'text']],
             ['handle' => 'workday_employee_id', 'field' => ['type' => 'text']],
         ]],
+        'uams_email' => ['type' => 'text'],
         'trainee_type' => ['type' => 'select', 'options' => ['none' => 'Not a trainee', 'resident' => 'Resident', 'fellow' => 'Fellow']],
     ]);
     $blueprint->setHandle('person');
@@ -282,7 +285,7 @@ afterEach(function (): void {
 it('locks the always-Workday fields and the trainee type only once Workday supplied it', function (): void {
     $fields = app(WorkdayManagedFields::class);
 
-    expect($fields->lockedHandles([]))->toBe(['person_name', 'uams_worker_query', 'uams_worker_subtype', 'uams_employee_subtype', 'uams_workday_id', 'workday_gender'])
+    expect($fields->lockedHandles([]))->toBe(['person_name', 'uams_worker_query', 'uams_worker_subtype', 'uams_employee_subtype', 'uams_workday_id', 'uams_email', 'workday_gender'])
         ->and($fields->isLocked('trainee_type', []))->toBeFalse()
         ->and($fields->isLocked('trainee_type', ['workday_supplied' => ['trainee_type']]))->toBeTrue()
         ->and($fields->isLocked('trainee_type', ['workday_supplied' => ['resident_query']]))->toBeFalse()
@@ -354,6 +357,7 @@ it('keeps the Workday fields of a draft when an editor saves it', function (): v
         ->and($nyota->get('uams_worker_query'))->toBeTrue()
         ->and($nyota->get('uams_worker_subtype'))->toBe('employee')
         ->and($nyota->get('uams_employee_subtype'))->toBe('regular')
+        ->and($nyota->get('uams_email'))->toBe('uhura@uams.example.test')
         ->and($nyota->get('uams_workday_id'))->toBe(['workday_universal_id' => 'WD-100', 'workday_employee_id' => 'E-100']);
 });
 
@@ -374,6 +378,7 @@ it('keeps the Workday fields of a published entry in the working copy an editor 
         ->and($copy->get('gender'))->toBe('male')
         ->and($copy->get('person_name'))->toBe(['first_name' => 'Nyota', 'last_name' => 'Uhura'])
         ->and($copy->get('uams_worker_query'))->toBeTrue()
+        ->and($copy->get('uams_email'))->toBe('uhura@uams.example.test')
         ->and($copy->get('uams_workday_id'))->toBe(['workday_universal_id' => 'WD-100', 'workday_employee_id' => 'E-100']);
 });
 
@@ -434,6 +439,7 @@ it('keeps the Workday fields of an entry an editor creates empty', function (): 
     expect($created->get('bio'))->toBe('Changed bio')
         ->and($created->has('uams_workday_id'))->toBeFalse()
         ->and($created->has('uams_worker_query'))->toBeFalse()
+        ->and($created->has('uams_email'))->toBeFalse()
         ->and($created->has('person_name'))->toBeFalse()
         ->and($created->get('trainee_type'))->toBe('resident');
 });
@@ -448,6 +454,7 @@ it('lets an administrator change the Workday fields', function (): void {
     $nyota = workdayFieldsFind('nyota');
 
     expect($nyota->get('uams_worker_query'))->toBeFalse()
+        ->and($nyota->get('uams_email'))->toBe('changed@uams.example.test')
         ->and($nyota->get('uams_workday_id'))->toBe(['workday_universal_id' => 'WD-999', 'workday_employee_id' => 'E-999'])
         ->and($nyota->get('person_name'))->toBe(['first_name' => 'Changed', 'last_name' => 'Name'])
         ->and($nyota->get('trainee_type'))->toBe('resident');

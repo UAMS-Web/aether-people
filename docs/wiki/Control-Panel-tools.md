@@ -90,10 +90,12 @@ A user group can limit its members to the people linked to certain organizations
 
 For users the editing scope applies to, these fields are read-only, and any attempt to change them is undone on save:
 
-- `person_name`, `uams_worker_query`, `uams_worker_subtype`, `uams_employee_subtype`, `uams_workday_id` and `workday_gender`, always;
+- `person_name`, `uams_worker_query`, `uams_worker_subtype`, `uams_employee_subtype`, `uams_workday_id`, `uams_email` and `workday_gender`, always;
 - `trainee_type`, only when the entry's `workday_supplied` list names it.
 
 The nickname, pronunciation and display format fields, and `gender`, stay editable. Locked fields are restored to their stored values in entries, working copies and restored revisions, so a locked field cannot be given a first value either.
+
+`uams_email` is the primary UAMS email address, for messages sent to the person. It is optional, and no page, block, contact card or search card of this add-on shows it. The public address is `email`, on the Contact Information tab.
 
 ### Gender overrides
 
