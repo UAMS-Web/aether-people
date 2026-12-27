@@ -216,7 +216,7 @@ jobs:
         run: composer stan
       - run: composer test
 
-  # The add-on requires `uams-web/aether-fieldtypes` at `>=0.1 <1.0`, so a new `0.x` of that package
+  # The add-on requires `uams-web/aether-fieldtypes` at `>=0.9.1 <1.0`, so a new `0.x` of that package
   # reaches a host without a change here. Every other job installs the locked version; this one
   # resolves the newest version the range allows and runs Larastan and Pest against it, so a release
   # that breaks the add-on fails here instead of in a host.
