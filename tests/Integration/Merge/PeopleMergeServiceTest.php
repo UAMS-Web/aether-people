@@ -301,12 +301,11 @@ it('commits a merge: survivor identity preserved, selection applied, refs re-poi
     expect(Entry::find('lose'))->toBeNull();
 });
 
-/**
- * @param  array<string, mixed>  $survivor  The survivor's data.
- * @param  array<string, mixed>  $loser  The retired person's data.
- */
 it('answers yes to the credentials question when the merged person holds credentials', function (array $survivor, array $loser): void {
+    /** @var array<string, mixed> $survivor */
     pmMakePerson('surv', 'survivor', $survivor);
+
+    /** @var array<string, mixed> $loser */
     pmMakePerson('lose', 'loser', $loser);
 
     pmService()->merge(['surv', 'lose'], 'surv', []);
