@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
@@ -22,6 +23,7 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\Role;
 use Statamic\Facades\User;
 use Statamic\Facades\UserGroup;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
@@ -178,6 +180,7 @@ function informationRequestEditor(array $permissions = ['view people entries', '
  * Run the action from the listing, as the Control Panel does.
  *
  * @param  string  ...$ids  The selected people.
+ * @return TestResponse<Response>
  */
 function runInformationRequest(string ...$ids): TestResponse
 {
@@ -186,6 +189,16 @@ function runInformationRequest(string ...$ids): TestResponse
         'selections' => $ids,
         'values' => [],
     ]);
+}
+
+/**
+ * A selection, as the action receives it.
+ *
+ * @return Illuminate\Support\Collection<int, mixed>
+ */
+function informationRequestSelection(mixed ...$items): Illuminate\Support\Collection
+{
+    return collect(array_values($items));
 }
 
 /**
@@ -233,6 +246,20 @@ it('emails the person at their UAMS address and records the request', function (
         ->and($requests[0]->reminders)->toBe([]);
 });
 
+it('records who sent the request, whatever kind of id their account has', function (): void {
+    $person = informationRequestEntry('chapel');
+    $action = new AskForMissingInformation;
+
+    // Nobody signed in, then an account with a numeric id, as a database user has
+    $action->run(informationRequestSelection($person), []);
+    expect(recordedRequests()[0]->by)->toBe('');
+    File::deleteDirectory(mustBeString($this->requestDirectory, 'the test directory').'/requests');
+
+    informationRequestEditor()->id(7);
+    $action->run(informationRequestSelection($person), []);
+    expect(recordedRequests()[0]->by)->toBe('7');
+});
+
 it('leaves the entry and its revisions unchanged', function (): void {
     $path = mustBeString(informationRequestEntry('chapel')->path(), 'the entry file');
     $before = File::get($path);
@@ -244,7 +271,7 @@ it('leaves the entry and its revisions unchanged', function (): void {
 
     expect(File::get($path))->toBe($before)
         ->and($entry->hasWorkingCopy())->toBeFalse()
-        ->and($entry->revisions()->all())->toBe([]);
+        ->and(mustBe(Illuminate\Support\Collection::class, $entry->revisions(), 'the revisions')->all())->toBe([]);
 });
 
 it('refuses with the reason shown, and neither sends nor records', function (array $data, bool $published, bool $ready, string $reason): void {
@@ -318,7 +345,11 @@ it('refuses while another request to the same person is being sent', function ()
 });
 
 it('records nothing and tells the editor when the send fails', function (): void {
-    Exceptions::fake();
+    // Statamic takes over exception handling in the Control Panel, so the report is read from the log
+    $reports = 0;
+    Event::listen(MessageLogged::class, static function (MessageLogged $message) use (&$reports): void {
+        $reports += ($message->context['exception'] ?? null) instanceof TransportException ? 1 : 0;
+    });
     informationRequestEntry('chapel');
     informationRequestEditor();
 
@@ -345,12 +376,11 @@ it('records nothing and tells the editor when the send fails', function (): void
 
     runInformationRequest('chapel')->assertJson(['success' => false, 'message' => 'The email could not be sent, so no request was recorded. Try again later.']);
 
-    expect(recordedRequests())->toBe([]);
-    Exceptions::assertReported(TransportException::class);
+    expect(recordedRequests())->toBe([])
+        ->and($reports)->toBe(1);
 });
 
 it('refuses rather than guess when an earlier record cannot be read', function (string $contents): void {
-    Exceptions::fake();
     informationRequestEntry('chapel');
     earlierRequest(InformationRequestState::Open);
     File::put(mustBeString($this->requestDirectory, 'the test directory').'/requests/chapel/01earlier.json', $contents);
@@ -398,7 +428,7 @@ it('asks one person at a time', function (): void {
     runInformationRequest('chapel', 'mccoy')->assertJson(['success' => false, 'message' => 'Ask one person at a time.']);
 
     Mail::assertNothingSent();
-    expect((new AskForMissingInformation)->visibleToBulk(collect([Entry::find('chapel'), Entry::find('mccoy')])))->toBeFalse();
+    expect((new AskForMissingInformation)->visibleToBulk(informationRequestSelection(Entry::find('chapel'), Entry::find('mccoy'))))->toBeFalse();
 });
 
 it('is offered on a person only, once the form has an address', function (): void {
@@ -423,7 +453,7 @@ it('holds no personal data beyond the name', function (string $name, string $gre
 
     $mail->assertHasSubject('Please complete your UAMS profile');
     $mail->assertSeeInHtml($greeting);
-    $mail->assertSeeInText($greeting, false);
+    $mail->assertSeeInText($greeting);
     $mail->assertSeeInHtml('href="'.INFORMATION_REQUEST_FORM.'"', false);
     $mail->assertSeeInText(INFORMATION_REQUEST_FORM);
 

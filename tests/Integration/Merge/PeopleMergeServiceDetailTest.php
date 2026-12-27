@@ -619,7 +619,7 @@ it('retires every localization of a loser without firing delete events', functio
 it('keeps retiring after a loser that has already gone', function (): void {
     pmdPerson('lose', 'old-jane');
 
-    pmdCall('retireLosers', ['ghost', 'lose']);
+    pmdCall('retireLosers', ['ghost', 'lose'], 'surv');
 
     expect(Entry::find('lose'))->toBeNull();
 });

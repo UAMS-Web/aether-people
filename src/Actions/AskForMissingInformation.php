@@ -111,9 +111,9 @@ class AskForMissingInformation extends Action
             throw new InformationRequestRefused('Ask one person at a time.');
         }
 
-        $by = User::current()?->id();
+        $by = User::current()?->getAuthIdentifier();
 
-        app(InformationRequests::class)->send($person, \is_string($by) ? $by : '');
+        app(InformationRequests::class)->send($person, \is_scalar($by) ? (string) $by : '');
 
         return 'The request was sent.';
     }
