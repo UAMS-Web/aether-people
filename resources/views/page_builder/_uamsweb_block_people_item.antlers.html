@@ -10,6 +10,10 @@
 
 		{{ $display_detail_keys = display_detail | pluck('key') }}
 
+	{{# The person's name, escaped once here because the heading below is built as markup. #}}
+
+		{{ $person_name = ( title ?? '' ) | sanitize }}
+
 	{{# Single Profile Link #}}
 
 		{{# The person's visibility level (UAMS-Web/aether-people#468). Only Full has a profile page, so
@@ -43,7 +47,8 @@
 
 					{{# Link Attributes #}}
 
-						{{ $item_heading_link_href = 'href="' + $item_heading_link_url + '"' }}
+						{{ $item_heading_link_url_text = $item_heading_link_url | sanitize_url }}
+						{{ $item_heading_link_href = 'href="' + $item_heading_link_url_text + '"' }}
 						{{ $item_heading_link_target = block:entry_link_target ? 'target="_blank" rel="noopener noreferrer"' : '' }}
 
 						{{ $item_heading_link_attr = [
@@ -58,17 +63,17 @@
 						{{ $item_heading_indicator = '' }}
 					{{ /if }}
 
-					{{ $item_heading = '<a ' + $item_heading_link_attr + '>' + title + $item_heading_indicator + '</a>' }}
+					{{ $item_heading = '<a ' + $item_heading_link_attr + '>' + $person_name + $item_heading_indicator + '</a>' }}
 
 				{{ else }}
 					{{# If the URL does not exist #}}
-					{{ $item_heading = title }}
+					{{ $item_heading = $person_name }}
 
 				{{ /if }}
 
 		{{ else }}
 			{{# If the block is configured to not include single profile URLs, or the person has none #}}
-			{{ $item_heading = title }}
+			{{ $item_heading = $person_name }}
 
 		{{ /if }}
 
@@ -86,7 +91,7 @@
 					srcset="{{ glide :src="portrait:url" w="128" h="171" fit="crop_focal" }} 1x, {{ glide :src="portrait:url" w="256" h="342" fit="crop_focal" }} 2x"
 					width="128"
 					height="171"
-					alt="{{ title }}">
+					alt="{{ $person_name }}">
 			</div>
 		{{ /if }}
 		<div class="uamspeople-box-info ps-align-left">
@@ -120,35 +125,35 @@
 					{{ /if }}
 				{{ /if }}
 				{{ if $person_level == 'full' && email && ( $display_detail_keys | contains('email') ) }}
-					<div class="uamspeople-single-email" itemprop="https://schema.org/email"><span class="label">Email:</span> <a href="mailto:{{ email }}">{{ email }}</a></div>
+					<div class="uamspeople-single-email" itemprop="https://schema.org/email"><span class="label">Email:</span> <a href="mailto:{{ email | sanitize }}">{{ email | sanitize }}</a></div>
 				{{ /if }}
 				{{ if $person_level == 'full' && telephone && ( $display_detail_keys | contains('telephone') ) }}
-					<div class="uamspeople-single-telephone"><span class="label">Phone:</span> <a href="tel:{{ telephone }}">{{ telephone }}</a></div>
+					<div class="uamspeople-single-telephone"><span class="label">Phone:</span> <a href="tel:{{ telephone | sanitize }}">{{ telephone | sanitize }}</a></div>
 				{{ /if }}
 				{{ if $person_level == 'full' && fax && ( $display_detail_keys | contains('fax') ) }}
-					<div class="ps-fax"><span class="label">Fax:</span> {{ fax }}</div>
+					<div class="ps-fax"><span class="label">Fax:</span> {{ fax | sanitize }}</div>
 				{{ /if }}
 				{{ if $person_level == 'full' && location && ( $display_detail_keys | contains('location') ) }}
-					<div class="uamspeople-single-location"><span class="label">Location:</span> {{ location }}</div>
+					<div class="uamspeople-single-location"><span class="label">Location:</span> {{ location | sanitize }}</div>
 				{{ /if }}
 				{{ if $person_level == 'full' && clinical_profile_url && ( $display_detail_keys | contains('website') ) }}
 					{{ $clinical_profile_link_text = clinical_profile_link_text ?? 'UAMS Health Provider Profile' }}
-					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ clinical_profile_url }}" aria-label="{{ $clinical_profile_link_text }}, {{ title }}">{{ $clinical_profile_link_text }}</a></div>
+					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ clinical_profile_url | sanitize_url }}" aria-label="{{ $clinical_profile_link_text | sanitize }}, {{ $person_name }}">{{ $clinical_profile_link_text | sanitize }}</a></div>
 				{{ /if }}
 				{{ if $person_level == 'full' && ( academic_profile_url == true ) && ( $display_detail_keys | contains('deptweb') ) }}
 					{{ $academic_profile_link_text = academic_profile_link_text ?? 'UAMS Academic Profile' }}
-					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ academic_profile_url }}" aria-label="{{ $academic_profile_link_text }}, {{ title }}">{{ $academic_profile_link_text }}</a></div>
+					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ academic_profile_url | sanitize_url }}" aria-label="{{ $academic_profile_link_text | sanitize }}, {{ $person_name }}">{{ $academic_profile_link_text | sanitize }}</a></div>
 				{{ /if }}
 				{{ if $person_level == 'full' && research_profile_url && ( $display_detail_keys | contains('triweb') ) }}
 					{{ $research_profile_link_text = research_profile_link_text ?? 'UAMS Research Profile' }}
-					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ research_profile_url }}" aria-label="{{ $research_profile_link_text }}, {{ title }}">{{ $research_profile_link_text }}</a></div>
+					<div class="uamspeople-single-website"><span class="label">Website:</span> <a href="{{ research_profile_url | sanitize_url }}" aria-label="{{ $research_profile_link_text | sanitize }}, {{ $person_name }}">{{ $research_profile_link_text | sanitize }}</a></div>
 				{{ /if }}
 				{{ if $person_level == 'full' && clinical_video_url && ( $display_detail_keys | contains('youtube') ) }}
 					{{ $video_link_text = clinical_video_link_text ?? ( 'Video Referencing ' + title ) }}
-					<div class="uamspeople-single-__"><span class="label">Video:</span> <a href="{{ clinical_video_url }}" aria-label="{{ $video_link_text }}, {{ title }}">{{ $video_link_text }}</a></div>
+					<div class="uamspeople-single-__"><span class="label">Video:</span> <a href="{{ clinical_video_url | sanitize_url }}" aria-label="{{ $video_link_text | sanitize }}, {{ $person_name }}">{{ $video_link_text | sanitize }}</a></div>
 				{{ /if }}
 				{{ if $person_level == 'full' && bio_short && ( $display_detail_keys | contains('freehtml') ) }}
-					<div class="uamspeople-single-freehtml">{{ bio_short }}</div>
+					<div class="uamspeople-single-freehtml">{{ bio_short | sanitize }}</div>
 				{{ /if }}
 			</div>
 		</div>
