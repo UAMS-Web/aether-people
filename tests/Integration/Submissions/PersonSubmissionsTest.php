@@ -298,7 +298,7 @@ it('refuses to bring in a submission the entry does not hold', function (): void
         ->and(fn (): bool => submissionService()->bringIn($entry, 'unknown'))->toThrow(InvalidArgumentException::class, 'No held submission');
 });
 
-it('drops an entry\'s submissions with the entry, and no other entry\'s', function (): void {
+it("drops an entry's submissions with the entry, and no other entry's", function (): void {
     $nyota = submissionEntry('nyota');
     $hikaru = submissionEntry('hikaru', published: false);
     submissionService()->submit($nyota, ['bio' => 'First bio']);
@@ -312,7 +312,7 @@ it('drops an entry\'s submissions with the entry, and no other entry\'s', functi
         ->and(submissionStored('hikaru'))->toHaveCount(1);
 });
 
-it('leaves submissions alone when a kept revision, or another collection\'s item, is deleted', function (): void {
+it("leaves submissions alone when a kept revision, or another collection's item, is deleted", function (): void {
     // The same id in another collection stands for any working copy or entry that is not a person's
     $store = mustBe(PersonSubmissionStore::class, app(PersonSubmissionStore::class), 'the store');
     $ship = submissionEntry('enterprise', collection: 'vessels');
@@ -322,6 +322,7 @@ it('leaves submissions alone when a kept revision, or another collection\'s item
     mustBe(Revision::class, $ship->makeWorkingCopy(), 'a working copy')->save();
     $ship->deleteWorkingCopy();
     $ship->delete();
+
     expect(submissionStored('enterprise'))->toEqual([$placed]);
 
     $entry = submissionEntry('nyota');
@@ -330,6 +331,7 @@ it('leaves submissions alone when a kept revision, or another collection\'s item
     $revision->action('publish');
     $revision->save();
     $revision->delete();
+
     expect(submissionStored('nyota'))->toHaveCount(1);
 });
 
