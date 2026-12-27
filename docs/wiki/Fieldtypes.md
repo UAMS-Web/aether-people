@@ -39,7 +39,7 @@ A text input with a paired phonetic input. Options:
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `text_label`, `phonetic_label` | empty | Labels for the two inputs. |
+| `text_label`, `phonetic_label` | empty | Labels for the two inputs. Empty, a public form uses "Text" and "Phonetic text", and the Control Panel uses "Text" and "Phonetic text (IPA)". |
 | `quote_straight_on_text` | off | Shows straight double quotes as a decorative prefix and suffix on the text input. They are not stored. |
 | `split_inputs` | on | Shows the two inputs side by side. |
 | `border` | on | Draws a border around the pair. |
