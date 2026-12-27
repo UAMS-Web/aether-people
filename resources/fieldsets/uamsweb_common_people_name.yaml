@@ -23,6 +23,7 @@ fields:
       phonetic_label: 'Nickname (Phonetic Text)'
       include_phonetic_instructions: false
       quote_straight_on_text: true
+      require_text: false
       localizable: false
   -
     handle: name_pronunciation

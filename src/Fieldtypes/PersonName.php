@@ -329,6 +329,11 @@ class PersonName extends Fieldtype
 
         $dot = static fn (string $path): string => $prefix.'.'.$path;
 
+        // Statamic prefixes the rule keys of a replicator row, and a rule's parameters only where they
+        // start with `{this}.`. Without it, a row would read the switches of the top-level field that
+        // shares its handle (UAMS-Web/aether-people#498).
+        $thisDot = static fn (string $path): string => '{this}.'.$dot($path);
+
         $suffixValues = \array_column(
             PersonNameDisplayFormats::generationalSuffixSelectOptions(),
             'value'
@@ -355,12 +360,12 @@ class PersonName extends Fieldtype
         $rules[$dot('middle_name.text')] = $this->mergeTextRules(
             $mustText,
             false,
-            'required_if:'.$dot('no_middle_name').',false'
+            'required_if:'.$thisDot('no_middle_name').',false'
         );
         $rules[$dot('middle_name.phonetic_text')] = $this->mergePhoneticRules(
             $requirePhonetic,
             false,
-            'required_if:'.$dot('no_middle_name').',false'
+            'required_if:'.$thisDot('no_middle_name').',false'
         );
 
         if ($includeNickname) {
@@ -369,12 +374,12 @@ class PersonName extends Fieldtype
             $rules[$dot('nickname.text')] = $this->mergeTextRules(
                 $mustText,
                 false,
-                'required_if:'.$dot('no_nickname').',false'
+                'required_if:'.$thisDot('no_nickname').',false'
             );
             $rules[$dot('nickname.phonetic_text')] = $this->mergePhoneticRules(
                 $requirePhonetic,
                 false,
-                'required_if:'.$dot('no_nickname').',false'
+                'required_if:'.$thisDot('no_nickname').',false'
             );
         }
 
@@ -391,7 +396,7 @@ class PersonName extends Fieldtype
         );
 
         $rules[$dot('generational_suffix')] = $this->suffixRules(
-            $dot,
+            $thisDot,
             $suffixValues,
             $mustText
         );
@@ -419,6 +424,7 @@ class PersonName extends Fieldtype
             $includeNickname,
             $prefix,
             $dot,
+            $thisDot,
             $suffixValues,
             $mustText
         );
@@ -469,12 +475,12 @@ class PersonName extends Fieldtype
     }
 
     /**
-     * @param  callable(string): string  $dot
+     * @param  callable(string): string  $thisDot  Path to a sibling part, for a rule parameter
      * @param  array<int, string>  $suffixValues
      * @return array<int, string|\Stringable>
      */
     private function suffixRules(
-        callable $dot,
+        callable $thisDot,
         array $suffixValues,
         bool $mustText
     ): array {
@@ -484,7 +490,7 @@ class PersonName extends Fieldtype
             return [
                 'nullable',
                 'string',
-                'required_if:'.$dot('no_generational_suffix').',false',
+                'required_if:'.$thisDot('no_generational_suffix').',false',
                 $inRule,
             ];
         }
