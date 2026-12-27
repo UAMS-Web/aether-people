@@ -109,11 +109,11 @@ class InformationRequests
 
         try {
             Mail::to(trim($address))->send(new InformationRequestMail(self::name($person), $url));
-        } catch (\Throwable $exception) {
+        } catch (\Throwable $throwable) {
             $this->store->forget($request);
-            report($exception);
+            report($throwable);
 
-            throw new InformationRequestRefused('The email could not be sent, so no request was recorded. Try again later.', previous: $exception);
+            throw new InformationRequestRefused('The email could not be sent, so no request was recorded. Try again later.', previous: $throwable);
         }
 
         return $request;

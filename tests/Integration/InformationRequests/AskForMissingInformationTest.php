@@ -117,9 +117,9 @@ afterEach(function (): void {
  */
 function informationRequestReadiness(bool $ready): void
 {
-    app()->instance(PublishingReadiness::class, new class($ready) implements PublishingReadiness
+    app()->instance(PublishingReadiness::class, new readonly class($ready) implements PublishingReadiness
     {
-        public function __construct(private readonly bool $ready) {}
+        public function __construct(private bool $ready) {}
 
         public function isReady(EntryItem $entry): bool
         {
@@ -252,6 +252,7 @@ it('records who sent the request, whatever kind of id their account has', functi
 
     // Nobody signed in, then an account with a numeric id, as a database user has
     $action->run(informationRequestSelection($person), []);
+
     expect(recordedRequests()[0]->by)->toBe('');
     File::deleteDirectory(mustBeString($this->requestDirectory, 'the test directory').'/requests');
 
@@ -484,7 +485,7 @@ it('keeps a waiting request when a merge retires the duplicate it was sent for',
     informationRequestEntry('chapel-2');
     $earlier = earlierRequest(InformationRequestState::Open, 'chapel-2');
 
-    (new PeopleMergeService(HostFakes::entryReferenceRepointer(), new RedirectsGlobalWriter))->merge(['chapel', 'chapel-2'], 'chapel', []);
+    new PeopleMergeService(HostFakes::entryReferenceRepointer(), new RedirectsGlobalWriter)->merge(['chapel', 'chapel-2'], 'chapel', []);
 
     $requests = recordedRequests();
 
