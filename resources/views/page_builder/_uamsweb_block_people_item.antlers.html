@@ -18,12 +18,15 @@
 
 		{{# The person's visibility level (UAMS-Web/aether-people#468). Only Full has a profile page, so
 		   only Full links its heading: a person listed without a profile page shows the name and title
-		   as plain text, and none of the other details. The augmented select is a labeled value, so the
-		   level is read from its `value`; the bare read covers a value that was never augmented, and an
-		   unset one takes the field's `full` default. Contact email stays hidden below Full until the
-		   contact-email visibility setting (UAMS-Web/uams-statamic#272) can say otherwise. #}}
+		   as plain text, and of the other details only a contact email that was made public. The
+		   augmented select is a labeled value, so the level is read from its `value`; the bare read
+		   covers a value that was never augmented, and an unset one takes the field's `full` default. #}}
 
 		{{ $person_level = visibility_level:value ?? visibility_level ?? 'full' }}
+
+	{{# The contact email shows only after a yes to `email_public_query`; no answer hides it (UAMS-Web/uams-statamic#272). #}}
+
+		{{ $contact_email = ( email_public_query == true ? email : '' ) }}
 
 		{{ if block:entry_link_query && $person_level == 'full' }}
 			{{# If the block is configured to include single profile URLs and the person has one #}}
@@ -124,8 +127,8 @@
 						<p class="uamspeople-single-position"><span itemprop="https://schema.org/jobTitle">{{ job_title | strip_tags | trim | title | widont }}</span></p>
 					{{ /if }}
 				{{ /if }}
-				{{ if $person_level == 'full' && email && ( $display_detail_keys | contains('email') ) }}
-					<div class="uamspeople-single-email" itemprop="https://schema.org/email"><span class="label">Email:</span> <a href="mailto:{{ email | sanitize }}">{{ email | sanitize }}</a></div>
+				{{ if $contact_email && ( $person_level == 'full' || $person_level == 'listed' ) && ( $display_detail_keys | contains('email') ) }}
+					<div class="uamspeople-single-email" itemprop="https://schema.org/email"><span class="label">Email:</span> <a href="mailto:{{ $contact_email | sanitize }}">{{ $contact_email | sanitize }}</a></div>
 				{{ /if }}
 				{{ if $person_level == 'full' && telephone && ( $display_detail_keys | contains('telephone') ) }}
 					<div class="uamspeople-single-telephone"><span class="label">Phone:</span> <a href="tel:{{ telephone | sanitize }}">{{ telephone | sanitize }}</a></div>
