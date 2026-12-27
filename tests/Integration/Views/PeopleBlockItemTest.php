@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\View;
+use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\FormatPhoneStandIn;
 use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\SanitizeUrlStandIn;
 
 /**
@@ -11,7 +12,6 @@ use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\SanitizeUrlStandIn;
  *
  * @command vendor/bin/pest tests/Integration/Views/PeopleBlockItemTest.php
  */
-
 beforeEach(function (): void {
     // Stand in for the host's modifier, which the item's links go through
     app('statamic.modifiers')->put('sanitize_url', SanitizeUrlStandIn::class);
@@ -60,7 +60,7 @@ it('leaves the heading unlinked at Full when the block links no profiles', funct
     expect($html)->toContain('Uhura')->not->toContain('href="/people/uhura"');
 });
 
-it('links a chosen profile only to a web address', function (): void {
+it('passes a chosen profile address through the link modifier', function (): void {
     $html = View::file(dirname(__DIR__, 3).'/resources/views/page_builder/_uamsweb_block_people_item.antlers.html', [
         'title' => 'Nyota Uhura',
         'visibility_level' => ['value' => 'full', 'label' => 'Full'],
@@ -69,7 +69,7 @@ it('links a chosen profile only to a web address', function (): void {
         'block' => ['entry_link_query' => true, 'entry_link_url' => 'clinical_profile', 'entry_link_target' => false],
     ])->render();
 
-    // Expect the heading and the website line to drop the address
+    // Expect the modifier's placeholder in the heading and the website line
     expect($html)->toContain('href="#"')->not->toContain('example:profile');
 });
 
@@ -87,7 +87,7 @@ it('prints the typed details as text, escaped once', function (bool $linked): vo
         'block' => ['entry_link_query' => $linked, 'entry_link_url' => 'default', 'entry_link_target' => false],
     ])->render();
 
-    // Expect each value as typed, with no tag of its own and the quotes kept inside the attribute
+    // Expect each value as typed, with no tag of its own and the quotes printed as typed
     expect($html)->toContain('Nyota&lt;b&gt;x&lt;/b&gt;&amp;')
         ->toContain('Bridge&lt;b&gt;x&lt;/b&gt;')
         ->toContain('Officer&lt;b&gt;x&lt;/b&gt;')
@@ -98,3 +98,22 @@ it('prints the typed details as text, escaped once', function (bool $linked): vo
     'a linked heading' => [true],
     'an unlinked heading' => [false],
 ]);
+
+it('prints the telephone lines of an institutional profile as text', function (): void {
+    // Serve the host's partials and its telephone modifier
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    app('statamic.modifiers')->put('format_phone', FormatPhoneStandIn::class);
+
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/people/institutional/_profile.antlers.html', [
+        'title' => 'Nyota Uhura',
+        'telephone' => 'Office<b>x</b>',
+        'telephone_mobile' => 'Mobile<b>x</b>',
+        'fax' => 'Fax<b>x</b>',
+    ])->render();
+
+    // Expect each number as typed
+    expect($html)->toContain('>Office&lt;b&gt;x&lt;/b&gt;</a>')
+        ->toContain('>Mobile&lt;b&gt;x&lt;/b&gt;</a>')
+        ->toContain('<dd>Fax&lt;b&gt;x&lt;/b&gt;</dd>')
+        ->not->toContain('<b>');
+});

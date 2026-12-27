@@ -23,11 +23,11 @@
 			{{ /if }}
 			{{ if telephone }}
 				<dt>Office Telephone Number</dt>
-				<dd><a href="tel:{{ telephone | sanitize }}" rel="noopener">{{ telephone | format_phone }}</a></dd>
+				<dd><a href="tel:{{ telephone | sanitize }}" rel="noopener">{{ telephone | format_phone | sanitize }}</a></dd>
 			{{ /if }}
 			{{ if telephone_mobile }}
 				<dt>Mobile Telephone Number</dt>
-				<dd><a href="tel:{{ telephone_mobile | sanitize }}" rel="noopener">{{ telephone_mobile | format_phone }}</a></dd>
+				<dd><a href="tel:{{ telephone_mobile | sanitize }}" rel="noopener">{{ telephone_mobile | format_phone | sanitize }}</a></dd>
 			{{ /if }}
 			{{ if mitel_extension }}
 				<dt>Office Mitel Extension</dt>
