@@ -63,3 +63,10 @@ it('declares none of the clinical computed fields in the computed person fieldse
     expect($handles)->toContain('full_name')
         ->and(array_filter($handles, fn (mixed $handle): bool => in_array($handle, ['brand_organizations', 'regions', 'asp_filter', 'clinical_provider_profile_eligible_query', 'clinical_provider_entry'], true)))->toBe([]);
 });
+
+it('does not mark the nickname as required, since a person may have none (UAMS-Web/aether-people#500)', function (): void {
+    $field = app(FieldRepository::class)->find('aether-people::uamsweb_common_people_name.nickname');
+
+    expect($field?->config()['require_text'] ?? null)->toBeFalse()
+        ->and($field?->isRequired())->toBeFalse();
+});

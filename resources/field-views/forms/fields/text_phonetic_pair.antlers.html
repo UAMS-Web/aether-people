@@ -1,7 +1,8 @@
 {{# TextPhoneticPair fieldtype (UAMSWeb\Aether\People\Fieldtypes\TextPhoneticPair): a
     paired text + IPA-phonetic input (UAMS-Web/aether-people#123). Submitted as `{handle}[text]` and
     `{handle}[phonetic_text]`. Blueprint config controls the per-input labels,
-    requirement, and whether the IPA helper alert renders.
+    requirement, and whether the IPA helper alert renders. An input whose label is
+    empty gets a default one, so neither input is ever unnamed (UAMS-Web/aether-people#497).
 
     Server-side validation in TextPhoneticPair::extraRules() enforces the
     require_text / require_phonetic flags (and "international_phonetic_alphabet"
@@ -18,9 +19,13 @@
 	{{# `???` keeps a literal `false`: the text input is left out when the blueprint turns it off. #}}
 	{{ if include_text ??? true }}
 	<div class="form-group mb-2">
-		{{ if text_label }}
-			<label for="{{ id }}-text" class="small text-muted mb-1">{{ text_label }}</label>
-		{{ /if }}
+		<label for="{{ id }}-text" class="small text-muted mb-1">
+			{{ if text_label }}
+				{{ text_label }}
+			{{ else }}
+				{{ trans key="aether-people::fieldtypes.text_phonetic_pair.field.text" }}
+			{{ /if }}
+		</label>
 		<input
 			type="text"
 			id="{{ id }}-text"
@@ -39,14 +44,23 @@
 				readonly
 				aria-readonly="true"
 			{{ /if }}
+			{{# The host's form markup prints the message in an element with this id. #}}
+			{{ if error }}
+				aria-invalid="true"
+				aria-describedby="{{ id }}-error"
+			{{ /if }}
 		>
 	</div>
 	{{ /if }}
 
 	<div class="form-group mb-0">
-		{{ if phonetic_label }}
-			<label for="{{ id }}-phonetic" class="small text-muted mb-1">{{ phonetic_label }}</label>
-		{{ /if }}
+		<label for="{{ id }}-phonetic" class="small text-muted mb-1">
+			{{ if phonetic_label }}
+				{{ phonetic_label }}
+			{{ else }}
+				{{ trans key="aether-people::fieldtypes.text_phonetic_pair.field.phonetic_text" }}
+			{{ /if }}
+		</label>
 		<input
 			type="text"
 			id="{{ id }}-phonetic"
@@ -65,6 +79,11 @@
 			{{ if visibility == 'read_only' }}
 				readonly
 				aria-readonly="true"
+			{{ /if }}
+			{{# The host's form markup prints the message in an element with this id. #}}
+			{{ if error }}
+				aria-invalid="true"
+				aria-describedby="{{ id }}-error"
 			{{ /if }}
 		>
 	</div>

@@ -2,6 +2,7 @@
 import { computed, getCurrentInstance, ref, watch } from 'vue';
 import { Head, router } from '@statamic/cms/inertia';
 import { Header, Panel, PanelHeader, Heading, Card, Description, Badge, Button } from '@statamic/cms/ui';
+import { latestOnly, selectionsForSurvivor } from './mergeSelections.js';
 
 /**
  * People merge reconciliation screen (UAMS-Web/uams-statamic-archive#838).
@@ -37,14 +38,24 @@ const selections = ref(
     Object.fromEntries((props.reconciliation?.fields ?? []).map((field) => [field.handle, field.default_source])),
 );
 
+// Handles whose source the operator chose by hand, which a new survivor leaves alone
+const chosen = new Set();
+
 const preview = ref(null);
 const previewing = ref(false);
 const committing = ref(false);
 
-// Any change to a per-field source invalidates a prior preview, so the operator
-// can only commit against the exact outcome they just reviewed (the Merge button
-// is gated on `preview` being present).
-watch(selections, () => { preview.value = null; }, { deep: true });
+const previews = latestOnly();
+
+// Any change to a per-field source invalidates a prior preview, and one still on its
+// way, so the operator can only commit against the exact outcome they just reviewed
+// (the Merge button is gated on `preview` being present).
+function dropPreview() {
+    preview.value = null;
+    previews.cancel();
+}
+
+watch(selections, dropPreview, { deep: true });
 
 const conflictCount = computed(() => fields.value.filter((field) => field.conflict).length);
 
@@ -59,21 +70,15 @@ function candidateTitle(entryId) {
     return candidates.value.find((c) => c.id === entryId)?.title ?? entryId;
 }
 
-// When the survivor changes, move any field still defaulting to the old survivor
-// onto the new one, so "the survivor wins" stays intuitive. The preview is the
-// authoritative outcome regardless.
+// When the survivor changes, every field nobody chose by hand takes its default for
+// the new one, so "the survivor wins" stays intuitive and no value is dropped. The
+// preview is the authoritative outcome regardless.
 function chooseSurvivor(newSurvivorId) {
-    const previous = survivorId.value;
     survivorId.value = newSurvivorId;
-
-    for (const field of fields.value) {
-        if (selections.value[field.handle] === previous) {
-            selections.value[field.handle] = newSurvivorId;
-        }
-    }
+    selections.value = selectionsForSurvivor(fields.value, selections.value, chosen, newSurvivorId);
 
     // A new survivor invalidates a prior preview
-    preview.value = null;
+    dropPreview();
 }
 
 function payload() {
@@ -86,10 +91,16 @@ function payload() {
 
 async function runPreview() {
     previewing.value = true;
+    const isLatest = previews.start();
     try {
         const { data } = await instance.$axios.post(props.previewUrl, payload());
-        preview.value = data;
+        if (isLatest()) {
+            preview.value = data;
+        }
     } catch (error) {
+        if (!isLatest()) {
+            return;
+        }
         preview.value = null;
         instance.$toast?.error?.(error.response?.data?.message ?? __('Something went wrong'));
     } finally {
@@ -198,6 +209,7 @@ async function commit() {
                                             :name="`field_${field.handle}`"
                                             :value="candidate.id"
                                             v-model="selections[field.handle]"
+                                            @change="chosen.add(field.handle)"
                                         />
                                         <span :class="valueFor(field, candidate.id)?.has_value ? '' : 'text-gray italic'">
                                             {{ valueFor(field, candidate.id)?.has_value ? valueFor(field, candidate.id).display : __('— empty —') }}
