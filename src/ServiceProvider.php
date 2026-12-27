@@ -6,10 +6,12 @@ namespace UAMSWeb\Aether\People;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
+use Statamic\Events\EntryDeleted;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\URL as StatamicUrl;
 use Statamic\Facades\User;
@@ -30,12 +32,14 @@ use UAMSWeb\Aether\People\ComputedFields\Registration\RecognitionListTaxonomyAug
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
+use UAMSWeb\Aether\People\Contracts\PublishingReadiness;
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
 use UAMSWeb\Aether\People\Http\Controllers\PeopleLensController;
 use UAMSWeb\Aether\People\Http\Controllers\PersonContactCardController;
 use UAMSWeb\Aether\People\Http\Controllers\ScopedCollectionTreeController;
+use UAMSWeb\Aether\People\InformationRequests\ForgetInformationRequests;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
 use UAMSWeb\Aether\People\Merge\PeopleMergeRegistrar;
 use UAMSWeb\Aether\People\Organizations\DepartmentHubPeopleRoster;
@@ -48,6 +52,7 @@ use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
+use UAMSWeb\Aether\People\Support\UnboundPublishingReadiness;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
 use UAMSWeb\Aether\Publishing\ScheduledPublishingCollections;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubOrganizationLookup;
@@ -148,6 +153,9 @@ class ServiceProvider extends AddonServiceProvider
         // Default the contract the add-on reads to a refusal that names it, so a host without a binding
         // boots; a host binding replaces it (UAMS-Web/aether-people#144)
         $this->app->bindIf(PublicationCitations::class, UnboundPublicationCitations::class);
+
+        // Whether a person has everything publishing requires is the host's to answer (UAMS-Web/aether-people#486)
+        $this->app->bindIf(PublishingReadiness::class, UnboundPublishingReadiness::class);
 
         // The add-on owns `organizations`, so it binds the two organization contracts itself (UAMS-Web/aether-people#183);
         // bindIf leaves a host binding in place while a host still carries its own
@@ -262,6 +270,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Serve the free-text field of study review page and its endpoint; the widget that links to it is found by Statamic
         $this->app->make(FieldOfStudyReviewRegistrar::class)->register();
+
+        // Drop the requests sent to a person once their entry is deleted (UAMS-Web/aether-people#486)
+        Event::listen(EntryDeleted::class, ForgetInformationRequests::class);
 
         // Label the recognition list series terms; moved in with the `recognition_lists` collection (UAMS-Web/aether-people#183)
         $this->app->make(RecognitionListTaxonomyAugmentedRegistrar::class)->register();

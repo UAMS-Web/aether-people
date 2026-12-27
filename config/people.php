@@ -15,4 +15,8 @@ declare(strict_types=1);
 return [
     'collection' => 'people',
 
+    // The address of the form a person fills in, which the "Ask for missing information" email links to
+    // (UAMS-Web/aether-people#486). A full URL. While it is empty, the action is not offered.
+    'information_request_url' => env('PEOPLE_INFORMATION_REQUEST_URL'),
+
 ];
