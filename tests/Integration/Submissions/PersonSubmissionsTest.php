@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Statamic\Auth\File\User as FileStatamicUser;
 use Statamic\Entries\Entry as EntryItem;
 use Statamic\Events\RevisionSaving;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
+use Statamic\Facades\User;
 use Statamic\Revisions\Revision;
 use UAMSWeb\Aether\People\Submissions\ForgetFinishedSubmissions;
 use UAMSWeb\Aether\People\Submissions\PersonSubmission;
@@ -38,7 +40,7 @@ beforeEach(function (): void {
     ]);
     app()->instance(PersonSubmissionStore::class, new PersonSubmissionStore($directory.'/submissions'));
 
-    foreach (['people', 'starships'] as $handle) {
+    foreach (['people', 'vessels'] as $handle) {
         Blueprint::addNamespace("collections.{$handle}", "{$directory}/blueprints/collections/{$handle}");
         $blueprint = Blueprint::makeFromFields(['title' => ['type' => 'text'], 'bio' => ['type' => 'text']]);
         $blueprint->setHandle('entry');
@@ -125,6 +127,11 @@ function submissionStored(string $id): array
 it('saves a submission as a working copy and leaves the published entry as it was', function (): void {
     $this->freezeSecond();
     $entry = submissionEntry('nyota');
+    // Statamic names only a user who exists on a working copy it reads back
+    $user = mustBe(FileStatamicUser::class, User::make(), 'the user');
+    $user->id('user-nyota');
+    $user->email('nyota-submissions@example.test');
+    $user->save();
 
     $submission = submissionService()->submit($entry, ['bio' => 'Sent bio', 'nickname' => 'Ny'], 'user-nyota');
 
@@ -241,7 +248,7 @@ it('drops an entry\'s submissions with the entry, and no other entry\'s', functi
 it('leaves submissions alone when a kept revision, or another collection\'s item, is deleted', function (): void {
     // The same id in another collection stands for any working copy or entry that is not a person's
     $store = mustBe(PersonSubmissionStore::class, app(PersonSubmissionStore::class), 'the store');
-    $ship = submissionEntry('enterprise', collection: 'starships');
+    $ship = submissionEntry('enterprise', collection: 'vessels');
     $placed = new PersonSubmission('01', 'enterprise', '', '2266-01-01T00:00:00+00:00', false, []);
     $store->put($placed);
 

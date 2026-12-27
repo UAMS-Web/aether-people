@@ -41,10 +41,11 @@ class PersonSubmissionStore
      */
     public function forEntry(string $entryId): array
     {
-        $directory = $this->entryDirectory($entryId);
-
         // `glob` sorts by name, and a submission's id sorts by when it arrived
-        return array_map(self::read(...), File::glob($directory.'/*.json'));
+        /** @var list<string> $paths */
+        $paths = File::glob($this->entryDirectory($entryId).'/*.json');
+
+        return array_map(self::read(...), $paths);
     }
 
     /**
