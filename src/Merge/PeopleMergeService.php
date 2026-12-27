@@ -209,7 +209,8 @@ class PeopleMergeService
      * selection when given, otherwise the automatic default (the survivor when it
      * has a value, else the first candidate that does — so a value held by only
      * one entry is never silently dropped). The selected value is written onto
-     * the survivor; an empty selected value clears the field.
+     * the survivor; an empty selected value clears the field. A result that
+     * holds credentials is always answered yes to `credentials_query`.
      *
      * @param  array<string, Entry>  $entries
      * @param  array<string, string>  $fieldSelections
@@ -253,6 +254,12 @@ class PeopleMergeService
             if ($sourceId !== $survivorId) {
                 $applied[] = $handle;
             }
+        }
+
+        // Answer yes when the result holds credentials: an answer of no, or none, taken from another
+        // candidate would hide them in the Control Panel, and the next save there would clear them
+        if ($this->hasValue(Arr::get($merged, 'credentials'))) {
+            Arr::set($merged, 'credentials_query', true);
         }
 
         return [$merged, $applied];

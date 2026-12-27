@@ -24,6 +24,7 @@ The add-on registers no navigation item for the screen. The steps are in [Mergin
 
 - Only entries in the people collection merge, and the survivor must be one of the selected entries.
 - For each field, the survivor's value is kept if it has one, else the first candidate with a value. The editor can choose another source per field. Selecting an empty value clears the field.
+- A merged person who holds credentials is always answered Yes to `credentials_query`, whatever the candidates' answers were. Otherwise the Control Panel would hide the credentials, and the next save would clear them.
 - `id`, `slug`, `title`, `blueprint`, `date`, `published`, `updated_at`, `updated_by` and computed fields are never reconciled.
 - The survivor is saved first. Then references to the retired entries are rewritten, redirects are written, and the retired entries are deleted without firing delete events.
 - Each retired entry's URL gets a `301` redirect to the survivor's URL on the same site, or to the survivor's canonical URL when that site has none.
@@ -122,6 +123,8 @@ Reviews are kept apart from the entries, one JSON file per person under `storage
 
 The index takes `filter` (`unreviewed`, the default, `approved`, `dismissed` or `all`) and `sort` (`value`, the default, `person` or `count`). The review endpoint takes `entry`, `row`, `field` and `status` (`approved`, `dismissed` or `clear`), and records the value the entry holds when the request arrives.
 
-## Update script
+## Update scripts
 
 `CarryTraineeTypeOver` runs with `php please updates:run` (which `statamic:up` calls). It copies the old `resident_query` and `fellow_query` answers on every people entry into `trainee_type`, saving without firing events. It is safe to run again.
+
+`AnswerCredentialsQuery` runs after an update. It answers Yes to `credentials_query` on every people entry that holds credentials and has no answer, so the Control Panel keeps showing them. An entry with no credentials stays unanswered. Run `php please updates:run 0.28.1 --package=uams-web/aether-people` after an import that writes `credentials` without the answer. The command needs a version, and any version runs this script. It is safe to run again.
