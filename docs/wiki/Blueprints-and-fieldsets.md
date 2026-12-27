@@ -73,6 +73,17 @@ The blueprint `person` has these tabs:
 | `uamsweb_common_images` | The 3:4 image the portrait uses. |
 | `uamsweb_computed_person` | Declarations of the computed fields. |
 
+## Choosing people in the People block
+
+The People block, and the People set of a rich text field, list the people of the chosen groups.
+
+- **People to Display** shows only the people picked there, and still only those in the chosen groups. Leave it empty to show everyone.
+- **People to Exclude** leaves people out. It wins over **People to Display**.
+- **WordPress IDs to display** and **WordPress IDs to Exclude** hold numbers an import carried over. A number stands for the imported person whose entry ID contains it, and adds to the matching picker. A person created in Statamic has no number, so pick that person instead. `0` means none.
+- A choice that matches no person is ignored.
+
+The visibility settings still apply: an included person who is hidden from lists stays hidden.
+
 ## Views and Control Panel assets
 
 - A copy of a view in the host's `resources/views` wins over the add-on's. The add-on ships the lens templates under `people/`, the people page-builder block, the `people_groups/show` archive, the public form field views for `person_name` and `text_phonetic_pair`, a people card for the search views and three dashboard widgets.
