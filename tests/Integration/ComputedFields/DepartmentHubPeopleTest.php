@@ -568,7 +568,9 @@ it('answers for one person exactly as the roster does (UAMS-Web/aether-people#50
     deptPerson('withheld', $faculty);
 
     foreach (['editors-only' => ['editors_only', true], 'withheld' => ['visibility_level', 'withheld']] as $id => [$field, $value]) {
-        mustBe(EntryObject::class, Entry::find($id), 'the saved person')->set($field, $value)->saveQuietly();
+        $person = mustBe(EntryObject::class, Entry::find($id), 'the saved person');
+        $person->set($field, $value);
+        $person->saveQuietly();
     }
 
     $roster = deptPeopleIds(deptPeopleSvc()->resolvePeople($org));
