@@ -45,6 +45,7 @@ import { FieldtypeMixin as Fieldtype } from '@statamic/cms';
 import { publishContextKey } from '@statamic/cms/ui';
 import PhoneticTextInstructions from './partials/PhoneticTextInstructions.vue';
 import TextPhoneticPairInput from './partials/TextPhoneticPair.vue';
+import { subfieldErrors } from './partials/subfieldErrors.js';
 import { subfieldId } from './partials/subfieldId.js';
 
 function emptyPair() {
@@ -135,15 +136,7 @@ export default {
 			return subfieldId(this.id, this.handle, control);
 		},
 		errs(subPath) {
-			const errs =
-				this.publishContext?.errors &&
-				typeof this.publishContext.errors === 'object' &&
-				'value' in this.publishContext.errors
-					? this.publishContext.errors.value
-					: this.publishContext?.errors;
-			if (!errs) return [];
-			const key = `${this.handle}.${subPath}`;
-			return errs[key] || [];
+			return subfieldErrors(this.publishContext?.errors, this.fieldPathPrefix, this.handle, subPath);
 		},
 		onPairUpdate(pair) {
 			this.update(pair);

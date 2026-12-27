@@ -198,6 +198,7 @@ import { buildDisplayFormatOptions } from './person-name/personNameDisplayFormat
 import PersonNameDisplayFormatSelect from './person-name/PersonNameDisplayFormatSelect.vue';
 import PersonNameGenerationalSuffix from './person-name/PersonNameGenerationalSuffix.vue';
 import PhoneticTextInstructions from './partials/PhoneticTextInstructions.vue';
+import { subfieldErrors } from './partials/subfieldErrors.js';
 import { subfieldId } from './partials/subfieldId.js';
 import TextPhoneticPair from './partials/TextPhoneticPair.vue';
 
@@ -323,15 +324,7 @@ export default {
 			return subfieldId(this.id, this.handle, control);
 		},
 		errs(subPath) {
-			const errs =
-				this.publishContext?.errors &&
-				typeof this.publishContext.errors === 'object' &&
-				'value' in this.publishContext.errors
-					? this.publishContext.errors.value
-					: this.publishContext?.errors;
-			if (!errs) return [];
-			const key = `${this.handle}.${subPath}`;
-			return errs[key] || [];
+			return subfieldErrors(this.publishContext?.errors, this.fieldPathPrefix, this.handle, subPath);
 		},
 		patch(key, val) {
 			const next = { ...this.current, [key]: val };
