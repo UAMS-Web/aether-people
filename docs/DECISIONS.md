@@ -189,3 +189,16 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 - Intake, clearing collected data on a later opt-out: raising the level again would mean collecting it again.
 
 **Companion.** `UAMS-Web/aether-people#468`, `UAMS-Web/uams-statamic-archive#3145`, `UAMS-Web/uams-statamic-archive#3144`, `UAMS-Web/uams-statamic#272`, `UAMS-Web/uams-statamic#284`.
+
+## 2026-12-27: A contact email nobody has answered for is hidden (UAMS-Web/uams-statamic#272)
+
+**Decision.** The contact `email` is the person's own address. It shows on the public site only after a yes to `email_public_query`, and no answer hides it. After a yes it shows on the general and institutional profile pages, in the contact card download, and in a People block that lists email addresses, at Full and Listed. The clinical provider profile never shows it.
+
+**Why.** Showing an address until someone says no would publish it without anyone choosing that, and a published address is hard to take back.
+
+- An existing entry has no answer, so its email is hidden until someone answers yes. No update script answers for anyone.
+- A merge of duplicate people keeps a yes only for the address it was given for.
+
+**Rejected.** Showing the email until someone answers no.
+
+**Companion.** `UAMS-Web/uams-statamic#272`, `UAMS-Web/aether-people#468`.

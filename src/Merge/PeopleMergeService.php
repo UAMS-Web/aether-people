@@ -210,7 +210,8 @@ class PeopleMergeService
      * has a value, else the first candidate that does — so a value held by only
      * one entry is never silently dropped). The selected value is written onto
      * the survivor; an empty selected value clears the field. A result that
-     * holds credentials is always answered yes to `credentials_query`.
+     * holds credentials is always answered yes to `credentials_query`, and a yes to
+     * showing the contact email is kept only for an address it was given for.
      *
      * @param  array<string, Entry>  $entries
      * @param  array<string, string>  $fieldSelections
@@ -262,7 +263,36 @@ class PeopleMergeService
             Arr::set($merged, 'credentials_query', true);
         }
 
+        // Drop a yes given for another address, which would publish an email nobody agreed to show
+        if (Arr::get($merged, 'email_public_query') === true && ! $this->emailWasMadePublic($entries, Arr::get($merged, 'email'))) {
+            Arr::forget($merged, 'email_public_query');
+            $applied = array_values(array_diff($applied, ['email_public_query']));
+        }
+
         return [$merged, $applied];
+    }
+
+    /**
+     * Whether a candidate holds this contact email together with a yes to showing it.
+     *
+     * @param  array<string, Entry>  $entries
+     */
+    private function emailWasMadePublic(array $entries, mixed $email): bool
+    {
+        // No address, so no answer can belong to it
+        if (! $this->hasValue($email)) {
+            return false;
+        }
+
+        foreach ($entries as $entry) {
+            $data = $this->entryData($entry);
+
+            if (Arr::get($data, 'email') === $email && Arr::get($data, 'email_public_query') === true) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
