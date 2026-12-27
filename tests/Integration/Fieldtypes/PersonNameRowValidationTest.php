@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
+use Illuminate\Support\Facades\Validator;
 use Statamic\Facades\Blueprint;
+use Statamic\Fields\Fields;
+use Statamic\Fields\Validator as FieldsValidator;
 use UAMSWeb\Aether\People\Fieldtypes\PersonName;
 
 covers(PersonName::class);
@@ -13,6 +17,13 @@ covers(PersonName::class);
  *
  * @command vendor/bin/pest tests/Integration/Fieldtypes/PersonNameRowValidationTest.php
  */
+
+// The host registers these two rules; here they accept every text, since only the switches are tested
+beforeEach(function (): void {
+    foreach (['name', 'international_phonetic_alphabet'] as $rule) {
+        Validator::extend($rule, static fn (): bool => true);
+    }
+});
 
 /**
  * A complete name, with the given parts replaced.
@@ -50,10 +61,12 @@ function rowNameErrors(array $legal, array $alternate): array
         ]]]]],
     ]);
 
-    $validator = $blueprint->fields()->addValues([
+    $fields = mustBe(Fields::class, $blueprint->fields()->addValues([
         'person_name' => $legal,
         'alternate_name' => [['_id' => 'one', 'type' => 'alternate', 'enabled' => true, 'person_name' => $alternate]],
-    ])->validator()->validator();
+    ]), 'the filled fields');
+    $fieldsValidator = mustBe(FieldsValidator::class, $fields->validator(), 'the validator of the fields');
+    $validator = mustBe(ValidatorContract::class, $fieldsValidator->validator(), 'the validator');
 
     return array_map(strval(...), array_keys($validator->errors()->toArray()));
 }
