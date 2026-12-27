@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\View;
+use Statamic\Fields\LabeledValue;
 use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\FormatPhoneStandIn;
 use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\SanitizeUrlStandIn;
 
@@ -21,8 +22,9 @@ beforeEach(function (): void {
  * The block item for a person at the given level, as the augmented select hands it to the view.
  *
  * @param  array<string, mixed>  $block  The block settings
+ * @param  mixed  $emailPublic  The answer to showing the contact email
  */
-function peopleBlockItem(?string $level, array $block = ['entry_link_query' => true, 'entry_link_url' => 'default', 'entry_link_target' => false]): string
+function peopleBlockItem(?string $level, array $block = ['entry_link_query' => true, 'entry_link_url' => 'default', 'entry_link_target' => false], mixed $emailPublic = null): string
 {
     return View::file(dirname(__DIR__, 3).'/resources/views/page_builder/_uamsweb_block_people_item.antlers.html', [
         'title' => 'Nyota Uhura',
@@ -30,6 +32,7 @@ function peopleBlockItem(?string $level, array $block = ['entry_link_query' => t
         'visibility_level' => $level === null ? null : ['value' => $level, 'label' => ucfirst($level)],
         'job_title' => 'Officer',
         'email' => 'uhura@example.test',
+        'email_public_query' => $emailPublic,
         'telephone' => '501-555-0100',
         'display_detail' => [['key' => 'position'], ['key' => 'email'], ['key' => 'telephone']],
         'block' => $block,
@@ -37,7 +40,7 @@ function peopleBlockItem(?string $level, array $block = ['entry_link_query' => t
 }
 
 it('links the heading and shows every chosen detail at Full', function (?string $level): void {
-    $html = peopleBlockItem($level);
+    $html = peopleBlockItem($level, emailPublic: new LabeledValue(true, 'Yes'));
 
     expect($html)->toContain('href="/people/uhura"', 'Officer', 'uhura@example.test', '501-555-0100');
 })->with([
@@ -53,6 +56,29 @@ it('shows only the name and title, unlinked, at Listed', function (): void {
         ->not->toContain('uhura@example.test')
         ->not->toContain('501-555-0100');
 });
+
+it('adds only the contact email at Listed once it was made public', function (): void {
+    $html = peopleBlockItem('listed', emailPublic: new LabeledValue(true, 'Yes'));
+
+    expect($html)->toContain('Uhura', 'Officer', 'href="mailto:uhura@example.test"')
+        ->not->toContain('href="/people/uhura"')
+        ->not->toContain('501-555-0100');
+});
+
+it('shows no contact email in a block below Listed, whatever the answer', function (string $level): void {
+    expect(peopleBlockItem($level, emailPublic: new LabeledValue(true, 'Yes')))->not->toContain('uhura@example.test');
+})->with(['references', 'withheld']);
+
+it('leaves the contact email out of a block without a yes', function (mixed $answer): void {
+    $html = peopleBlockItem('full', emailPublic: $answer);
+
+    // The other details still show, so the email alone is held back
+    expect($html)->toContain('501-555-0100')->not->toContain('uhura@example.test');
+})->with([
+    'answered no' => [new LabeledValue(false, 'No')],
+    'augmented with no answer' => [new LabeledValue(null, null)],
+    'never stored' => [null],
+]);
 
 it('leaves the heading unlinked at Full when the block links no profiles', function (): void {
     $html = peopleBlockItem('full', ['entry_link_query' => false, 'entry_link_url' => 'default', 'entry_link_target' => false]);

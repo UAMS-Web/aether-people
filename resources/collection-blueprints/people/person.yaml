@@ -654,7 +654,16 @@ tabs:
             field: aether-shared::uamsweb_common_contact.email_address
             config:
               localizable: false
-              instructions: 'Contact email'
+              instructions: "The person's own email address, never one shared by an office or a team. It stays off the profile page until the next question is answered Yes."
+          -
+            handle: email_public_query
+            field: aether-shared::uamsweb_common.true_false
+            config:
+              display: 'Show the contact email publicly?'
+              instructions: 'Yes shows it on the general and institutional profile pages, in the contact card download, and in a People block that lists email addresses. With No, or no answer, it is left out of all of them. The clinical provider profile never shows it.'
+              localizable: false
+              if:
+                email: 'not empty'
           -
             handle: telephone
             field: aether-shared::uamsweb_common_contact.phone

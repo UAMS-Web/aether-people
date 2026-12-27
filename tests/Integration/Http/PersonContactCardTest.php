@@ -47,7 +47,7 @@ function contactCardEntry(array $fields = [], string $collection = 'people'): En
 
 it('downloads the file at the link rendered on a public profile', function (): void {
     $person = contactCardEntry([
-        'email' => 'alex@example.test', 'telephone' => '+1-501-555-0100',
+        'email' => 'alex@example.test', 'email_public_query' => true, 'telephone' => '+1-501-555-0100',
         'telephone_mobile' => '+1-501-555-0101', 'fax' => '+1-501-555-0102',
         'location' => "Room 1, East; North\\South\nWing",
         'job_title' => ' Coordinator ', 'private_notes' => 'Confidential',
@@ -90,6 +90,16 @@ it('downloads the file at the link rendered on a public profile', function (): v
     expect($unpublished)->not->toContain('Download contact card');
     $this->get($url)->assertNotFound();
 });
+
+it('leaves the email out of the card without a yes to showing it', function (array $answer): void {
+    contactCardEntry([...$answer, 'email' => 'alex@example.test', 'telephone' => '+1-501-555-0100']);
+    $card = $this->get('/people/contact-cards/people-example.vcf')->assertOk()->getContent();
+
+    expect($card)->toContain('TEL;TYPE=WORK,VOICE:+1-501-555-0100')->not->toContain('EMAIL', 'alex@example.test');
+})->with([
+    'answered no' => [['email_public_query' => false]],
+    'not answered' => [[]],
+]);
 
 it('hides the link and denies downloads for people without a public profile', function (string $field, mixed $value): void {
     $person = contactCardEntry([$field => $value]);

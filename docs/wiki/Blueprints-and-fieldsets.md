@@ -37,7 +37,7 @@ The blueprint `person` has these tabs:
 | Hometown Details | Home country and the hometown fields. |
 | Bio | The biography and its short, institutional, clinical, academic, research and creator variants. |
 | Associated Media | Video links per role, podcast guest name and `same_as`. |
-| Contact Information | Email, telephone, extension, mobile, fax and location. |
+| Contact Information | Email and whether it shows publicly (`email_public_query`), telephone, extension, mobile, fax and location. The email is the person's own address, never a shared one. |
 | Links | Clinical, academic and research profile URLs with link text, and `twitter`. |
 | Professional Background | Education, training, certifications, development activities and memberships. |
 | Resident Role | Academic department, chief and academic year. Shown when `trainee_type` is `resident`. The academic department offers, and a save accepts, only a Department, Academic, Division, Academic, Program, Academic, Residency or Campus organization. |
