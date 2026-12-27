@@ -47,6 +47,10 @@ final class PersonContactCard
     {
         $lines = ['BEGIN:VCARD', 'VERSION:3.0', ...$this->nameProperties($person)];
         foreach (['email' => 'EMAIL;TYPE=INTERNET,WORK', 'telephone' => 'TEL;TYPE=WORK,VOICE', 'telephone_mobile' => 'TEL;TYPE=CELL', 'fax' => 'TEL;TYPE=WORK,FAX'] as $field => $property) {
+            // Leave the email out until someone has answered yes to showing it
+            if ($field === 'email' && $person->value('email_public_query') !== true) {
+                continue;
+            }
             $value = self::text($person->value($field));
             if ($value !== '') {
                 $lines[] = $property.':'.self::escape($value);

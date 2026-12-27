@@ -49,7 +49,7 @@
         "php": "^8.4",
         "statamic/cms": "^6.43.2",
         "uams-web/aether-enums": ">=0.1 <1.0",
-        "uams-web/aether-fieldtypes": ">=0.1 <1.0",
+        "uams-web/aether-fieldtypes": ">=0.9.1 <1.0",
         "uams-web/aether-page-builder": ">=0.1 <1.0",
         "uams-web/aether-publishing": ">=0.1 <1.0",
         "uams-web/aether-seo": ">=0.4.1 <1.0",
