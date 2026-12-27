@@ -29,10 +29,21 @@ name: Release bump
 # UAMS-Web/uams-claude-skills (see the `cutting-releases` rule).
 #
 # The call and the job are gated on `vars.RUN_REMOTE_CI != 'false'`.
+#
+# A manual dispatch is always a dry run (UAMS-Web/uams-claude-skills#1376). It takes the tag of an
+# existing release, passes `dry-run: true` to the reusable workflow, prints the plan, and files
+# nothing, so the caller can be exercised without publishing a release. The only way to bump
+# consumers is to publish a release.
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: The tag of an existing release to plan for. Nothing is filed.
+        type: string
+        required: true
 
 # Nothing at the workflow level; the App token the called workflow mints does the writing.
 permissions: {}
@@ -68,7 +79,9 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     permissions:
       contents: read
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/release-bump.yml@e82a8166d89a3cf73179eadc38dbee230cba055b # v0.39.2
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/release-bump.yml@f3297abb1ce229ec77feb315c2c70fee135fda77 # v0.39.6
     secrets: inherit
     with:
       package: ${{ needs.package.outputs.name }}
+      release-tag: ${{ inputs.release-tag }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' }}
