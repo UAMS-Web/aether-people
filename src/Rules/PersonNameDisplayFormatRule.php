@@ -7,8 +7,6 @@ namespace UAMSWeb\Aether\People\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use UAMSWeb\Aether\People\Support\PersonNameComposite;
 use UAMSWeb\Aether\People\Support\PersonNameDisplayFormats;
 
@@ -29,7 +27,7 @@ final class PersonNameDisplayFormatRule implements DataAwareRule, ValidationRule
     private array $data = [];
 
     /**
-     * @param  string  $parentFieldHandle  Handle of the field (e.g. person_name), read when the attribute has no path
+     * @param  string  $parentFieldHandle  Top-level field handle (e.g. person_name)
      * @param  bool  $parentFieldMarkedRequired  Whether a format must be chosen when one is available
      * @param  bool  $joinRefinementFields  Whether to rebuild the name from `person_name` and its
      *                                      sibling fields, for the `name_display_format` field. It has
@@ -51,18 +49,6 @@ final class PersonNameDisplayFormatRule implements DataAwareRule, ValidationRule
         return $this;
     }
 
-    /**
-     * The path of the name this format belongs to: the attribute without its last segment, so a name in a
-     * row or a group reads its own data (UAMS-Web/aether-people#514). An attribute with no path is the
-     * top-level field named at construction.
-     *
-     * @param  string  $attribute  The attribute under validation, such as `rows.0.person_name.display_format`.
-     */
-    private function namePath(string $attribute): string
-    {
-        return str_contains($attribute, '.') ? Str::beforeLast($attribute, '.') : $this->parentFieldHandle;
-    }
-
     public function validate(
         string $attribute,
         mixed $value,
@@ -70,7 +56,7 @@ final class PersonNameDisplayFormatRule implements DataAwareRule, ValidationRule
     ): void {
         $parent = $this->joinRefinementFields
             ? PersonNameComposite::fromData($this->data)
-            : Arr::get($this->data, $this->namePath($attribute));
+            : $this->data[$this->parentFieldHandle] ?? null;
 
         if (! \is_array($parent)) {
             if ($this->parentFieldMarkedRequired) {
