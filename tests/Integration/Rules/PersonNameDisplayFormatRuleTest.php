@@ -107,13 +107,14 @@ it('treats an empty string as no format chosen', function (bool $required, ?stri
  * The messages the rule fails with for a value, called directly so an empty value reaches it.
  *
  * @param  array<string, mixed>  $data
+ * @param  string  $attribute  The attribute under validation, which carries the path of a name in a row or a group.
  * @return list<string>
  */
-function displayFormatRuleMessages(PersonNameDisplayFormatRule $rule, array $data, mixed $value): array
+function displayFormatRuleMessages(PersonNameDisplayFormatRule $rule, array $data, mixed $value, string $attribute = 'display_format'): array
 {
     $messages = [];
 
-    $rule->setData($data)->validate('display_format', $value, function (string $message) use (&$messages): PotentiallyTranslatedString {
+    $rule->setData($data)->validate($attribute, $value, function (string $message) use (&$messages): PotentiallyTranslatedString {
         $messages[] = $message;
 
         return new PotentiallyTranslatedString($message, mustBe(Translator::class, app('translator'), 'translator'));
@@ -145,3 +146,16 @@ it('refuses a format that is not a string', function (): void {
     expect(displayFormatRuleMessages(new PersonNameDisplayFormatRule('legal_name', true, false), ['legal_name' => displayFormatRuleLegalName()], 5))
         ->toBe([__('validation.string')]);
 });
+
+it('reads the name it sits beside in a row or a group, not the top-level name of the same handle (UAMS-Web/aether-people#514)', function (string $attribute, array $data): void {
+    $rule = new PersonNameDisplayFormatRule('person_name', true, false);
+    $data = mustBeStringKeyed($data, 'form data');
+
+    // The top-level name allows no format, so only the name in the row or the group can refuse one
+    expect(displayFormatRuleMessages($rule, $data, 'not_a_format@ns', $attribute))->toBe([__('validation.in')])
+        ->and(displayFormatRuleMessages($rule, $data, 'full_first_only@ns', $attribute))->toBe([]);
+})->with([
+    'a row' => ['rows.0.person_name.display_format', ['person_name' => [], 'rows' => [['person_name' => displayFormatRuleLegalName()]]]],
+    'a group' => ['group.person_name.display_format', ['person_name' => [], 'group' => ['person_name' => displayFormatRuleLegalName()]]],
+    'a group in a row' => ['rows.1.group.person_name.display_format', ['person_name' => [], 'rows' => [[], ['group' => ['person_name' => displayFormatRuleLegalName()]]]]],
+]);

@@ -334,7 +334,10 @@ class PersonName extends Fieldtype
         // Statamic prefixes the rule keys of a replicator row, and a rule's parameters only where they
         // start with `{this}.`. Without it, a row would read the switches of the top-level field that
         // shares its handle (UAMS-Web/aether-people#498).
-        $thisDot = static fn (string $path): string => '{this}.'.$dot($path);
+        // A group adds its own handle to the keys but not to that prefix, so the handles of the groups around
+        // the field are added here (UAMS-Web/aether-people#514).
+        $groupPath = self::enclosingGroupPath($field);
+        $thisDot = static fn (string $path): string => '{this}.'.$groupPath.$dot($path);
 
         $suffixValues = \array_column(
             PersonNameDisplayFormats::generationalSuffixSelectOptions(),
@@ -427,11 +430,29 @@ class PersonName extends Fieldtype
             $prefix,
             $dot,
             $thisDot,
+            $groupPath,
             $suffixValues,
             $mustText
         );
 
         return $rules;
+    }
+
+    /**
+     * The handles of the groups around a field, outermost first, each followed by a dot.
+     *
+     * @param  Field  $field  The `person_name` field.
+     */
+    private static function enclosingGroupPath(Field $field): string
+    {
+        $path = '';
+
+        for ($parent = $field->parentField(); $parent instanceof Field && $parent->type() === 'group'; $parent = $parent->parentField()) {
+            $handle = $parent->handle();
+            $path = \is_string($handle) ? $handle.'.'.$path : $path;
+        }
+
+        return $path;
     }
 
     /**
