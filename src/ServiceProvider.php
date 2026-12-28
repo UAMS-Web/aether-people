@@ -44,6 +44,7 @@ use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
+use UAMSWeb\Aether\People\Submissions\PersonSubmissionRegistrar;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
@@ -262,6 +263,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Serve the free-text field of study review page and its endpoint; the widget that links to it is found by Statamic
         $this->app->make(FieldOfStudyReviewRegistrar::class)->register();
+
+        // Clear a person's submissions once their working copy or entry is gone; also not part of the provider layer
+        $this->app->make(PersonSubmissionRegistrar::class)->register();
 
         // Label the recognition list series terms; moved in with the `recognition_lists` collection (UAMS-Web/aether-people#183)
         $this->app->make(RecognitionListTaxonomyAugmentedRegistrar::class)->register();
