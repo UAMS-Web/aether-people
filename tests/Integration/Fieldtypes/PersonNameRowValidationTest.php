@@ -161,3 +161,25 @@ it('checks the format chosen for a name in a row by the name in that row (UAMS-W
         ->toBe(['alternate_name.0.person_name.display_format'])
         ->and(nestedNameErrors($empty, $empty, rowName(['no_nickname' => true, 'display_format' => 'full_first_only@ns']), $config))->toBe([]);
 });
+
+it('checks a name in groups inside a row by the name in those groups (UAMS-Web/aether-people#514)', function (): void {
+    $name = ['type' => 'person_name', 'include_nickname' => false, 'include_display_format' => false, 'validate' => ['required']];
+    $inner = ['type' => 'group', 'fields' => [['handle' => 'person_name', 'field' => $name]]];
+    $outer = ['type' => 'group', 'fields' => [['handle' => 'inner', 'field' => $inner]]];
+    $set = ['fields' => [['handle' => 'outer', 'field' => $outer]]];
+    $blueprint = Blueprint::makeFromFields([
+        'alternate_name' => ['type' => 'replicator', 'sets' => ['names' => ['sets' => ['alternate' => $set]]]],
+    ]);
+
+    $fields = mustBe(Fields::class, $blueprint->fields()->addValues([
+        'alternate_name' => [[
+            '_id' => 'one', 'type' => 'alternate', 'enabled' => true,
+            'outer' => ['inner' => ['person_name' => rowName(['middle_name' => ['text' => '', 'phonetic_text' => '']])]],
+        ]],
+    ]), 'the filled fields');
+    $fieldsValidator = mustBe(FieldsValidator::class, $fields->validator(), 'the validator of the fields');
+    $validator = mustBe(ValidatorContract::class, $fieldsValidator->validator(), 'the validator');
+
+    expect(array_map(strval(...), array_keys($validator->errors()->toArray())))
+        ->toBe(['alternate_name.0.outer.inner.person_name.middle_name.text']);
+});
