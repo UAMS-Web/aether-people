@@ -103,14 +103,12 @@ it('skips a descriptor missing a template or a route', function (): void {
         ->and($ok->activeOnSite('anything'))->toBeTrue();
 });
 
-it('ignores a gate that is not a LensGate implementation', function (): void {
+it('leaves out a lens whose gate is not a LensGate implementation (UAMS-Web/aether-people#490)', function (): void {
     config()->set('people_lenses.lenses', [
         'x' => ['template' => 'people/x/show', 'route' => 'x/{slug}', 'gate' => stdClass::class],
     ]);
 
-    $x = mustBe(LensDescriptor::class, app(PeopleLensRegistry::class)->get('x'), 'x');
-
-    expect($x->gate)->toBeNull();
+    expect(app(PeopleLensRegistry::class)->get('x'))->toBeNull();
 });
 
 it('returns an empty set when the lens config is absent or malformed', function (): void {
