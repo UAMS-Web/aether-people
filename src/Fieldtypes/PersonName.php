@@ -449,7 +449,7 @@ class PersonName extends Fieldtype
 
         for ($parent = $field->parentField(); $parent instanceof Field && $parent->type() === 'group'; $parent = $parent->parentField()) {
             $handle = $parent->handle();
-            $path = (\is_scalar($handle) ? $handle : '').'.'.$path;
+            $path = \is_string($handle) ? $handle.'.'.$path : $path;
         }
 
         return $path;
