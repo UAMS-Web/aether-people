@@ -274,6 +274,56 @@ it('emails the person at their UAMS address and records the request', function (
         ->and($requests[0]->reminders)->toBe([]);
 });
 
+it('sets the reply address to the site setting, without the spaces around it', function (): void {
+    config(['people.information_request_reply_to' => '  profiles@uams.example.test  ']);
+    informationRequestEntry('chapel');
+    informationRequestEditor();
+
+    runInformationRequest('chapel')->assertJson(['success' => true]);
+
+    Mail::assertSent(InformationRequestMail::class, static fn (InformationRequestMail $mail): bool => $mail->replyAddress === 'profiles@uams.example.test'
+        && $mail->hasReplyTo('profiles@uams.example.test')
+        && ! $mail->hasReplyTo('chapel@uams.example.test'));
+});
+
+it('sets no reply address and still sends when the site sets none', function (mixed $setting): void {
+    config(['people.information_request_reply_to' => $setting]);
+    informationRequestEntry('chapel');
+    informationRequestEditor();
+
+    expect(InformationRequests::replyTo())->toBeNull();
+
+    runInformationRequest('chapel')->assertJson(['success' => true]);
+
+    Mail::assertSentCount(1);
+    Mail::assertSent(InformationRequestMail::class, static fn (InformationRequestMail $mail): bool => $mail->replyAddress === null && $mail->envelope()->replyTo === []);
+    expect(recordedRequests())->toHaveCount(1);
+})->with([
+    'absent' => [null],
+    'empty' => [''],
+    'blank' => ['   '],
+]);
+
+it('refuses a reply address that is not an email address, with the reason shown, and neither sends nor records', function (mixed $setting): void {
+    config(['people.information_request_reply_to' => $setting]);
+    informationRequestEntry('chapel');
+    informationRequestEditor();
+
+    runInformationRequest('chapel')->assertOk()->assertJson([
+        'success' => false,
+        'message' => "This site's reply address for these emails is not an email address. Ask an administrator to correct `people.information_request_reply_to`.",
+    ]);
+
+    Mail::assertNothingSent();
+    expect(recordedRequests())->toBe([]);
+})->with([
+    'no at sign' => ['profiles.uams.example.test'],
+    'no domain' => ['profiles@'],
+    'two addresses' => ['a@uams.example.test, b@uams.example.test'],
+    'a list' => [['profiles@uams.example.test']],
+    'a number' => [5],
+]);
+
 it('records who sent the request, whatever kind of id their account has', function (): void {
     $person = informationRequestEntry('chapel');
     $action = new AskForMissingInformation;

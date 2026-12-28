@@ -6,6 +6,7 @@ Every setting the add-on reads. The provider merges five config files under thei
 | --- | --- | --- | --- |
 | `people.collection` | a collection handle | `people` | The handle `PeopleCollection::handle()` returns. The file comments say it is not configurable in practice, so leave it. |
 | `people.information_request_url` | a full URL, from `PEOPLE_INFORMATION_REQUEST_URL` | none | The form the "Ask for missing information" email links to. While it is empty, the action is not offered. See [Asking for missing information](Asking-for-missing-information.md). |
+| `people.information_request_reply_to` | an email address, from `PEOPLE_INFORMATION_REQUEST_REPLY_TO` | none | Where a reply to that email goes. Use a mailbox someone reads. While it is empty, a reply goes to the site's default sender. A value that is not an email address makes the action refuse to send. See [Asking for missing information](Asking-for-missing-information.md#where-a-reply-goes). |
 
 ## people_lenses
 

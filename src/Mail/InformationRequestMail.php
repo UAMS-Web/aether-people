@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\Mail;
 
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -19,18 +20,23 @@ class InformationRequestMail extends Mailable
     /**
      * @param  string  $personName  The person's name, or the empty string when the entry has none.
      * @param  string  $formUrl  The address of the form.
+     * @param  string|null  $replyAddress  The address a reply goes to, or null to leave it to the site's default sender.
      */
     public function __construct(
         public string $personName,
         public string $formUrl,
+        public ?string $replyAddress = null,
     ) {}
 
     /**
-     * The subject. The sender is the site's own default.
+     * The subject and the reply address. The sender is the site's own default.
      */
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Please complete your UAMS profile');
+        return new Envelope(
+            replyTo: $this->replyAddress === null ? [] : [new Address($this->replyAddress)],
+            subject: 'Please complete your UAMS profile',
+        );
     }
 
     /**

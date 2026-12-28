@@ -6,6 +6,10 @@ It needs edit access to the person. The [people editing scope](Limiting-an-edito
 
 The action is not offered until the host sets the form's address in `PEOPLE_INFORMATION_REQUEST_URL` (see [Configuration](Configuration.md#people)). The host also binds [`PublishingReadiness`](Host-bindings.md#contracts), which tells the add-on whether a person has everything publishing requires.
 
+## Where a reply goes
+
+Set `PEOPLE_INFORMATION_REQUEST_REPLY_TO` (see [Configuration](Configuration.md#people)) to a mailbox someone reads, so a person's reply reaches a human. While it is empty, a reply goes to the site's default sender, which may be a mailbox nobody reads.
+
 ## Steps
 
 1. Open the actions menu of one person, on the people listing or on the person's own page, and choose "Ask for missing information".
@@ -26,6 +30,7 @@ Nothing is sent or recorded when one of these messages appears.
 | A request to this person is already being sent. | Two editors, or two clicks, at the same moment. |
 | The email could not be sent, so no request was recorded. Try again later. | The mail server refused the message. The site's log holds the error. |
 | The record of earlier requests to this person cannot be read. Ask an administrator to check it. | A file of the record is damaged. The site's log holds the error. |
+| This site's reply address for these emails is not an email address. Ask an administrator to correct `people.information_request_reply_to`. | The reply-to setting holds something that is not an email address. |
 | Ask one person at a time. | The action was run on several people. |
 | The add-on needs a host binding for ... | The host has not bound `PublishingReadiness`. |
 
@@ -43,4 +48,4 @@ This page's action creates only `open` requests. Reminders, and the other states
 
 ## Changing the email
 
-The host replaces the email's text with its own `resources/views/vendor/aether-people/emails/information_request.blade.php` and `information_request_text.blade.php`. Both receive `$personName` and `$formUrl`. The sender is the site's default sender.
+The host replaces the email's text with its own `resources/views/vendor/aether-people/emails/information_request.blade.php` and `information_request_text.blade.php`. Both receive `$personName` and `$formUrl`. The sender is the site's default sender, and the reply address is the one set above.

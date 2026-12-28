@@ -40,6 +40,26 @@ class InformationRequests
     }
 
     /**
+     * The address a reply goes to, or null while the site sets none, which leaves it to the default sender.
+     *
+     * @throws InformationRequestRefused When the setting holds something that is not an email address
+     */
+    public static function replyTo(): ?string
+    {
+        $address = config('people.information_request_reply_to');
+
+        if ($address === null || (\is_string($address) && trim($address) === '')) {
+            return null;
+        }
+
+        if (! \is_string($address) || filter_var(trim($address), FILTER_VALIDATE_EMAIL) === false) {
+            throw new InformationRequestRefused("This site's reply address for these emails is not an email address. Ask an administrator to correct `people.information_request_reply_to`.");
+        }
+
+        return trim($address);
+    }
+
+    /**
      * Send a person one request and record it.
      *
      * @param  Entry  $entry  The person, on any site.
@@ -82,6 +102,9 @@ class InformationRequests
         $url = self::formUrl()
             ?? throw new InformationRequestRefused('This site has no form for people to fill in yet.');
 
+        // Checked before anything is recorded, so a wrong setting leaves no request behind
+        $replyTo = self::replyTo();
+
         // A withheld person is asked for nothing (UAMS-Web/uams-statamic-archive#3144)
         if (! PersonVisibility::for($person)->isReferenced()) {
             throw new InformationRequestRefused('This person is withheld from the public site, so they are not asked for information.');
@@ -108,7 +131,7 @@ class InformationRequests
         $this->store->put($request);
 
         try {
-            Mail::to(trim($address))->send(new InformationRequestMail(self::name($person), $url));
+            Mail::to(trim($address))->send(new InformationRequestMail(self::name($person), $url, $replyTo));
         } catch (\Throwable $throwable) {
             $this->store->forget($request);
             report($throwable);
