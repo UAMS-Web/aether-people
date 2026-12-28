@@ -19,4 +19,8 @@ return [
     // (UAMS-Web/aether-people#486). A full URL. While it is empty, the action is not offered.
     'information_request_url' => env('PEOPLE_INFORMATION_REQUEST_URL'),
 
+    // The address a reply to that email goes to (UAMS-Web/aether-people#532). A mailbox someone reads.
+    // While it is empty, a reply goes to the site's default sender.
+    'information_request_reply_to' => env('PEOPLE_INFORMATION_REQUEST_REPLY_TO'),
+
 ];
