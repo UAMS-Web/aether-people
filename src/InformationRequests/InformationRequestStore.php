@@ -127,7 +127,7 @@ class InformationRequestStore
      */
     private function path(string $entryId, string $requestId): string
     {
-        return $this->entryDirectory($entryId).'/'.self::token($requestId).'.json';
+        return \sprintf('%s/%s.json', $this->entryDirectory($entryId), self::token($requestId));
     }
 
     /**
@@ -135,7 +135,7 @@ class InformationRequestStore
      */
     private function entryDirectory(string $entryId): string
     {
-        return ($this->directory ?? storage_path(self::DEFAULT_PATH)).'/'.self::token($entryId);
+        return \sprintf('%s/%s', $this->directory ?? storage_path(self::DEFAULT_PATH), self::token($entryId));
     }
 
     /**
