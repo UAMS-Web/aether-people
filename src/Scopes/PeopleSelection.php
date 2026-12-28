@@ -58,10 +58,7 @@ class PeopleSelection extends Scope
         $ids = $this->values($ids);
 
         // `0` is the fields' default and means nobody was named
-        // An empty number matches no person, since no entry ID yields one, so keeping it changes only whether the query runs.
-        // owner: @joshdaugherty, review: 2027-01-27
-        // @pest-mutate-ignore: RemoveArrayItem, EmptyStringToNotEmpty
-        $numbers = array_filter($this->values($numbers), static fn (string $number): bool => ! in_array($number, ['', '0'], true));
+        $numbers = array_filter($this->values($numbers), static fn (string $number): bool => $number !== '0');
 
         $found = [];
 
