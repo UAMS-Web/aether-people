@@ -183,3 +183,25 @@ it('checks a name in groups inside a row by the name in those groups (UAMS-Web/a
     expect(array_map(strval(...), array_keys($validator->errors()->toArray())))
         ->toBe(['alternate_name.0.outer.inner.person_name.middle_name.text']);
 });
+
+it('checks a name in a replicator inside a group by the name in that row (UAMS-Web/aether-people#523)', function (): void {
+    $name = ['type' => 'person_name', 'include_nickname' => false, 'include_display_format' => false, 'validate' => ['required']];
+    $replicator = ['type' => 'replicator', 'sets' => ['names' => ['sets' => ['alternate' => [
+        'fields' => [['handle' => 'person_name', 'field' => $name]],
+    ]]]]];
+    $blueprint = Blueprint::makeFromFields([
+        'outer' => ['type' => 'group', 'fields' => [['handle' => 'alternate_name', 'field' => $replicator]]],
+    ]);
+
+    $fields = mustBe(Fields::class, $blueprint->fields()->addValues([
+        'outer' => ['alternate_name' => [[
+            '_id' => 'one', 'type' => 'alternate', 'enabled' => true,
+            'person_name' => rowName(['middle_name' => ['text' => '', 'phonetic_text' => '']]),
+        ]]],
+    ]), 'the filled fields');
+    $fieldsValidator = mustBe(FieldsValidator::class, $fields->validator(), 'the validator of the fields');
+    $validator = mustBe(ValidatorContract::class, $fieldsValidator->validator(), 'the validator');
+
+    expect(array_map(strval(...), array_keys($validator->errors()->toArray())))
+        ->toBe(['outer.alternate_name.0.person_name.middle_name.text']);
+});
