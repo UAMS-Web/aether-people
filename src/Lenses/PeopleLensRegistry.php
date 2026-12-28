@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\Lenses;
 
+use Illuminate\Support\Facades\Log;
+
 /**
  * The people lens registry (UAMS-Web/uams-statamic-archive#1636): reads `config('people_lenses.lenses')` into
  * validated {@see LensDescriptor} objects.
@@ -11,7 +13,9 @@ namespace UAMSWeb\Aether\People\Lenses;
  * The registry is the single source the render mechanism and the route
  * registration both consult, so the clinical lens and every org-derived lens are
  * expressed as configuration with no special-cased branch. Malformed descriptors
- * are skipped rather than fatally breaking every lens route.
+ * are skipped rather than fatally breaking every lens route. A lens with a wrong `gate` or `sites` is
+ * left out with a logged warning, because keeping it would show more people or more sites than intended
+ * (UAMS-Web/aether-people#490).
  */
 final class PeopleLensRegistry
 {
@@ -114,21 +118,24 @@ final class PeopleLensRegistry
             return null;
         }
 
+        // An absent or null gate means no gate. Any other value must name a LensGate implementation: keeping
+        // a lens with a wrong one would show it to every published person.
         $gate = $descriptor['gate'] ?? null;
 
-        // A gate must name a LensGate implementation; anything else is ignored (ungated).
-        if (! \is_string($gate) || ! \is_a($gate, LensGate::class, true)) {
-            $gate = null;
+        if ($gate !== null && (! \is_string($gate) || ! \is_a($gate, LensGate::class, true))) {
+            return $this->leaveOut($handle, 'gate', $gate);
         }
 
-        // An ABSENT `sites` key defaults to every site; a malformed (non-array) value
-        // also falls back to every site. Only an EXPLICIT array is taken literally -
-        // including an empty one, which registers the lens but activates it on no site
+        // An ABSENT `sites` key defaults to every site. A value that is not an array, null included, would
+        // activate the lens on every site by mistake, so the lens is left out. Only an EXPLICIT array is
+        // taken literally - including an empty one, which registers the lens but activates it on no site
         // (opt-in: a site adds its handle to `sites` to turn the lens on there). This is
         // how the ungated general lens (UAMS-Web/uams-statamic-archive#1667) ships dormant until a site opts in,
         // instead of the ungated base profile rendering on all ~255 sites at once.
-        if (! \array_key_exists('sites', $descriptor) || ! \is_array($descriptor['sites'])) {
+        if (! \array_key_exists('sites', $descriptor)) {
             $sites = ['*'];
+        } elseif (! \is_array($descriptor['sites'])) {
+            return $this->leaveOut($handle, 'sites', $descriptor['sites']);
         } else {
             // Normalize the explicit sites list to a clean list of non-empty strings.
             $sites = \array_values(\array_filter(
@@ -146,5 +153,23 @@ final class PeopleLensRegistry
             route: $route,
             sites: $sites,
         );
+    }
+
+    /**
+     * Leave a lens out and log why, naming the lens, the setting and the value.
+     *
+     * @param  string  $handle  The lens handle.
+     * @param  string  $setting  The wrong setting, `gate` or `sites`.
+     * @param  mixed  $value  The value found there.
+     */
+    private function leaveOut(string $handle, string $setting, mixed $value): null
+    {
+        Log::warning("A people lens was left out: its {$setting} setting is wrong.", [
+            'lens' => $handle,
+            'setting' => $setting,
+            'value' => \is_string($value) ? $value : \get_debug_type($value),
+        ]);
+
+        return null;
     }
 }
