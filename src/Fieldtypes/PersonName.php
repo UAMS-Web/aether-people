@@ -443,8 +443,8 @@ class PersonName extends Fieldtype
      * The handles of the groups around a field, each followed by a dot: the ones between the field and
      * its replicator or grid row, and the ones above that row. Both lists run outermost first.
      *
-     * The first goes after the row's own prefix and the second before it. The second is left empty when
-     * another row sits above it, whose prefix would have to be split around the group's handle.
+     * The first goes after the row's own prefix and the second before it. Groups above a row that sits in
+     * another row are not covered: the prefix there would have to be split around the group's handle.
      *
      * @param  Field  $field  The `person_name` field.
      * @return array{string, string} The groups inside the row, then the groups above it.
@@ -468,7 +468,7 @@ class PersonName extends Fieldtype
             }
         }
 
-        return [$inside, $parent instanceof Field ? '' : $above];
+        return [$inside, $above];
     }
 
     /**
