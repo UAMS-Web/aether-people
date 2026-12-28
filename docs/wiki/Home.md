@@ -9,6 +9,7 @@ This wiki holds the documentation: a walkthrough, guides by task, the reference 
 
 ## Guides
 
+- [Asking for missing information](Asking-for-missing-information.md): email a person a link to the form for what their profile lacks.
 - [Merging duplicate people](Merging-duplicate-people.md): retire duplicates and redirect them to one entry.
 - [Reviewing gender overrides](Reviewing-gender-overrides.md): decide whether an editor's gender value stands against Workday's.
 - [Reviewing free-text fields of study](Reviewing-free-text-fields-of-study.md): approve or dismiss each free-text field of study.

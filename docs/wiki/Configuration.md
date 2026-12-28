@@ -5,6 +5,7 @@ Every setting the add-on reads. The provider merges five config files under thei
 | Key | Values | Default | Effect |
 | --- | --- | --- | --- |
 | `people.collection` | a collection handle | `people` | The handle `PeopleCollection::handle()` returns. The file comments say it is not configurable in practice, so leave it. |
+| `people.information_request_url` | a full URL, from `PEOPLE_INFORMATION_REQUEST_URL` | none | The form the "Ask for missing information" email links to. While it is empty, the action is not offered. See [Asking for missing information](Asking-for-missing-information.md). |
 
 ## people_lenses
 

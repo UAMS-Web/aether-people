@@ -14,6 +14,7 @@ use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
 use UAMSWeb\Aether\People\Contracts\MergeRedirectWriter;
+use UAMSWeb\Aether\People\InformationRequests\InformationRequestStore;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 
@@ -189,7 +190,7 @@ class PeopleMergeService
 
         $references = $this->repointer->repoint($idMap);
         $redirectsCreated = $redirects->write($redirectPlan);
-        $this->retireLosers($loserIds);
+        $this->retireLosers($loserIds, $survivorId);
 
         return new MergeResult(
             $survivorId,
@@ -739,8 +740,9 @@ class PeopleMergeService
      * Delete the retired entries. Runs last, after every other write succeeds.
      *
      * @param  list<string>  $loserIds
+     * @param  string  $survivorId  The entry that takes over the requests sent to the retired ones.
      */
-    private function retireLosers(array $loserIds): void
+    private function retireLosers(array $loserIds, string $survivorId): void
     {
         foreach ($loserIds as $loserId) {
             /** @var Entry|null $entry */
@@ -755,6 +757,9 @@ class PeopleMergeService
             // so the merge never fires entry-deleted listeners.
             $entry->deleteDescendants(false);
             $entry->deleteQuietly();
+
+            // Keep a request that still waits, so the person is not asked twice (UAMS-Web/aether-people#486)
+            app(InformationRequestStore::class)->move($loserId, $survivorId);
         }
     }
 

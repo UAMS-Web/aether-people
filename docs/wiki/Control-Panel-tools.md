@@ -1,4 +1,4 @@
-What the add-on adds to the Control Panel: the merge screen, three dashboard widgets, the people editing scope and the locks on Workday-managed fields.
+What the add-on adds to the Control Panel: the merge screen, the request for missing information, three dashboard widgets, the people editing scope and the locks on Workday-managed fields.
 
 ## Permissions
 
@@ -6,7 +6,7 @@ What the add-on adds to the Control Panel: the merge screen, three dashboard wid
 | --- | --- | --- |
 | `merge people entries` | People | Merging duplicate people, and seeing the duplicate people widget. |
 
-The add-on uses these existing Statamic permissions as well: `edit people entries` (the gender overrides widget and the gender actions) and `configure collections` (exempts a user from the editing scope and the Workday locks).
+The add-on uses these existing Statamic permissions as well: `edit people entries` (the gender overrides widget, the gender actions and the request for missing information) and `configure collections` (exempts a user from the editing scope and the Workday locks).
 
 ## Merge duplicate people
 
@@ -44,6 +44,10 @@ References and redirects are written through [host bindings](Host-bindings.md): 
 | People merge cannot run: no redirect writer is bound. | The host has not bound `MergeRedirectWriter`. Nothing is written. |
 
 On the screen, "Merge these entries? The retired entries will be deleted. This cannot be undone." is the confirmation, and "People merged." the success message.
+
+## Ask for missing information
+
+An action on one person, titled "Ask for missing information", emails them a link to the form for what their entry lacks, and records the request apart from the entry. It is offered once `PEOPLE_INFORMATION_REQUEST_URL` is set. The steps, refusals and record are in [Asking for missing information](Asking-for-missing-information.md).
 
 ## Dashboard widgets
 

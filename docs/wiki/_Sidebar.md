@@ -7,6 +7,7 @@
 
 **Guides**
 
+- [Asking for missing information](Asking-for-missing-information.md)
 - [Merging duplicate people](Merging-duplicate-people.md)
 - [Reviewing gender overrides](Reviewing-gender-overrides.md)
 - [Reviewing free-text fields of study](Reviewing-free-text-fields-of-study.md)
