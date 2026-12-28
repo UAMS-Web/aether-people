@@ -46,9 +46,9 @@ function show(filter, sort) {
     router.get(props.indexUrl, { filter, sort }, { preserveScroll: true });
 }
 
-// Review one use, or clear its review
+// Review one use, or clear its review. The text shown goes along, so a text changed since is not reviewed unseen
 function review(row, status) {
-    router.post(props.reviewUrl, { entry: row.entry_id, row: row.row_id, field: row.field, status }, { preserveScroll: true });
+    router.post(props.reviewUrl, { entry: row.entry_id, row: row.row_id, field: row.field, value: row.value, status }, { preserveScroll: true });
 }
 
 function when(at) {

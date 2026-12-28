@@ -11,7 +11,7 @@ It needs a super admin user. Other users see neither the widget nor the page, an
    - Approve records that free text is appropriate for this value.
    - Dismiss records that it is not, so the row should be corrected: choose a term when one fits.
    - Clear returns the row to unreviewed.
-5. The page confirms with "Review saved." and shows who made the review and when.
+5. The page confirms with "Review saved." and shows who made the review and when. If the text changed after the page was opened, nothing is saved and the page asks for a review of the new text.
 
 ## How a review behaves
 

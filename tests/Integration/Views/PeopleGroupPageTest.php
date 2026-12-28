@@ -6,7 +6,9 @@ use Illuminate\Support\Facades\View;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
+use Statamic\Facades\Site;
 use Statamic\Query\Scopes\Scope;
+use UAMSWeb\Aether\People\Tests\Fixtures\HostStandIns\SanitizeUrlStandIn;
 
 /**
  * Who the people group archive and the People page-builder block list. Both are public, so a person
@@ -139,4 +141,86 @@ it('links a person on the group page only at the Full level (UAMS-Web/aether-peo
 })->with([
     'full' => ['full', true],
     'listed' => ['listed', false],
+]);
+
+it('lists people in the block on a page of another site (UAMS-Web/aether-people#503)', function (string $site): void {
+    config(['statamic.system.multisite' => true, 'statamic.editions.pro' => true]);
+    Site::setSites([
+        'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => '/'],
+        'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => '/health/'],
+    ]);
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    groupedPerson('uhura', ['title' => 'Nyota Uhura']);
+    groupedPerson('spock', ['title' => 'Mister Spock', 'editors_only' => true]);
+    Site::setCurrent($site);
+
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/components/_uamsweb_people.antlers.html', [
+        'id' => 'page', 'title' => 'A page', 'order_by' => 'title',
+    ])->render();
+
+    expect(substr_count($html, 'Uhura'))->toBeGreaterThan(0)
+        ->and($html)->not->toContain('Spock');
+})->with(['default', 'health']);
+
+it('links a person in the block at the domain of the site that holds them (UAMS-Web/aether-people#503)', function (string $site): void {
+    config(['statamic.system.multisite' => true, 'statamic.editions.pro' => true]);
+    Site::setSites([
+        'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => 'https://main.example.test/'],
+        'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => 'https://health.example.test/'],
+    ]);
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    app('statamic.modifiers')->put('sanitize_url', SanitizeUrlStandIn::class);
+    groupedPerson('uhura', ['title' => 'Nyota Uhura']);
+    Site::setCurrent($site);
+
+    $html = View::file(dirname(__DIR__, 3).'/resources/views/components/_uamsweb_people.antlers.html', [
+        'id' => 'page', 'title' => 'A page', 'order_by' => 'title',
+        'block' => ['entry_link_query' => true, 'entry_link_url' => 'default', 'entry_link_target' => false],
+    ])->render();
+
+    expect($html)->toContain('href="https://main.example.test/people/uhura"');
+})->with(['default', 'health']);
+
+it('lists only the included people, without the excluded ones (UAMS-Web/aether-people#517)', function (string $view, array $choice, array $listed): void {
+    app('view')->addLocation(dirname(__DIR__, 2).'/Fixtures/HostPartials');
+    groupedPerson('nyota-uhura-7-aB3x', ['title' => 'Nyota Uhura']);
+    groupedPerson('montgomery-scott-11-Qz9', ['title' => 'Montgomery Scott']);
+    // A person created in Statamic, whose ID holds digits that are not a WordPress number
+    groupedPerson('11111111-2222-4333-8123-abcdefabcdef', ['title' => 'Pavel Chekov']);
+    groupedPerson('mister-spock-13-kkk', ['title' => 'Mister Spock', 'editors_only' => true]);
+    // Neither a number of `0` nor an entry that is not a person may narrow the list
+    groupedPerson('no-number-0-abc', ['title' => 'Christine Chapel']);
+    $other = new Entry;
+    $other->collection('people_groups');
+    $other->id('bridge-crew-99-zzz');
+    $other->slug('bridge-crew');
+    $other->saveQuietly();
+
+    $html = View::file(dirname(__DIR__, 3)."/resources/views/{$view}.antlers.html", [
+        'id' => 'page', 'title' => 'A page', 'order_by' => 'title', ...mustBeStringKeyed($choice, 'the choice'),
+    ])->render();
+
+    foreach (['Uhura', 'Scott', 'Chekov'] as $surname) {
+        expect(substr_count($html, $surname) > 0)->toBe(in_array($surname, $listed, true), $surname);
+    }
+
+    expect($html)->not->toContain('Spock');
+})->with([
+    'people block' => ['components/_uamsweb_people'],
+    'rich text set' => ['sets/_people'],
+])->with([
+    'nothing chosen' => [[], ['Uhura', 'Scott', 'Chekov']],
+    'the field defaults' => [['id_include' => '0', 'id_exclude' => 0, 'people_include' => []], ['Uhura', 'Scott', 'Chekov']],
+    'a picked person' => [['people_include' => ['11111111-2222-4333-8123-abcdefabcdef']], ['Chekov']],
+    'imported numbers' => [['id_include' => '7, 11,'], ['Uhura', 'Scott']],
+    'a number stored as an integer' => [['id_include' => 11], ['Scott']],
+    'picked and numbered together' => [['id_include' => '7', 'people_include' => ['11111111-2222-4333-8123-abcdefabcdef']], ['Uhura', 'Chekov']],
+    'a picked person excluded' => [['people_exclude' => ['11111111-2222-4333-8123-abcdefabcdef']], ['Uhura', 'Scott']],
+    'a number excluded' => [['id_exclude' => '7'], ['Scott', 'Chekov']],
+    'a person picked by ID and excluded by number' => [['people_include' => ['montgomery-scott-11-Qz9'], 'id_exclude' => '11'], []],
+    'included and excluded' => [['id_include' => '7,11', 'id_exclude' => '11'], ['Uhura']],
+    'every included person excluded' => [['id_include' => '7', 'id_exclude' => '7'], []],
+    'a person who no longer exists' => [['people_include' => ['gone'], 'id_include' => '99'], ['Uhura', 'Scott', 'Chekov']],
+    'digits of a generated ID' => [['id_include' => '8123'], ['Uhura', 'Scott', 'Chekov']],
+    'a hidden person included' => [['id_include' => '7,13'], ['Uhura']],
 ]);

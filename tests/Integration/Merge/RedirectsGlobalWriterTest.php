@@ -198,3 +198,27 @@ it('skips the rows already stored when they are malformed, and does not treat a 
     expect($writer->count($plan))->toBe(2)
         ->and($writer->write($plan))->toBe(2);
 });
+
+it('adds a redirect beside a row for the same source that is turned off, and keeps that row (UAMS-Web/aether-people#501)', function (): void {
+    $off = ['id' => 'off', 'source' => '/retired', 'target_url' => '/t', 'enabled' => false];
+    /** @var Statamic\Globals\GlobalSet $set */
+    $set = GlobalSet::findByHandle('redirects');
+    /** @var Variables $vars */
+    $vars = $set->in('default');
+    $vars->data(['redirects' => [$off, ['id' => 'on', 'source' => '/live', 'target_url' => '/t', 'enabled' => true]]]);
+    $vars->save();
+
+    $writer = new RedirectsGlobalWriter;
+    $plan = [rgwRow('default', '/retired'), rgwRow('default', '/live')];
+
+    expect($writer->count($plan))->toBe(1)
+        ->and($writer->write($plan))->toBe(1);
+
+    $stored = rgwStored('default');
+
+    expect(array_column($stored, 'source'))->toBe(['/retired', '/live', '/retired'])
+        ->and($stored[0])->toBe($off)
+        ->and($stored[2]['enabled'] ?? null)->toBeTrue()
+        // The new row serves the source, so a second merge adds nothing
+        ->and($writer->count($plan))->toBe(0);
+});

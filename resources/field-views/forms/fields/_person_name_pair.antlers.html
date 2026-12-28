@@ -10,6 +10,9 @@
                             value.first_name etc. so the partial doesn't have
                             to compute dynamic paths)
       require_text       boolean, parent's require_text config
+      include_phonetic   boolean, parent's include_phonetic config; off leaves the
+                            phonetic input out, since PersonName::process() would
+                            clear what a visitor types there
       require_phonetic   boolean, parent's require_phonetic config
       parent_required    boolean, parent's `validate: required`
       hide_when_flag     optional, name of the scope-flag that hides this pair
@@ -66,30 +69,32 @@
 			>
 		</div>
 	</div>
-	<div class="col-md-6">
-		<div class="form-group mb-2">
-			<label for="{{ id }}-{{ subfield }}-phonetic" class="small text-muted mb-1">
-				{{ label }} ({{ trans key="phonetic" }})
-			</label>
-			<input
-				type="text"
-				id="{{ id }}-{{ subfield }}-phonetic"
-				class="form-control"
-				name="{{ handle }}[{{ subfield }}][phonetic_text]"
-				value="{{ (pair_value.phonetic_text ?? '') | sanitize }}"
-				lang="ipa"
-				x-model="{{ handle }}.{{ subfield }}.phonetic_text"
-				{{ if hide_when_flag && row_required_phonetic }}
-					:required="! {{ handle }}.{{ hide_when_flag }}"
-				{{ else }}
-					{{ row_required_phonetic | attribute:required }}
-				{{ /if }}
-				{{# `visibility: read_only`: see the host's forms/fields README. #}}
-				{{ if visibility == 'read_only' }}
-					readonly
-					aria-readonly="true"
-				{{ /if }}
-			>
+	{{ if include_phonetic ??? true }}
+		<div class="col-md-6">
+			<div class="form-group mb-2">
+				<label for="{{ id }}-{{ subfield }}-phonetic" class="small text-muted mb-1">
+					{{ label }} ({{ trans key="phonetic" }})
+				</label>
+				<input
+					type="text"
+					id="{{ id }}-{{ subfield }}-phonetic"
+					class="form-control"
+					name="{{ handle }}[{{ subfield }}][phonetic_text]"
+					value="{{ (pair_value.phonetic_text ?? '') | sanitize }}"
+					lang="ipa"
+					x-model="{{ handle }}.{{ subfield }}.phonetic_text"
+					{{ if hide_when_flag && row_required_phonetic }}
+						:required="! {{ handle }}.{{ hide_when_flag }}"
+					{{ else }}
+						{{ row_required_phonetic | attribute:required }}
+					{{ /if }}
+					{{# `visibility: read_only`: see the host's forms/fields README. #}}
+					{{ if visibility == 'read_only' }}
+						readonly
+						aria-readonly="true"
+					{{ /if }}
+				>
+			</div>
 		</div>
-	</div>
+	{{ /if }}
 </div>

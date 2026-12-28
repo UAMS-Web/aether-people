@@ -107,10 +107,10 @@ function personNameContractTextRequiredRules(bool $displayFormatRequired): array
     return [
         ...personNameContractOptionalRules(),
         'legal_name.first_name.text' => ['required', 'nullable', 'string', 'name'],
-        'legal_name.middle_name.text' => ['required_if:legal_name.no_middle_name,false', 'nullable', 'string', 'name'],
-        'legal_name.nickname.text' => ['required_if:legal_name.no_nickname,false', 'nullable', 'string', 'name'],
+        'legal_name.middle_name.text' => ['required_if:{this}.legal_name.no_middle_name,false', 'nullable', 'string', 'name'],
+        'legal_name.nickname.text' => ['required_if:{this}.legal_name.no_nickname,false', 'nullable', 'string', 'name'],
         'legal_name.last_name.text' => ['required', 'nullable', 'string', 'name'],
-        'legal_name.generational_suffix' => ['nullable', 'string', 'required_if:legal_name.no_generational_suffix,false', 'in:"Jr.","Sr.","II","III","IV","V","VI","VII","VIII","X"'],
+        'legal_name.generational_suffix' => ['nullable', 'string', 'required_if:{this}.legal_name.no_generational_suffix,false', 'in:"Jr.","Sr.","II","III","IV","V","VI","VII","VIII","X"'],
         'legal_name.display_format' => [new PersonNameDisplayFormatRule('legal_name', $displayFormatRequired, false)],
     ];
 }
@@ -289,8 +289,8 @@ it('requires each visible phonetic part when the blueprint asks for it', functio
     expect(personNameContractRules(personNameContractFieldtype(['require_phonetic' => true])->extraRules()))->toEqual([
         ...personNameContractOptionalRules(),
         'legal_name.first_name.phonetic_text' => ['required', 'nullable', 'string', 'international_phonetic_alphabet'],
-        'legal_name.middle_name.phonetic_text' => ['required_if:legal_name.no_middle_name,false', 'nullable', 'string', 'international_phonetic_alphabet'],
-        'legal_name.nickname.phonetic_text' => ['required_if:legal_name.no_nickname,false', 'nullable', 'string', 'international_phonetic_alphabet'],
+        'legal_name.middle_name.phonetic_text' => ['required_if:{this}.legal_name.no_middle_name,false', 'nullable', 'string', 'international_phonetic_alphabet'],
+        'legal_name.nickname.phonetic_text' => ['required_if:{this}.legal_name.no_nickname,false', 'nullable', 'string', 'international_phonetic_alphabet'],
         'legal_name.last_name.phonetic_text' => ['required', 'nullable', 'string', 'international_phonetic_alphabet'],
     ]);
 });

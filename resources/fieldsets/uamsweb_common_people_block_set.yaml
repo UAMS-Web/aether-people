@@ -32,12 +32,36 @@ fields:
         multiple_groups_selection: 'equals true'
       localizable: false
   -
+    handle: people_include
+    field:
+      create: false
+      collections:
+        - people
+      type: entries
+      mode: select
+      select_across_sites: true
+      display: 'People to Display'
+      instructions: 'Show only these people. Leave empty to show everyone in the chosen groups.'
+      localizable: false
+  -
+    handle: people_exclude
+    field:
+      create: false
+      collections:
+        - people
+      type: entries
+      mode: select
+      select_across_sites: true
+      display: 'People to Exclude'
+      instructions: 'Leave these people out of the list.'
+      localizable: false
+  -
     handle: id_include
     field:
       default: '0'
       type: mask_field
-      display: 'IDs to display'
-      instructions: 'Comma-separated ID values of specific entries you want to display. Example: <code>7,11</code>. Leave blank or <code>0</code> to display all.'
+      display: 'WordPress IDs to display'
+      instructions: 'Numbers carried over by an import, added to <strong>People to Display</strong>. Example: <code>7,11</code>. <code>0</code> means none.'
       localizable: false
       input_mask: '/^(\d+(,\d+){0,},?)?$/'
   -
@@ -45,8 +69,8 @@ fields:
     field:
       default: '0'
       type: mask_field
-      display: 'IDs to Exclude'
-      instructions: 'Comma-separated ID values of specific entries you want to exclude. Example: <code>7,11</code>. Leave blank or <code>0</code> to display all.'
+      display: 'WordPress IDs to Exclude'
+      instructions: 'Numbers carried over by an import, added to <strong>People to Exclude</strong>. Example: <code>7,11</code>. <code>0</code> means none.'
       localizable: false
       input_mask: '/^(\d+(,\d+){0,},?)?$/'
   -
@@ -249,35 +273,6 @@ fields:
         - required
         - sometimes
       visibility: hidden
-      localizable: false
-  -
-    handle: groups_filter
-    field:
-      options:
-        -
-          key: inactive
-          value: Inactive
-        -
-          key: filter
-          value: 'Active - Hide Filter'
-        -
-          key: enhance-filter
-          value: 'Active - Enhance Filter'
-        -
-          key: isotope-filter
-          value: 'Active - Isotope Hide Filter'
-        -
-          key: dropdown-filter
-          value: 'Active - Dropdown Hide Filter'
-      default: inactive
-      type: select
-      display: 'Groups Filter'
-      instructions: 'When active, a jQuery Category filter will display above the Grid.'
-      if:
-        load_a_layout_preset: 'equals uams'
-      validate:
-        - required
-        - sometimes
       localizable: false
   -
     handle: theme

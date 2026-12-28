@@ -7,6 +7,7 @@ use Statamic\Entries\EntryCollection;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Site;
 use Statamic\Sites\Site as SiteInstance;
+use UAMSWeb\Aether\People\Contracts\DepartmentHubMembership;
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Lenses\Gates\AcademicLensGate;
 use UAMSWeb\Aether\People\Lenses\Gates\InstitutionalLensGate;
@@ -166,3 +167,30 @@ it('refuses the org lenses for a person whose id is empty, even when the roster 
 
     expect(new AcademicLensGate($roster)->passes($blank, lensGateSite()))->toBeFalse();
 });
+
+it('asks a roster that knows its members about the one person, and never for everyone (UAMS-Web/aether-people#505)', function (string $id, bool $member): void {
+    $roster = new readonly class(lensGateOrganization('o1', 'department_academic')) implements DepartmentHubMembership, DepartmentHubRoster
+    {
+        public function __construct(private Entry $hub) {}
+
+        public function organization(string $siteHandle): Entry
+        {
+            return $this->hub;
+        }
+
+        public function resolvePeople(Entry $organization): EntryCollection
+        {
+            throw new LogicException('The gate built the whole roster.');
+        }
+
+        public function hasPerson(Entry $organization, string $personId): bool
+        {
+            return $organization === $this->hub && $personId === 'p1';
+        }
+    };
+
+    expect(new AcademicLensGate($roster)->passes(lensGatePerson($id), lensGateSite()))->toBe($member);
+})->with([
+    'a member' => ['p1', true],
+    'somebody else' => ['p2', false],
+]);

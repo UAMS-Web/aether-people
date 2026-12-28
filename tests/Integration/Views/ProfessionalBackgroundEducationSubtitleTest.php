@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\View;
+use Statamic\Fields\LabeledValue;
 use Statamic\Modifiers\Modifier;
 
 /**
@@ -79,4 +80,18 @@ it('shows no subtitle for a row with neither, and never the deprecated free-text
 
     expect(educationSubtitles($rows))->toBe([''])
         ->and(implode('', educationSubtitles($rows)))->not->toContain('Old');
+});
+
+it('heads a degree row with its full name and a secondary row with the option it stores (UAMS-Web/aether-people#504)', function (): void {
+    $html = View::file(
+        dirname(__DIR__, 3).'/resources/views/people/components/_professional_background_list.antlers.html',
+        ['heading' => 'Education', 'variant' => 'education', 'professional_background' => 0, 'activities_list' => [
+            ['type' => 'post_secondary', 'activity' => ['full_name' => 'Bachelor of Science']],
+            ['type' => 'secondary', 'activity' => new LabeledValue('SecondarySchoolDiploma', 'Secondary School Diploma')],
+        ]],
+    )->render();
+
+    preg_match_all('/<dt>(.*?)<\/dt>/s', $html, $matches);
+
+    expect(array_map(trim(...), $matches[1]))->toBe(['Bachelor of Science', 'Secondary School Diploma']);
 });

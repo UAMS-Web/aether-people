@@ -89,6 +89,18 @@ class DepartmentHubPeopleComputedValues
     }
 
     /**
+     * Whether {@see resolvePeople()} holds a person. It runs the same scan over that one person, so the two
+     * always agree and only one entry is loaded (UAMS-Web/aether-people#505).
+     *
+     * @param  Entry  $organization  The organization whose roster is asked about.
+     * @param  string  $personId  The id of the `people` entry.
+     */
+    public function hasPerson(Entry $organization, string $personId): bool
+    {
+        return $this->resolve($organization, leadershipOnly: false, personId: $personId)->isNotEmpty();
+    }
+
+    /**
      * Audit how completely the org links the people zone derives from are
      * populated, across published `people` (UAMS-Web/uams-statamic-archive#1557). For each mapped role set,
      * report how many rows of that set exist and how many name an organization
@@ -135,7 +147,7 @@ class DepartmentHubPeopleComputedValues
             }
 
             foreach ($rows as $row) {
-                if (! \is_array($row)) {
+                if (! \is_array($row) || ($row['enabled'] ?? true) === false) {
                     continue;
                 }
 
@@ -167,11 +179,13 @@ class DepartmentHubPeopleComputedValues
      * Resolve the people for an organization: read its role, select the mapped
      * descriptors (optionally leadership-only), and scan `people` — memoized.
      *
+     * @param  string|null  $personId  The one person to look at, or null for everyone.
      * @return EntryCollection<int, Entry>
      */
     private function resolve(
         Entry $organization,
-        bool $leadershipOnly
+        bool $leadershipOnly,
+        ?string $personId = null
     ): EntryCollection {
         $orgId = $organization->id();
 
@@ -200,20 +214,22 @@ class DepartmentHubPeopleComputedValues
             return EntryCollection::make();
         }
 
+        // The key ends in the one person's id, or in nothing for everyone.
         // Swapping the two labels keeps the two reads on distinct keys, so the
         // memo returns the same collections either way.
         // @pest-mutate-ignore: TernaryNegated
         $cacheKey = sprintf(
-            'department_hub_people_%s_%s_%s',
+            'department_hub_people_%s_%s_%s_%s',
             $orgId,
             $role,
-            $leadershipOnly ? 'leadership' : 'people'
+            $leadershipOnly ? 'leadership' : 'people',
+            $personId
         );
 
         /** @var EntryCollection<int, Entry> $result */
         $result = Blink::once(
             $cacheKey,
-            fn (): EntryCollection => $this->scan($orgId, $descriptors)
+            fn (): EntryCollection => $this->scan($orgId, $descriptors, $personId)
         );
 
         return $result;
@@ -225,11 +241,13 @@ class DepartmentHubPeopleComputedValues
      * under leadership only).
      *
      * @param  list<array{set: string, link: string, leadership: bool}>  $descriptors
+     * @param  string|null  $personId  The one person to look at, or null for everyone.
      * @return EntryCollection<int, Entry>
      */
     private function scan(
         string $orgId,
-        array $descriptors
+        array $descriptors,
+        ?string $personId
     ): EntryCollection {
         // No `people` collection (a minimal/isolated Stache) → no people zone;
         // also avoids the whereStatus() null-collection fatal on an absent handle.
@@ -241,6 +259,10 @@ class DepartmentHubPeopleComputedValues
         $query = EntryFacade::query();
         $query->where('collection', self::peopleCollection());
         $query->whereStatus('published');
+
+        if ($personId !== null) {
+            $query->where('id', $personId);
+        }
 
         /** @var EntryCollection<int, Entry> $people */
         $people = $query->get();
@@ -293,6 +315,12 @@ class DepartmentHubPeopleComputedValues
 
         foreach ($rows as $row) {
             if (! \is_array($row)) {
+                continue;
+            }
+
+            // A row switched off with "Included in output" is not shown on the person, so it links nobody
+            // here either (UAMS-Web/aether-people#502)
+            if (($row['enabled'] ?? true) === false) {
                 continue;
             }
 

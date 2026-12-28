@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\People\Fieldtypes;
 
 use Statamic\Fields\Field;
 use Statamic\Fields\Fieldtype;
+use UAMSWeb\Aether\People\Support\FormFieldError;
 
 /**
  * Blueprint-driven text plus IPA phonetic pair, using the same Control Panel
@@ -191,6 +192,17 @@ class TextPhoneticPair extends Fieldtype
     private function label(string $key): string
     {
         return __(self::LANG_PREFIX.$key);
+    }
+
+    /**
+     * Extra data for the public-form view: the message of either input.
+     *
+     * @return array<string, mixed>
+     */
+    #[\Override]
+    public function extraRenderableFieldData(): array
+    {
+        return FormFieldError::viewData($this->field());
     }
 
     /**

@@ -48,3 +48,21 @@ it('renders each name part through the pair partial', function (): void {
         expect($html)->toContain("name=\"legal_name[{$part}][text]\"");
     }
 });
+
+it('leaves out the phonetic inputs and the IPA note when the field keeps no phonetic text (UAMS-Web/aether-people#499)', function (): void {
+    $html = personNameFormViewRender(['include_phonetic' => false]);
+
+    expect($html)->toContain('name="legal_name[first_name][text]"')
+        ->not->toContain('[phonetic_text]')
+        ->not->toContain('International Phonetic Alphabet');
+});
+
+it('shows a phonetic input for each part and the IPA note unless the field turns them off', function (array $config): void {
+    $html = personNameFormViewRender(mustBeStringKeyed($config, 'config'));
+
+    expect(substr_count($html, '[phonetic_text]"'))->toBe(4)
+        ->and($html)->toContain('International Phonetic Alphabet');
+})->with([
+    'not set' => [[]],
+    'on' => [['include_phonetic' => true]],
+]);
