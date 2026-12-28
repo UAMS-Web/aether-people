@@ -51,7 +51,8 @@ On success the page is rendered with the lens template inside the site layout, a
 Notes:
 
 - `sites` of `['*']` means every site. An empty list means the lens is registered but active nowhere, which is how `general` ships. Do not add the `default` site to `general`: it would shadow the native `/people/{slug}` rendering.
-- A lens whose configuration lacks a non-empty `template` or `route` is skipped without an error, and a `gate` that is not a lens gate class is treated as no gate.
+- A lens whose configuration lacks a non-empty `template` or `route` is skipped without an error.
+- A lens whose `gate` is set but does not name a lens gate class, or whose `sites` is present but is not a list, is left out and a warning naming the lens, the setting and the value is written to the log. The other lenses are unaffected. A `gate` of `null` or no `gate` key means no gate, and no `sites` key means every site.
 - The academic and institutional gates read the department hubs from the `organizations` collection and the `department_organization` field of the `uams_multisite_settings` global set. A site with no such global is no hub. See [Host bindings](Host-bindings.md).
 - Lens templates live in `resources/views/people/`. A host copy of a view wins over the add-on's.
 - Another add-on adds a lens by registering it with `PeopleLensRegistry`; `uams-web/aether-clinical` registers the `provider` lens (`provider/{slug}` on the `health` site) that way. A `people_lenses.lenses` entry for the same handle replaces the registration.

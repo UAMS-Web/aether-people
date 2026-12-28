@@ -334,7 +334,11 @@ class PersonName extends Fieldtype
         // Statamic prefixes the rule keys of a replicator row, and a rule's parameters only where they
         // start with `{this}.`. Without it, a row would read the switches of the top-level field that
         // shares its handle (UAMS-Web/aether-people#498).
-        $thisDot = static fn (string $path): string => '{this}.'.$dot($path);
+        // A group adds its own handle to the keys but not to that prefix, so the handles of the groups around
+        // the field are added here (UAMS-Web/aether-people#514), and the ones above a row go before its prefix
+        // (UAMS-Web/aether-people#523).
+        [$groupPath, $abovePath] = self::enclosingGroupPaths($field);
+        $thisDot = static fn (string $path): string => $abovePath.'{this}.'.$groupPath.$dot($path);
 
         $suffixValues = \array_column(
             PersonNameDisplayFormats::generationalSuffixSelectOptions(),
@@ -427,11 +431,44 @@ class PersonName extends Fieldtype
             $prefix,
             $dot,
             $thisDot,
+            $groupPath,
             $suffixValues,
             $mustText
         );
 
         return $rules;
+    }
+
+    /**
+     * The handles of the groups around a field, each followed by a dot: the ones between the field and
+     * its replicator or grid row, and the ones above that row. Both lists run outermost first.
+     *
+     * The first goes after the row's own prefix and the second before it. Groups above a row that sits in
+     * another row are not covered: the prefix there would have to be split around the group's handle.
+     *
+     * @param  Field  $field  The `person_name` field.
+     * @return array{string, string} The groups inside the row, then the groups above it.
+     */
+    private static function enclosingGroupPaths(Field $field): array
+    {
+        $inside = '';
+        $parent = $field->parentField();
+
+        for (; $parent instanceof Field && $parent->type() === 'group'; $parent = $parent->parentField()) {
+            $handle = $parent->handle();
+            $inside = \is_string($handle) ? $handle.'.'.$inside : $inside;
+        }
+
+        // The groups end at a row, so those above the row come next
+        $above = '';
+        if ($parent instanceof Field) {
+            for ($parent = $parent->parentField(); $parent instanceof Field && $parent->type() === 'group'; $parent = $parent->parentField()) {
+                $handle = $parent->handle();
+                $above = \is_string($handle) ? $handle.'.'.$above : $above;
+            }
+        }
+
+        return [$inside, $above];
     }
 
     /**
