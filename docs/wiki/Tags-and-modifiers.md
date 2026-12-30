@@ -1,4 +1,4 @@
-The Antlers tags the add-on registers. Statamic discovers them from `src/Tags/`. The clinical modifiers and query scope moved to `uams-web/aether-clinical`.
+The Antlers tags, modifiers, query scopes and validation rules the add-on registers. Statamic discovers tags from `src/Tags/`. The clinical modifiers and query scope moved to `uams-web/aether-clinical`.
 
 ## people_lens_url
 
@@ -27,3 +27,27 @@ Since v0.17.1, this tag returns the download URL for an eligible People profile.
     <a href="{{ $contact_card_url }}">Download contact card</a>
 {{ /if }}
 ```
+
+## Modifiers
+
+Statamic discovers these from `src/Modifiers/`. They read a `certifications` row and its term's `credential_kind`.
+
+| Modifier | Effect |
+| --- | --- |
+| `certification_kind` | The kind of a row or term: `board_certification`, `focused_practice_designation`, `certification` or `assessment_based_certificate`. |
+| `certification_heading` | The heading a row prints, such as `Board Certification in Orthopaedic Surgery`. |
+| `certifications_by_kind` | The rows ordered board, designation, certification, certificate, keeping entry order within a kind. |
+
+## Query scopes
+
+Statamic discovers these from `src/Scopes/`. Name one in a `query_scope` parameter.
+
+| Scope | Effect |
+| --- | --- |
+| `board_certifications` | Board certification terms. Its alias `other_certifications` is the inverse. |
+| `credential_type_certification` | Credential terms whose CTDL credential type a certification's kind accepts. |
+| `people_in_groups` | People filed under one or more `people_groups` entries, given as `groups`. A missing or empty selection applies no constraint. |
+
+## Validation rules
+
+The add-on registers `board_certification_term`, `other_certification_term` and `credential_type_certification` (which takes the handle of the sibling kind field, as in `credential_type_certification:credential_kind`). A host that registers the same handles replaces them with its own.

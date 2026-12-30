@@ -18,6 +18,7 @@
 # `pubmed`, `pmid`, `esummary`, `nucc`, `nppes`, `acgme`, `postsecondary`), and the UAMS systems and org codes its data names
 # (`uamswp`, `uamsnow`, `uamshealth`, `mychart`, `healthevet`, `cavhs`, `hlth`, `innv`, `idhi`, `mitel`). `lede` is the word the
 # synced issue templates use. A word only tests or scripts use is an override in cspell.json instead.
+# The certification code ported from the site adds `ctdl` and `ceterms` (the CTDL credential vocabulary's own names), `bariatric` (a clinical term in its fixtures), `doesnt` (Laravel's `doesntExpectOutput` family of test methods), and `termish` and `uncanonicalizable` (identifiers it keeps).
 absint
 ABSPATH
 acfcdt
@@ -71,6 +72,7 @@ backdatable
 backgrounded
 backgrounding
 backticked
+bariatric
 bcmath
 bepartofthecure
 blogdescription
@@ -87,6 +89,7 @@ captionize
 captionizer
 captionizing
 cavhs
+ceterms
 checkdate
 civicstructure
 classmap
@@ -118,6 +121,7 @@ creatordate
 crna
 crontrol
 ctaxonomy
+ctdl
 CURLOPT
 Customizer
 cutline
@@ -144,6 +148,7 @@ dlopen
 DOAU
 docaptions
 docblocks
+doesnt
 dofeed
 doublecheck
 driftingly
@@ -580,6 +585,7 @@ tbodies
 Telehealth
 telemed
 telemedicine
+termish
 termmeta
 testbench
 TESTDATA
@@ -614,6 +620,7 @@ uasys
 ueberdosis
 ugrep
 Ultracode
+uncanonicalizable
 uncast
 uncompilable
 uncomputed

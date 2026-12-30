@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
+use Illuminate\Contracts\Validation\ValidatorAwareRule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
+use Illuminate\Translation\PotentiallyTranslatedString;
 use Illuminate\View\FileViewFinder;
 use Statamic\Events\EntryDeleted;
 use Statamic\Facades\Blueprint;
@@ -27,6 +30,8 @@ use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\People\ComputedFields\Registration\DepartmentHubPeopleComputedsRegistrar;
 use UAMSWeb\Aether\People\ComputedFields\Registration\OrganizationsReverseReferenceComputedsRegistrar;
 use UAMSWeb\Aether\People\ComputedFields\Registration\OrganizationTitleComputedsRegistrar;
+use UAMSWeb\Aether\People\ComputedFields\Registration\PeopleOnlyCollectionComputedsRegistrar;
+use UAMSWeb\Aether\People\ComputedFields\Registration\PeopleReverseReferenceComputedsRegistrar;
 use UAMSWeb\Aether\People\ComputedFields\Registration\ProvidersPeopleSharedCollectionComputedsRegistrar;
 use UAMSWeb\Aether\People\ComputedFields\Registration\RecognitionListTaxonomyAugmentedRegistrar;
 use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
@@ -47,6 +52,9 @@ use UAMSWeb\Aether\People\Organizations\DepartmentHubResolver;
 use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
+use UAMSWeb\Aether\People\Rules\BoardCertificationTerm;
+use UAMSWeb\Aether\People\Rules\CredentialTypeCertification;
+use UAMSWeb\Aether\People\Rules\OtherCertificationTerm;
 use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
@@ -187,6 +195,42 @@ class ServiceProvider extends AddonServiceProvider
             // Report success: a failure is already on the error bag, and a false return would add a second message
             return true;
         });
+
+        // Register the certification term rules the `certifications` taxonomy blueprint names (UAMS-Web/aether-people#535); a host that registers the same handles itself replaces them with its own
+        $this->extendTermRule('board_certification_term', BoardCertificationTerm::class);
+        $this->extendTermRule('other_certification_term', OtherCertificationTerm::class);
+        $this->extendTermRule('credential_type_certification', CredentialTypeCertification::class);
+    }
+
+    /**
+     * Register a rule class under a validation handle, passing the handle's parameters to its constructor.
+     *
+     * The rule reports each failure on the field through the validator's error bag, and the closure
+     * returns true so Laravel adds no second message.
+     *
+     * @param  string  $handle  The handle a blueprint's `validate` list names.
+     * @param  class-string<ValidationRule>  $class  The rule class.
+     */
+    private function extendTermRule(string $handle, string $class): void
+    {
+        Validator::extend($handle, function (string $attribute, mixed $value, array $parameters, ValidatorContract $validator) use ($class): bool {
+            // Build the rule from the handle's parameters, such as `credential_type_certification:credential_kind`
+            $rule = new $class(...$parameters);
+
+            // Give a validator-aware rule the validator it reads attribute names from
+            if ($rule instanceof ValidatorAwareRule && $validator instanceof \Illuminate\Validation\Validator) {
+                $rule->setValidator($validator);
+            }
+
+            $rule->validate($attribute, $value, function (string $message) use ($attribute, $validator): PotentiallyTranslatedString {
+                $validator->errors()->add($attribute, $message);
+
+                return new PotentiallyTranslatedString($message, app('translator'));
+            });
+
+            // Report success: a failure is already on the error bag
+            return true;
+        });
     }
 
     /**
@@ -280,6 +324,12 @@ class ServiceProvider extends AddonServiceProvider
         // Compute the `organizations` title, reverse references and department people zone (UAMS-Web/aether-people#183)
         $this->app->make(OrganizationTitleComputedsRegistrar::class)->register();
         $this->app->make(OrganizationsReverseReferenceComputedsRegistrar::class)->register();
+
+        // Compute `credited_content` on a person (UAMS-Web/aether-people#535); a computed is keyed by collection and field, so a site that still registers its own copy replaces it rather than doubling it
+        $this->app->make(PeopleReverseReferenceComputedsRegistrar::class)->register();
+
+        // Compute `certifications` activity validity and the `knows_about_*` lists on a person (UAMS-Web/aether-people#535); keyed like the one above
+        $this->app->make(PeopleOnlyCollectionComputedsRegistrar::class)->register();
         $this->app->make(DepartmentHubPeopleComputedsRegistrar::class)->register();
 
         // Compute the person-name, separation and search values shared by the people entries

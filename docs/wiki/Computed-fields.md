@@ -40,3 +40,15 @@ The lists hold published entries only. They leave out a person marked Editors On
 ## Recognition list series
 
 A term of `recognition_lists_series` has the computed `full_name`: the name of its publication, then its own name.
+
+## Certifications and knowledge
+
+| Handle | Value |
+| --- | --- |
+| `credited_content` | The content that credits this person in a creator role, derived on read from the content that references them. |
+| `certifications` | The stored rows with their virtual activity validity fields (`activity_valid_for`, `activity_active_query`) merged in. |
+| `knows_about_terms` | Taxonomy term ids derived from a person's credentials, education, certifications, leadership activities and research interests. |
+| `knows_about_entries` | The published subject entries reached along the way. |
+| `knows_about_strings` | Free-text research strings, and the keywords those subjects lend. |
+
+A computed is keyed by collection and handle, so a site that still registers its own copy replaces the add-on's instead of doubling it.

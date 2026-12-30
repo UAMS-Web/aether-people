@@ -17,6 +17,9 @@ require_once __DIR__.'/Support/TypeNarrowing.php';
 require_once __DIR__.'/Support/Throwables.php';
 require_once __DIR__.'/Support/IsolatedStache.php';
 require_once __DIR__.'/Support/RequestRoute.php';
+require_once __DIR__.'/Support/PendingArtisan.php';
+require_once __DIR__.'/Support/TermRepositoryMock.php';
+require_once __DIR__.'/Support/CertificationTerms.php';
 require_once __DIR__.'/Support/RoleTitleScopeUnitFixtures.php';
 
 pest()->extend(TestCase::class)->in('Integration');
