@@ -67,6 +67,16 @@ class PeopleDuplicateDetector
     ];
 
     /**
+     * The identifiers of one person as they are compared: kind => value.
+     *
+     * @return array<string, string>
+     */
+    public static function identitiesOf(Entry $entry): array
+    {
+        return PeopleIdentifierComparison::identityOf((new self)->signalsFor($entry)['identifier']);
+    }
+
+    /**
      * Detect candidate duplicate clusters across the `people` collection.
      *
      * @return list<DuplicatePersonCluster> Clusters of ≥2 entries, strongest confidence first.
@@ -84,6 +94,10 @@ class PeopleDuplicateDetector
         // The identifiers of each entry as they are compared: id => kind => value
         /** @var array<string, array<string, string>> $identities */
         $identities = [];
+
+        // The pairs an editor marked as different people: lower id => higher id => what they shared then
+        /** @var array<string, array<string, array<string, string>>> $marks */
+        $marks = [];
 
         // Build the per-entry signals and the shared-value buckets in one pass
         foreach ($this->peopleEntries() as $entry) {
@@ -105,6 +119,11 @@ class PeopleDuplicateDetector
             $entrySignals[$id] = $signals;
             $identities[$id] = PeopleIdentifierComparison::identityOf($signals['identifier']);
 
+            foreach (NotDuplicateMarks::fromData($entry->get(NotDuplicateMarks::KEY)) as $mark) {
+                [$low, $high] = NotDuplicateMarks::ordered($id, $mark['with']);
+                $marks[$low][$high] = $mark['shared'];
+            }
+
             // Index each non-empty signal value so entries sharing it can be merged
             foreach ($signals as $slot => $values) {
                 foreach ($values as $value) {
@@ -122,7 +141,7 @@ class PeopleDuplicateDetector
 
         // Union every pair of entries that share at least one signal value, unless their identifiers show they differ
         $unionFind = new PeopleDuplicateUnionFind(array_keys($entrySignals));
-        $comparison = new PeopleIdentifierComparison($identities);
+        $comparison = new PeopleIdentifierComparison($identities, $marks);
 
         foreach ($buckets as $ids) {
             // Each pair is decided on its own, so a person who matches two others that differ from each other joins both
@@ -215,7 +234,7 @@ class PeopleDuplicateDetector
 
             // The slot is shared when two members that hold the same value are allowed together
             foreach ($holders as $ids) {
-                if ($this->hasAllowedPair(array_values($ids), $comparison)) {
+                if ($comparison->hasAllowedPair(array_values($ids))) {
                     $shared[] = $slot;
 
                     break;
@@ -224,24 +243,6 @@ class PeopleDuplicateDetector
         }
 
         return $shared;
-    }
-
-    /**
-     * Whether any two of the entries are allowed together by their identifiers.
-     *
-     * @param  list<string>  $ids  Entry ids.
-     */
-    private function hasAllowedPair(array $ids, PeopleIdentifierComparison $comparison): bool
-    {
-        foreach ($ids as $position => $id) {
-            foreach (\array_slice($ids, $position + 1) as $other) {
-                if ($comparison->allows($id, $other)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**

@@ -92,6 +92,24 @@ The rule decides about pairs, not whole groups. When one person matches two othe
 
 A saved scan made before this rule is not shown; the widget says "No scan has run yet" until the next scan.
 
+### Marking people as not duplicates
+
+Some people look alike and are different people. Mark them, and the list stops offering them.
+
+- **On the widget**, choose **Not duplicates** on a row. A confirmation names the people. Every pair in the row is marked.
+- **On the merge screen**, tick the pairs under **Not duplicates** and choose **Mark as not duplicates**. A group of three or more can have some pairs marked and others left.
+- **Many at once**, with a file of entry ids, one group per line (ids separated by commas or spaces; blank lines and lines starting with `#` are skipped): `php artisan people:mark-not-duplicates groups.txt`. Add `--dry-run` to see how many pairs would be marked, and `--by=<user id or email>` to record who marked them. An id that is not a person is reported and skipped, the rest of its group is still marked, and the command exits with a failure. A pair marked already is left alone.
+
+<img src="images/merge-people-not-duplicates.jpg" alt="The Not duplicates panel on the Merge People screen, with a ticked pair and the Mark as not duplicates button" width="800">
+
+A mark changes no content: nothing is merged, retired or edited, and the people stay as they were. The mark names the other person, who marked it and when, and is kept in the data of the person whose entry id sorts first. A save from the Control Panel keeps it. Marking needs the same permission as a merge, and a user limited by the people editing scope can mark only pairs whose two people are both in their scope.
+
+**A marked pair comes back only for a new reason.** When the two come to share an identifier they did not share when marked (for example an NPI added to one of them), the pair is listed again with a note such as "Marked as not duplicates before, but now share the NPI". A pair that already shared an identifier when it was marked stays out.
+
+<img src="images/not-duplicates-list.jpg" alt="The list of marked pairs, with who marked each, when, and the Put back and Review and merge actions" width="800">
+
+**Undo.** **Pairs marked as not duplicates**, under the widget, lists every marked pair with who marked it and when. **Put back** removes a mark, and the pair may be listed again at the next scan. A person who is deleted loses their marks, and when a merge retires a person, their marks move to the person who survives.
+
 ## People editing scope
 
 A user group can limit its members to the people linked to certain organizations.

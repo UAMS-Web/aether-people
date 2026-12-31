@@ -14,6 +14,7 @@ use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
 use UAMSWeb\Aether\People\Contracts\MergeRedirectWriter;
+use UAMSWeb\Aether\People\Duplicates\NotDuplicateMarks;
 use UAMSWeb\Aether\People\InformationRequests\InformationRequestStore;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
@@ -67,6 +68,7 @@ class PeopleMergeService
         'published',
         'updated_at',
         'updated_by',
+        NotDuplicateMarks::KEY,
     ];
 
     /**
@@ -787,6 +789,9 @@ class PeopleMergeService
             if ($entry === null) {
                 continue;
             }
+
+            // Keep the pairs marked as different people, naming the survivor where they named the retired entry (UAMS-Web/aether-people#548)
+            app(NotDuplicateMarks::class)->moveEntry($loserId, $survivorId);
 
             // Statamic refuses to delete an entry that still has localizations, so
             // remove the per-site localizations first, then the origin — quietly,
