@@ -119,7 +119,7 @@ it('opens a lens on its one site at a full address', function (): void {
 
 it('opens a lens on many sites at the first site whose gate admits the person, or the first site when none does', function (array $admits, string $expected): void {
     app(PeopleLensRegistry::class)->register('academic', ['template' => 'x', 'route' => 'academic/{slug}', 'gate' => LensGate::class, 'sites' => ['*'], 'label' => 'Academic profile']);
-    previewGateAdmits(array_values(array_map(strval(...), $admits)));
+    previewGateAdmits($admits);
     app(LensPreviewTargets::class)->register();
 
     expect(previewMenu(previewTargetPerson())['Academic profile'])->toBe($expected);
