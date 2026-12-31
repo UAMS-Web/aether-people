@@ -39,6 +39,11 @@ A template of the host's or another add-on's that prints `email` itself must che
 
 On success the page is rendered with the lens template inside the site layout, and its `permalink` is the lens URL, so each lens URL is its own canonical URL.
 
+Two more things are set while the page renders:
+
+- The person is the route's `data` parameter, as the entry of any other page is. `uams-web/aether-schema` reads it, so a lens page carries the person's structured data. A lens that is refused sets nothing, so the page that answers instead does not describe the person.
+- `people_lens` holds the handle of the lens, such as `academic`, for the template and the layout. It is empty on every other page.
+
 ## The lenses
 
 | Handle | Route | Template | Active on | Gate |
@@ -59,7 +64,19 @@ Notes:
 
 ## Linking to a lens
 
+In the Control Panel, the **Public pages** field in the sidebar of a people entry links to each page the person has. See [Control Panel tools](Control-Panel-tools.md#public-pages).
+
 The `people_lens_url` tag builds the URL for a lens on the current site. See [Tags and modifiers](Tags-and-modifiers.md#people_lens_url).
+
+## Previewing a lens
+
+Live Preview on a people entry lists one target per lens, after the **Entry** target and named by the lens's `label` (see [Adding or changing a lens](#adding-or-changing-a-lens)). A lens another add-on registers appears with no other change, and a lens active on no site has no target. Each target opens the lens page on a site where the lens is active, as a full address, because the entry itself belongs to the canonical site. A lens on one site opens there. A lens on many sites, such as the academic and institutional lenses, opens on the first site whose gate admits the person, which is the department site that lists them, and on the first site when none does.
+
+The page shows the unsaved values, including values computed from other fields. A person who has no public page through the lens is still shown, with a banner at the top that says why: **Unpublished**, **Editors Only**, **Password protected**, **Public visibility is** followed by the level, or **Not eligible** when the lens's gate refuses. Statamic lists targets per collection, so an editor can choose a lens the person has no page for, and the banner explains it. The banner appears only for a request that carries a valid preview token for that person. The same address without one, or with a token for another entry, answers as it does for the public: 404 for a person without the page.
+
+A preview is never written to the page cache, because Statamic does not cache a request that carries a token. The preview frame can be on another host than the Control Panel, as the lens sites are. It then relies on the token being shared through the cache store, as for any Live Preview, and Statamic lets those sites frame it.
+
+The address of each target is a value computed on the entry, `lens_preview_url_<handle>`, so it shows in the entry's values wherever those are listed. It is read only when the target list is built.
 
 ## Downloading a contact card
 
@@ -69,7 +86,7 @@ Each download uses the profile's current public contact details and includes its
 
 ## Adding or changing a lens
 
-Override `people_lenses.lenses` in the host's `config/people_lenses.php`. Each entry takes `template`, `gate` (a class implementing `UAMSWeb\Aether\People\Lenses\LensGate`, or `null`), `route` (a pattern containing `{slug}`) and `sites`.
+Override `people_lenses.lenses` in the host's `config/people_lenses.php`. Each entry takes `template`, `gate` (a class implementing `UAMSWeb\Aether\People\Lenses\LensGate`, or `null`), `route` (a pattern containing `{slug}`) and `sites`. An entry may also take `label`, the name shown for the lens in the **Public pages** list of the entry editor (see [Control Panel tools](Control-Panel-tools.md#public-pages)). A lens with no `label` is named from its handle, so `clinical_provider` reads as Clinical Provider.
 
 ## Registering a lens from another add-on
 

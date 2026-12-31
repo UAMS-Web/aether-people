@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Collection as IlluminateCollection;
+use PHPUnit\Framework\Assert;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
 use Statamic\Fields\FieldsetRepository;
 use UAMSWeb\Aether\People\ServiceProvider;
 
@@ -34,7 +37,7 @@ it("serves each collection blueprint under the collection's own namespace", func
 
     // List the blueprints the collection finds
     $listed = Collection::findByHandle($collection)?->entryBlueprints();
-    if (! $listed instanceof Illuminate\Support\Collection) {
+    if (! $listed instanceof IlluminateCollection) {
         throw new LogicException("The {$collection} collection listed no blueprints.");
     }
 
@@ -69,6 +72,34 @@ it('imports the SEO fields from aether-seo, so the person blueprint needs no hos
     }
 
     expect($blueprint->hasField('include_in_xml_sitemap'))->toBeTrue();
+});
+
+it('puts the Public pages field in the person sidebar as a computed field, so a save writes nothing for it (UAMS-Web/aether-people#551)', function (): void {
+    Collection::make('people')->save();
+    $blueprint = Blueprint::in('collections/people')->get('person');
+
+    if (! $blueprint instanceof StatamicBlueprint) {
+        throw new LogicException('The people collection listed no person blueprint.');
+    }
+
+    $field = $blueprint->field('public_pages');
+
+    if (! $field instanceof Field) {
+        throw new LogicException('The person blueprint has no public_pages field.');
+    }
+
+    // The blueprint's other fields need fieldtypes the host supplies, so only this field is processed
+    $fields = new Fields([['handle' => 'public_pages', 'field' => $field->config()]]);
+    $processed = mustBe(Fields::class, mustBe(Fields::class, $fields->addValues(['public_pages' => 'something']), 'the fields')->process(), 'the processed fields');
+    $saved = mustBe(IlluminateCollection::class, $processed->values(), 'the saved values')->all();
+    $sections = data_get($blueprint->contents(), 'tabs.sidebar.sections');
+    Assert::assertIsArray($sections);
+    $sidebar = collect($sections)->pluck('fields')->flatten(1)->pluck('handle');
+
+    expect($field->type())->toBe('public_pages')
+        ->and($field->visibility())->toBe('computed')
+        ->and($sidebar->contains('public_pages'))->toBeTrue()
+        ->and($saved)->not->toHaveKey('public_pages');
 });
 
 it('serves every add-on fieldset under the add-on namespace', function (string $handle): void {

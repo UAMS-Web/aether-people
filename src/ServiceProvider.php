@@ -51,8 +51,10 @@ use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
+use UAMSWeb\Aether\People\Support\LensPreviewTargets;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
+use UAMSWeb\Aether\People\Support\PublicPagesRegistrar;
 use UAMSWeb\Aether\People\Support\RoleTitlePreviewRegistrar;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Support\UnboundPublishingReadiness;
@@ -260,6 +262,9 @@ class ServiceProvider extends AddonServiceProvider
                 ->name('aether-people.contact-card');
 
             $this->registerLensRoutes();
+
+            // Offer each lens as a Live Preview target of a person, from the same registry as the routes (UAMS-Web/aether-people#552)
+            $this->app->make(LensPreviewTargets::class)->register();
         });
 
         // Scope `people` editing to the editor's organizations; not part of the provider layer, so no flag turns it off
@@ -273,6 +278,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Serve the free-text field of study review page and its endpoint; the widget that links to it is found by Statamic
         $this->app->make(FieldOfStudyReviewRegistrar::class)->register();
+
+        // List a person's public pages in the entry editor, read on request so the editor opens as fast as before (UAMS-Web/aether-people#551)
+        $this->app->make(PublicPagesRegistrar::class)->register();
 
         // Scan for the two people dashboard widgets on a schedule, so a page never reads every person (UAMS-Web/aether-people#543)
         $this->scheduleDashboardScans();
