@@ -127,6 +127,10 @@ class PeopleDuplicateDetector
         foreach ($buckets as $ids) {
             // Each pair is decided on its own, so a person who matches two others that differ from each other joins both
             foreach ($ids as $position => $id) {
+                // The comparison reads a pair the same in either order, and an entry never differs from itself, so a slice
+                // that also holds earlier ids or the entry itself unions the same groups.
+                // owner: @joshdaugherty, review: 2027-01-30
+                // @pest-mutate-ignore: PlusToMinus, UnwrapArraySlice, DecrementInteger
                 foreach (\array_slice($ids, $position + 1) as $other) {
                     if ($comparison->allows($id, $other)) {
                         $unionFind->union($id, $other);
@@ -251,6 +255,10 @@ class PeopleDuplicateDetector
         $notes = [];
 
         foreach ($members as $position => $id) {
+            // The note is the same for a pair in either order and absent for an entry against itself, and the notes are
+            // keyed by their text, so a wider slice collects the same notes.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: PlusToMinus, UnwrapArraySlice, DecrementInteger
             foreach (\array_slice($members, $position + 1) as $other) {
                 $note = $comparison->noteFor($id, $other);
 

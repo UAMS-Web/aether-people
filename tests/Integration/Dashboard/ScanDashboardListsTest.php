@@ -182,6 +182,9 @@ it('ignores a saved duplicate result made under earlier rules', function (): voi
     $saved = Cache::get('aether-people.dashboard-scan.duplicates');
     Assert::assertIsArray($saved);
 
+    // The number is pinned here, so a change to it is a deliberate edit of this test too
+    expect($saved['rules'] ?? null)->toBe(2);
+
     foreach ([1, null] as $rules) {
         Cache::forever('aether-people.dashboard-scan.duplicates', [...$saved, 'rules' => $rules]);
 
