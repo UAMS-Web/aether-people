@@ -16,7 +16,7 @@ use UAMSWeb\Aether\People\Merge\PeopleMergeService;
 use UAMSWeb\Aether\People\Merge\RedirectsGlobalWriter;
 use UAMSWeb\Aether\People\Tests\Support\HostFakes;
 
-covers(MergeValueFormatter::class);
+covers(MergeValueFormatter::class, PeopleMergeService::class);
 
 /**
  * What the Merge People screen shows for a value that is not plain text (UAMS-Web/aether-people#546).
@@ -350,4 +350,24 @@ it('has a readable display for every field type the people blueprint and fieldse
 
 it('does not know a field type it was never told about', function (): void {
     expect(MergeValueFormatter::knows('brand_new_type'))->toBeFalse();
+});
+
+it('shows a stored value the blueprint does not define by its shape, and calls equal values no conflict', function (): void {
+    $fields = mvfFields(
+        ['stray_key' => 'one', 'notes' => 'same', 'is_active' => true],
+        ['stray_key' => 'two', 'notes' => 'same', 'is_active' => true],
+    );
+
+    expect($fields['stray_key']['type'])->toBe('unknown')
+        ->and($fields['stray_key']['display'])->toBe('Stray Key')
+        ->and($fields['stray_key']['conflict'])->toBeTrue()
+        ->and($fields['stray_key']['same_when_shown'])->toBeFalse()
+        ->and($fields['stray_key']['empty_for_all'])->toBeFalse()
+        ->and(mvfShown($fields, 'stray_key', 0))->toBe('one')
+        ->and(mvfShown($fields, 'stray_key', 1))->toBe('two')
+        ->and($fields['notes']['conflict'])->toBeFalse()
+        ->and($fields['notes']['same_when_shown'])->toBeFalse()
+        ->and($fields['notes']['empty_for_all'])->toBeFalse()
+        ->and($fields['is_active']['conflict'])->toBeFalse()
+        ->and($fields['is_active']['same_when_shown'])->toBeFalse();
 });

@@ -554,6 +554,9 @@ class PeopleMergeService
 
                 if ($hasValue) {
                     $anyValue = true;
+                    // Only the number of distinct readings is used, so the stored flag is never read.
+                    // owner: @joshdaugherty, review: 2027-01-30
+                    // @pest-mutate-ignore: TrueToFalse
                     $shownDistinct[$shown] = true;
 
                     // Track distinct non-empty values to detect a conflict
