@@ -101,6 +101,9 @@ final class DashboardScans
 
             $id = $entry->id();
 
+            // A queried entry always has a string id; the fallback only narrows the type for the static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             $people[] = ['id' => \is_string($id) ? $id : '', 'title' => self::displayTitle($entry)];
         }
 

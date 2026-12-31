@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Assert;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry;
 use UAMSWeb\Aether\People\Commands\ScanDashboardLists;
@@ -136,3 +137,38 @@ it('does not schedule the command when the config turns the schedule off', funct
     'false' => [false],
     'zero' => [0],
 ]);
+
+it('schedules the command when the setting is absent, because the schedule is on by default', function (): void {
+    $config = config('aether-people');
+    Assert::assertIsArray($config);
+    Assert::assertIsArray($config['dashboard_scans']);
+    unset($config['dashboard_scans']['schedule']);
+    config(['aether-people' => $config]);
+
+    expect(scanDashboardEvents())->toHaveCount(1);
+});
+
+it('names a person by title, then slug, then id, and by nothing when it has none', function (): void {
+    $person = static function (?string $id, ?string $slug, array $data): Statamic\Entries\Entry {
+        /** @var Statamic\Entries\Entry $entry */
+        $entry = Entry::make();
+        $entry->collection('people');
+
+        if ($id !== null) {
+            $entry->id($id);
+        }
+
+        if ($slug !== null) {
+            $entry->slug($slug);
+        }
+
+        $entry->data($data);
+
+        return $entry;
+    };
+
+    expect(DashboardScans::displayTitle($person('e1', 'ana-rivera', ['title' => 'Ana Rivera'])))->toBe('Ana Rivera')
+        ->and(DashboardScans::displayTitle($person('e2', 'ana-rivera', ['title' => ''])))->toBe('ana-rivera')
+        ->and(DashboardScans::displayTitle($person('e3', '', [])))->toBe('e3')
+        ->and(DashboardScans::displayTitle($person(null, null, [])))->toBe('');
+});

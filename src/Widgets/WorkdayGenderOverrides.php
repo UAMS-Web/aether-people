@@ -84,6 +84,9 @@ class WorkdayGenderOverrides extends Widget
     {
         // Resolve the display limit from config
         $limitValue = $this->config('limit', self::DEFAULT_LIMIT);
+        // The limit is only compared with a count, and a numeric string compares as its number, so the cast is not observable.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveIntegerCast
         $limit = \is_scalar($limitValue) ? (int) $limitValue : self::DEFAULT_LIMIT;
         $limit = $limit < 1 ? self::DEFAULT_LIMIT : $limit;
 

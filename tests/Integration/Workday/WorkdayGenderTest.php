@@ -739,6 +739,19 @@ it('drops a person confirmed, changed or deleted since the scan, without a new s
     expect(workdayGenderWidgetIds(scan: false))->toBe(['hikaru']);
 });
 
+it('keeps listing the people still flagged when an earlier one was confirmed since the scan', function (): void {
+    workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
+    workdayGenderPerson('leonard', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
+    workdayGenderPerson('hikaru', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
+
+    test()->actingAs(workdayGenderEditor());
+    app(DashboardScans::class)->scanGenderOverrides();
+
+    test()->post(workdayGenderActionUrl('confirm', 'hikaru'))->assertRedirect();
+
+    expect(workdayGenderWidgetIds(scan: false))->toBe(['leonard', 'nyota']);
+});
+
 it('hides the widget from a user who cannot edit people', function (): void {
     workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
 
