@@ -110,6 +110,8 @@ A mark changes no content: nothing is merged, retired or edited, and the people 
 
 **Undo.** **Pairs marked as not duplicates**, under the widget, lists every marked pair with who marked it and when. **Put back** removes a mark, and the pair may be listed again at the next scan. A person who is deleted loses their marks, and when a merge retires a person, their marks move to the person who survives.
 
+The list reads the marks from the Stache's index of the `not_duplicates` key, so it does not load every person and costs about what another Control Panel page does. The first read after the Stache is cleared builds the index from every entry. Marks brought in as changed files are picked up when the Stache refreshes, as for any entry query.
+
 ## People editing scope
 
 A user group can limit its members to the people linked to certain organizations.
