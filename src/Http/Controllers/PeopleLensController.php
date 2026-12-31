@@ -148,11 +148,11 @@ final class PeopleLensController extends Controller
             'permalink' => $lensUrl,
         ]);
 
+        $html = $view->render();
+
         // Without this header the response is still prepared as HTML in UTF-8; only the
         // letter case of the charset name changes, which clients ignore
         // @pest-mutate-ignore: RemoveArrayItem
-        $html = $view->render();
-
         return response($notice === null ? $html : $this->withNotice($html, $notice), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 

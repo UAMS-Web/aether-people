@@ -86,6 +86,8 @@ final class MergeValueFormatter
         'list',
         'markdown',
         'mask_field',
+        // A computed field: the merge never reads a value for it, so this only makes the type a known one
+        'public_pages',
         'slug',
         'subsection',
         'text',
