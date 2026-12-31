@@ -209,14 +209,14 @@ function dupWidgetTwoClusters(): void
  *
  * @param  array<string, mixed>  $config
  * @param  bool  $scan  Whether to run the scan first
- * @return list<array{title: string, member_ids: list<string>, members: list<array{title: string, edit_url: string}>}>
+ * @return list<array{title: string, notes: list<string>, member_ids: list<string>, members: list<array{title: string, edit_url: string}>}>
  */
 function dupWidgetRows(array $config = [], bool $scan = true): array
 {
     $widget = new DuplicatePeople;
     $widget->setConfig($config);
 
-    /** @var list<array{title: string, member_ids: list<string>, members: list<array{title: string, edit_url: string}>}> $clusters */
+    /** @var list<array{title: string, notes: list<string>, member_ids: list<string>, members: list<array{title: string, edit_url: string}>}> $clusters */
     $clusters = dupWidgetView($widget, $scan)->getData()['clusters'];
 
     return $clusters;
@@ -404,4 +404,26 @@ it('drops a member that no longer resolves, and a cluster left with fewer than t
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['member_ids'])->toBe([$smaller[1], $smaller[2]]);
+});
+
+it('shows the note of a group whose members share one identifier and differ in another', function (): void {
+    dupWidgetPerson('a', 'a', ['person_name' => dupWidgetName('Ana', 'Rivera'), 'npi' => '1000000001', 'uams_workday_id' => ['workday_employee_id' => '100']]);
+    dupWidgetPerson('b', 'b', ['person_name' => dupWidgetName('Ana', 'Rivera'), 'npi' => '1000000001', 'uams_workday_id' => ['workday_employee_id' => '200']]);
+
+    /** @var Statamic\Auth\User $super */
+    $super = User::make();
+    $super->email('super-note@example.test');
+    $super->makeSuper();
+    $super->save();
+
+    test()->actingAs($super);
+
+    $rows = dupWidgetRows();
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['notes'])->toBe(['Same NPI, but different Workday employee ID']);
+
+    $html = dupWidgetView(new DuplicatePeople, scan: false)->render();
+
+    expect($html)->toContain('Same NPI, but different Workday employee ID');
 });

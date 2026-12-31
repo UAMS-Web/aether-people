@@ -34,10 +34,12 @@ final class DuplicatePersonCluster
      * @param  list<string>  $entryIds  The clustered people entry ids (2 or more).
      * @param  string  $confidence  One of the CONFIDENCE_* levels.
      * @param  list<string>  $matchedSignals  Signal types shared by ≥2 members (e.g. `identifier`, `name`, `email`).
+     * @param  list<string>  $notes  What a reviewer should look at, such as two members that share one identifier and differ in another.
      */
     public function __construct(
         public readonly array $entryIds,
         public readonly string $confidence,
         public readonly array $matchedSignals,
+        public readonly array $notes = [],
     ) {}
 }

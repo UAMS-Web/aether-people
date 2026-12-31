@@ -76,9 +76,9 @@ class DuplicatePeople extends Widget
     /**
      * The saved clusters the viewer may merge, as display rows, up to the limit.
      *
-     * @param  list<array{confidence: string, signals: list<string>, ids: list<string>}>  $saved  The saved clusters
+     * @param  list<array{confidence: string, signals: list<string>, ids: list<string>, notes: list<string>}>  $saved  The saved clusters
      * @param  User  $user  The viewer
-     * @return list<array{confidence: string, signals: string, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}>
+     * @return list<array{confidence: string, signals: string, notes: list<string>, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}>
      */
     private function clusters(array $saved, User $user): array
     {
@@ -138,6 +138,7 @@ class DuplicatePeople extends Widget
             $rows[] = [
                 'confidence' => $cluster['confidence'],
                 'signals' => implode(', ', $cluster['signals']),
+                'notes' => $cluster['notes'],
                 'members' => $members,
                 'member_ids' => $memberIds,
                 // cp_route() returns a string, so the fallback is a type narrowing no test reaches.

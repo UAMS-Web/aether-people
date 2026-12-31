@@ -77,7 +77,7 @@ it('saves both results and says how many it found', function (): void {
 
     $scans = app(DashboardScans::class);
 
-    expect($scans->duplicates())->toMatchArray(['items' => [['confidence' => 'high', 'signals' => ['identifier', 'name', 'slug'], 'ids' => ['a', 'b']]]])
+    expect($scans->duplicates())->toMatchArray(['items' => [['confidence' => 'high', 'signals' => ['identifier', 'name', 'slug'], 'ids' => ['a', 'b'], 'notes' => []]]])
         ->and($scans->genderOverrides())->toMatchArray(['items' => [['id' => 'c', 'title' => 'nyota']]]);
 });
 
@@ -171,4 +171,25 @@ it('names a person by title, then slug, then id, and by nothing when it has none
         ->and(DashboardScans::displayTitle($person('e2', 'ana-rivera', ['title' => ''])))->toBe('ana-rivera')
         ->and(DashboardScans::displayTitle($person('e3', '', [])))->toBe('e3')
         ->and(DashboardScans::displayTitle($person(null, null, [])))->toBe('');
+});
+
+it('ignores a saved duplicate result made under earlier rules', function (): void {
+    $scans = app(DashboardScans::class);
+    $scans->scanDuplicates();
+
+    expect($scans->duplicates())->not->toBeNull();
+
+    $saved = Cache::get('aether-people.dashboard-scan.duplicates');
+    Assert::assertIsArray($saved);
+
+    foreach ([1, null] as $rules) {
+        Cache::forever('aether-people.dashboard-scan.duplicates', [...$saved, 'rules' => $rules]);
+
+        expect($scans->duplicates())->toBeNull();
+    }
+
+    unset($saved['rules']);
+    Cache::forever('aether-people.dashboard-scan.duplicates', $saved);
+
+    expect($scans->duplicates())->toBeNull();
 });

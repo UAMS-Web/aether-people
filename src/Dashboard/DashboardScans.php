@@ -37,6 +37,14 @@ final class DashboardScans
     public const string DUPLICATES = 'duplicates';
 
     /**
+     * The version of the rules that find duplicate people, saved with their result.
+     *
+     * Raise it when a change to the rules makes an earlier result wrong, so that the widget shows nothing until the next
+     * scan instead of groups the rules no longer list.
+     */
+    private const int DUPLICATE_RULES = 2;
+
+    /**
      * The name of the gender overrides to review result.
      */
     public const string GENDER_OVERRIDES = 'gender-overrides';
@@ -55,10 +63,11 @@ final class DashboardScans
                 'confidence' => $cluster->confidence,
                 'signals' => $cluster->matchedSignals,
                 'ids' => $cluster->entryIds,
+                'notes' => $cluster->notes,
             ];
         }
 
-        $this->save(self::DUPLICATES, $clusters);
+        $this->save(self::DUPLICATES, $clusters, self::DUPLICATE_RULES);
 
         return \count($clusters);
     }
@@ -118,12 +127,19 @@ final class DashboardScans
     /**
      * The saved duplicate clusters, or null before the first scan.
      *
-     * @return array{scanned_at: string, items: list<array{confidence: string, signals: list<string>, ids: list<string>}>}|null
+     * @return array{scanned_at: string, items: list<array{confidence: string, signals: list<string>, ids: list<string>, notes: list<string>}>}|null
      */
     public function duplicates(): ?array
     {
-        /** @var array{scanned_at: string, items: list<array{confidence: string, signals: list<string>, ids: list<string>}>}|null */
-        return $this->read(self::DUPLICATES);
+        $saved = $this->read(self::DUPLICATES);
+
+        // A result made under earlier rules may list groups the rules no longer do
+        if ($saved === null || ($saved['rules'] ?? null) !== self::DUPLICATE_RULES) {
+            return null;
+        }
+
+        /** @var array{scanned_at: string, items: list<array{confidence: string, signals: list<string>, ids: list<string>, notes: list<string>}>} $saved */
+        return $saved;
     }
 
     /**
@@ -165,17 +181,18 @@ final class DashboardScans
      *
      * @param  string  $name  The result's name
      * @param  list<array<string, mixed>>  $items  The result
+     * @param  int|null  $rules  The version of the rules that made it, where it depends on them
      */
-    private function save(string $name, array $items): void
+    private function save(string $name, array $items, ?int $rules = null): void
     {
-        Cache::forever(self::KEY_PREFIX.$name, ['scanned_at' => now()->toIso8601String(), 'items' => $items]);
+        Cache::forever(self::KEY_PREFIX.$name, ['scanned_at' => now()->toIso8601String(), 'items' => $items, 'rules' => $rules]);
     }
 
     /**
      * A saved result, or null when none has been saved or what is stored is not one.
      *
      * @param  string  $name  The result's name
-     * @return array{scanned_at: string, items: list<mixed>}|null
+     * @return array{scanned_at: string, items: list<mixed>, rules?: int|null}|null
      */
     private function read(string $name): ?array
     {
@@ -185,7 +202,7 @@ final class DashboardScans
             return null;
         }
 
-        /** @var array{scanned_at: string, items: list<mixed>} $saved */
+        /** @var array{scanned_at: string, items: list<mixed>, rules?: int|null} $saved */
         return $saved;
     }
 }
