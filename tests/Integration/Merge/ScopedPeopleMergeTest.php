@@ -23,6 +23,7 @@ use Statamic\Facades\Role;
 use Statamic\Facades\User;
 use Statamic\Facades\UserGroup;
 use UAMSWeb\Aether\People\Actions\MergePeople;
+use UAMSWeb\Aether\People\Dashboard\DashboardScans;
 use UAMSWeb\Aether\People\Http\Controllers\MergeController;
 use UAMSWeb\Aether\People\Merge\PeopleMergeService;
 use UAMSWeb\Aether\People\Widgets\DuplicatePeople;
@@ -144,6 +145,8 @@ function scopedMergeRoute(string $name, array $parameters = []): string
  */
 function scopedMergeWidgetClusters(): array
 {
+    app(DashboardScans::class)->scanDuplicates();
+
     $view = (new DuplicatePeople)->html();
     Assert::assertInstanceOf(View::class, $view);
 

@@ -15,7 +15,9 @@
         </div>
     </header>
     <div class="flex-1 overflow-auto min-h-0">
-        @if (empty($clusters))
+        @if ($scanned_at === null)
+            <p class="px-4.5 py-3 text-sm text-gray-600 dark:text-gray-400">{{ __('No scan has run yet. It runs on a schedule, or run php artisan people:scan-dashboard-lists.') }}</p>
+        @elseif (empty($clusters))
             <p class="px-4.5 py-3 text-sm text-gray-600 dark:text-gray-400">{{ __('No likely-duplicate people detected.') }}</p>
         @else
             <table class="data-table">
@@ -63,4 +65,7 @@
             </table>
         @endif
     </div>
+    @if ($scanned_at !== null)
+        <p class="px-4.5 py-2 text-xs text-gray-500 dark:text-gray-500">{{ __('Scanned') }} {{ \Illuminate\Support\Carbon::parse($scanned_at)->diffForHumans() }}</p>
+    @endif
 </div>

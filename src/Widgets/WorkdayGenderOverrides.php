@@ -9,14 +9,18 @@ use Statamic\Auth\User;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\User as UserFacade;
-use Statamic\Stache\Query\EntryQueryBuilder;
 use Statamic\Widgets\Widget;
+use UAMSWeb\Aether\People\Dashboard\DashboardScans;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 use UAMSWeb\Aether\People\Support\WorkdayGender;
 
 /**
  * CP dashboard widget listing the `people` entries whose gender override Workday
  * has since disagreed with (UAMS-Web/uams-statamic-archive#3187, decided on UAMS-Web/uams-statamic-archive#3132).
+ *
+ * It lists the people the scheduled `people:scan-dashboard-lists` command last found, and reads each one
+ * again by id when it renders (UAMS-Web/aether-people#543), so it never queries `people` and a person
+ * cleared since the scan leaves the list at once.
  *
  * Each row offers the two ways to clear the flag: confirm the override, or take
  * Workday's value. It is shown only to users who may edit people entries, and a
@@ -60,19 +64,23 @@ class WorkdayGenderOverrides extends Widget
             return '';
         }
 
+        $saved = app(DashboardScans::class)->genderOverrides();
+
         return view(self::VIEW, [
             'title' => $this->config('title', __('Gender Overrides to Review')),
-            'rows' => $this->rows($user),
+            'scanned_at' => $saved['scanned_at'] ?? null,
+            'rows' => $saved === null ? [] : $this->rows($saved['items'], $user),
         ]);
     }
 
     /**
-     * The flagged entries the viewer may edit, as display rows, up to the limit.
+     * The saved people still flagged that the viewer may edit, as display rows, up to the limit.
      *
+     * @param  list<array{id: string, title: string}>  $saved  The saved people, in title order
      * @param  User  $user  The viewer
      * @return list<array{id: string, title: string, edit_url: string, gender: string, workday_gender: string, confirm_url: string, take_url: string}>
      */
-    private function rows(User $user): array
+    private function rows(array $saved, User $user): array
     {
         // Resolve the display limit from config
         $limitValue = $this->config('limit', self::DEFAULT_LIMIT);
@@ -81,76 +89,41 @@ class WorkdayGenderOverrides extends Widget
 
         $gender = app(WorkdayGender::class);
         $scope = app(PeopleEditingScope::class);
-
-        /** @var EntryQueryBuilder $query */
-        $query = EntryFacade::query();
-
-        $query->where('collection', PeopleEditingScope::COLLECTION);
-
-        // The flag is only a first cut, since isFlagged() below re-reads it with the override, so it narrows
-        // which entries are loaded but not which are listed. The result is assigned, because a mutation run
-        // cannot be told to leave a bare statement-level call alone.
-        /** @var EntryQueryBuilder $query */
-        $query = $query->where(WorkdayGender::REVIEW_KEY, true);
-
-        // Limit a scoped viewer to the entries they may edit, since the actions refuse any other
-        if ($scope->appliesTo($user)) {
-            $query->whereIn('id', $scope->editableEntryIds($user));
-        }
-
-        /** @var iterable<mixed> $entries */
-        $entries = $query->get();
+        $scoped = $scope->appliesTo($user);
 
         $rows = [];
 
-        foreach ($entries as $entry) {
-            // Keep entries still flagged and overridden. An entry query returns
-            // only entries; the guard is for the static analysis.
-            // @pest-mutate-ignore: InstanceOfToTrue, ContinueToBreak
-            if (! $entry instanceof Entry) {
+        foreach ($saved as $person) {
+            // Read the person again, since confirming, changing or deleting an entry since the scan takes it off the list
+            $entry = EntryFacade::find($person['id']);
+
+            if (! $entry instanceof Entry || ! $gender->isFlagged($entry)) {
                 continue;
             }
 
-            if (! $gender->isFlagged($entry)) {
+            // Limit a scoped viewer to the entries they may edit, since the actions refuse any other
+            if ($scoped && ! $scope->allows($user, $entry)) {
                 continue;
             }
 
-            $id = $this->stringOr($entry->id());
+            $id = $person['id'];
 
             $rows[] = [
                 'id' => $id,
-                'title' => $this->displayTitle($entry, $id),
+                'title' => DashboardScans::displayTitle($entry),
                 'edit_url' => $this->stringOr($entry->editUrl()),
                 'gender' => $this->stringOr($entry->get(WorkdayGender::FIELD)),
                 'workday_gender' => $this->stringOr($entry->get(WorkdayGender::WORKDAY_FIELD)),
                 'confirm_url' => $this->stringOr(cp_route('people-workday-gender.confirm', ['id' => $id])),
                 'take_url' => $this->stringOr(cp_route('people-workday-gender.take', ['id' => $id])),
             ];
+
+            if (\count($rows) >= $limit) {
+                break;
+            }
         }
 
-        // Order by title so the list is stable between loads, then cap it
-        usort($rows, static fn (array $a, array $b): int => strcasecmp($a['title'], $b['title']));
-
-        return \array_slice($rows, 0, $limit);
-    }
-
-    /**
-     * Resolve a human-readable title for a person entry, falling back to slug then id.
-     *
-     * @param  Entry  $entry  The person entry
-     * @param  string  $id  The entry's id
-     */
-    private function displayTitle(Entry $entry, string $id): string
-    {
-        $title = $entry->value('title');
-
-        if (\is_string($title) && $title !== '') {
-            return $title;
-        }
-
-        $slug = $entry->slug();
-
-        return \is_string($slug) ? $slug : $id;
+        return $rows;
     }
 
     /**

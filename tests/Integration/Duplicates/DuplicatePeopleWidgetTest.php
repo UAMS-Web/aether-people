@@ -11,6 +11,7 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\Site;
 use Statamic\Facades\User;
 use Statamic\Stache\Repositories\EntryRepository;
+use UAMSWeb\Aether\People\Dashboard\DashboardScans;
 use UAMSWeb\Aether\People\Duplicates\PeopleDuplicateDetector;
 use UAMSWeb\Aether\People\Widgets\DuplicatePeople;
 
@@ -51,9 +52,15 @@ function dupWidgetPerson(string $id, string $slug, array $data): void
 
 /**
  * Render the widget and return its View, asserting it produced one.
+ *
+ * @param  bool  $scan  Whether to run the scan first, as the scheduled command does
  */
-function dupWidgetView(DuplicatePeople $widget): View
+function dupWidgetView(DuplicatePeople $widget, bool $scan = true): View
 {
+    if ($scan) {
+        app(DashboardScans::class)->scanDuplicates();
+    }
+
     $result = $widget->html();
     Assert::assertInstanceOf(View::class, $result);
 
@@ -201,15 +208,16 @@ function dupWidgetTwoClusters(): void
  * The widget's rows, after setting its config.
  *
  * @param  array<string, mixed>  $config
+ * @param  bool  $scan  Whether to run the scan first
  * @return list<array{title: string, member_ids: list<string>, members: list<array{title: string, edit_url: string}>}>
  */
-function dupWidgetRows(array $config = []): array
+function dupWidgetRows(array $config = [], bool $scan = true): array
 {
     $widget = new DuplicatePeople;
     $widget->setConfig($config);
 
     /** @var list<array{title: string, member_ids: list<string>, members: list<array{title: string, edit_url: string}>}> $clusters */
-    $clusters = dupWidgetView($widget)->getData()['clusters'];
+    $clusters = dupWidgetView($widget, $scan)->getData()['clusters'];
 
     return $clusters;
 }
@@ -287,29 +295,77 @@ it('reads a limit given as a string, and falls back to the default for a limit b
     'a list' => [['x'], 2],
 ]);
 
-it('caches the detection scan for the configured number of seconds', function (mixed $ttl, int $seconds): void {
+it('shows the saved result until the next scan', function (): void {
     dupWidgetTwoClusters();
 
-    $config = ['cache_ttl' => $ttl];
-    expect(dupWidgetRows($config))->toHaveCount(2);
+    expect(dupWidgetRows())->toHaveCount(2);
 
-    // A third cluster appears after the scan was cached.
+    // A third cluster appears after the scan.
     dupWidgetPerson('g', 'gina-one', ['person_name' => dupWidgetName('Gina', 'Moss'), 'npi' => '7777777777']);
     dupWidgetPerson('h', 'gina-two', ['person_name' => dupWidgetName('Gina', 'Moss'), 'npi' => '7777777777']);
 
-    $this->travel($seconds - 1)->seconds();
-    $stillCached = \count(dupWidgetRows($config));
+    $beforeScan = \count(dupWidgetRows(scan: false));
 
-    $this->travel(2)->seconds();
-    $rescanned = \count(dupWidgetRows($config));
+    expect($beforeScan)->toBe(2)
+        ->and(dupWidgetRows())->toHaveCount(3);
+});
 
-    expect($stillCached)->toBe(2)
-        ->and($rescanned)->toBe(3);
-})->with([
-    'an integer' => [120, 120],
-    'a numeric string' => ['90', 90],
-    'a list' => [['x'], 300],
-]);
+it('says no scan has run before the first one', function (): void {
+    dupWidgetTwoClusters();
+
+    $view = dupWidgetView(new DuplicatePeople, scan: false);
+
+    expect($view->getData()['scanned_at'])->toBeNull()
+        ->and($view->getData()['clusters'])->toBe([])
+        ->and((string) $view->render())->toContain('No scan has run yet.')
+        ->and((string) $view->render())->not->toContain('No likely-duplicate people detected.');
+});
+
+it('shows when the scan was made', function (): void {
+    dupWidgetTwoClusters();
+
+    $this->travelTo(now()->setDate(2026, 12, 30)->setTime(12, 0));
+    app(DashboardScans::class)->scanDuplicates();
+    $this->travel(3)->hours();
+
+    $view = dupWidgetView(new DuplicatePeople, scan: false);
+
+    expect($view->getData()['scanned_at'])->toBe(now()->subHours(3)->toIso8601String())
+        ->and((string) $view->render())->toContain('3 hours ago');
+});
+
+it('never queries the people collection or runs the detector while it renders', function (): void {
+    dupWidgetTwoClusters();
+    app(DashboardScans::class)->scanDuplicates();
+
+    // The facade passes calls through, except that a query, which is what a scan makes, throws.
+    /** @var EntryRepository $real */
+    $real = Entry::getFacadeRoot();
+    $facade = Mockery::mock($real);
+    $facade->shouldReceive('find')->andReturnUsing(fn (string $id): ?Statamic\Contracts\Entries\Entry => $real->find($id));
+    $facade->shouldReceive('query')->andThrow(new RuntimeException('people were queried'));
+    Entry::swap($facade);
+
+    // The control: a query does throw here.
+    expect(fn () => Entry::query())->toThrow(RuntimeException::class, 'people were queried');
+
+    expect(dupWidgetRows(scan: false))->toHaveCount(2);
+});
+
+it('drops a cluster whose members were merged away since the scan, without a new scan', function (): void {
+    dupWidgetTwoClusters();
+    app(DashboardScans::class)->scanDuplicates();
+
+    // A merge deletes the retired entry.
+    /** @var Statamic\Entries\Entry $retired */
+    $retired = Entry::find('b');
+    $retired->deleteQuietly();
+
+    $rows = dupWidgetRows(scan: false);
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['member_ids'])->toBe(['c', 'd']);
+});
 
 it('drops a member that no longer resolves, and a cluster left with fewer than two, and lists the rest', function (): void {
     foreach (['p1', 'p2', 'p3', 'p4'] as $id) {
@@ -330,6 +386,7 @@ it('drops a member that no longer resolves, and a cluster left with fewer than t
 
     // Three of the four in the larger cluster, which lists first, and the first of the smaller one were removed
     // after detection.
+    app(DashboardScans::class)->scanDuplicates();
     $detected = (new PeopleDuplicateDetector)->detect();
     $larger = $detected[0]->entryIds;
     $smaller = $detected[1]->entryIds;
@@ -343,7 +400,7 @@ it('drops a member that no longer resolves, and a cluster left with fewer than t
     );
     Entry::swap($facade);
 
-    $rows = dupWidgetRows();
+    $rows = dupWidgetRows(scan: false);
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['member_ids'])->toBe([$smaller[1], $smaller[2]]);
