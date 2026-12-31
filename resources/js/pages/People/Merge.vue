@@ -253,7 +253,7 @@ async function commit() {
                                 v-for="field in shownFields"
                                 :key="field.handle"
                                 class="border-b align-top"
-                                :class="field.conflict ? 'bg-amber-50 dark:bg-amber-950' : ''"
+                                :class="field.conflict ? 'bg-amber-50 dark:bg-amber-300/6' : ''"
                             >
                                 <td class="py-2 pr-4">
                                     <span class="font-medium">{{ field.display }}</span>
@@ -319,10 +319,11 @@ async function commit() {
                     </Description>
                     <ul class="space-y-2">
                         <li v-for="pair in pairs" :key="pair.key">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <Checkbox :id="`not-duplicate-${pair.key}`" v-model="notDuplicates[pair.key]" />
-                                <span>{{ pair.a.title }} / {{ pair.b.title }}</span>
-                            </label>
+                            <Checkbox
+                                :id="`not-duplicate-${pair.key}`"
+                                v-model="notDuplicates[pair.key]"
+                                :label="`${pair.a.title} / ${pair.b.title}`"
+                            />
                         </li>
                     </ul>
                     <Button
