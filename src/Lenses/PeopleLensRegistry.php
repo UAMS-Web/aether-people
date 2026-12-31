@@ -35,7 +35,7 @@ final class PeopleLensRegistry
      * in config, so it does not depend on the config cache. Registering a handle again replaces the earlier
      * registration.
      *
-     * @param  array<string, mixed>  $descriptor  The `template`, `gate`, `route` and `sites` of the lens.
+     * @param  array<string, mixed>  $descriptor  The `template`, `gate`, `route` and `sites` of the lens, and an optional `label`.
      *
      * @throws \InvalidArgumentException When the handle is empty.
      */
@@ -144,6 +144,10 @@ final class PeopleLensRegistry
             ));
         }
 
+        // A label that is not a non-empty string is no label, so the name is made from the handle
+        $label = $descriptor['label'] ?? null;
+        $label = \is_string($label) && \trim($label) !== '' ? \trim($label) : null;
+
         /** @var class-string<LensGate>|null $gate */
         /** @var list<string> $sites */
         return new LensDescriptor(
@@ -152,6 +156,7 @@ final class PeopleLensRegistry
             gate: $gate,
             route: $route,
             sites: $sites,
+            label: $label,
         );
     }
 

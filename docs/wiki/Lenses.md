@@ -59,6 +59,8 @@ Notes:
 
 ## Linking to a lens
 
+In the Control Panel, the **Public pages** field in the sidebar of a people entry links to each page the person has. See [Control Panel tools](Control-Panel-tools.md#public-pages).
+
 The `people_lens_url` tag builds the URL for a lens on the current site. See [Tags and modifiers](Tags-and-modifiers.md#people_lens_url).
 
 ## Downloading a contact card
@@ -69,7 +71,7 @@ Each download uses the profile's current public contact details and includes its
 
 ## Adding or changing a lens
 
-Override `people_lenses.lenses` in the host's `config/people_lenses.php`. Each entry takes `template`, `gate` (a class implementing `UAMSWeb\Aether\People\Lenses\LensGate`, or `null`), `route` (a pattern containing `{slug}`) and `sites`.
+Override `people_lenses.lenses` in the host's `config/people_lenses.php`. Each entry takes `template`, `gate` (a class implementing `UAMSWeb\Aether\People\Lenses\LensGate`, or `null`), `route` (a pattern containing `{slug}`) and `sites`. An entry may also take `label`, the name shown for the lens in the **Public pages** list of the entry editor (see [Control Panel tools](Control-Panel-tools.md#public-pages)). A lens with no `label` is named from its handle, so `clinical_provider` reads as Clinical Provider.
 
 ## Registering a lens from another add-on
 

@@ -40,6 +40,8 @@ return [
     |   - `route`     the URL pattern (with `{slug}`) at which the lens renders,
     |                 relative to each active site's own URL prefix.
     |   - `sites`     the site handles the lens is active on; `['*']` = every site.
+    |   - `label`     optional: the lens's name in the entry editor's Public pages field; without
+    |                 one the name is made from the handle (`researcher` reads `Researcher`).
     |
     */
     'lenses' => [
@@ -49,6 +51,7 @@ return [
         // the lens's role and only for a person in that org's derived roster, so a
         // non-hub or wrong-role site 404s (the controller delegates to the front end).
         'academic' => [
+            'label' => 'Academic profile',
             'template' => 'people/academic/show',
             'gate' => AcademicLensGate::class,
             'route' => 'faculty/{slug}',
@@ -56,6 +59,7 @@ return [
         ],
 
         'institutional' => [
+            'label' => 'Institutional profile',
             'template' => 'people/institutional/show',
             'gate' => InstitutionalLensGate::class,
             'route' => 'staff/{slug}',
@@ -68,6 +72,7 @@ return [
         // research role. Registered on every site (`['*']`); the person-level gate is the
         // filter, so a non-researcher 404s the lens wherever it is requested.
         'researcher' => [
+            'label' => 'Researcher profile',
             'template' => 'people/researcher/show',
             'gate' => ResearcherLensGate::class,
             'route' => 'researcher/{slug}',
@@ -82,6 +87,7 @@ return [
         // `default` site: people already render natively at `/people/{slug}` there, and a
         // general-lens route would shadow that native render.
         'general' => [
+            'label' => 'General profile',
             'template' => 'people/show',
             'gate' => null,
             'route' => 'people/{slug}',

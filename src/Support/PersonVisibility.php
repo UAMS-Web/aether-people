@@ -83,6 +83,19 @@ enum PersonVisibility: string
     }
 
     /**
+     * The level's name in the editor's words, as the Public visibility field words it before the colon.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Full => (string) __('Full'),
+            self::Listed => (string) __('Listed'),
+            self::ReferencesOnly => (string) __('References only'),
+            self::Withheld => (string) __('Withheld'),
+        };
+    }
+
+    /**
      * Whether the person has a profile page and lens pages, and every machine-readable output that
      * points at one (site search, the sitemap, JSON-LD, the Find-a-Doc API).
      */

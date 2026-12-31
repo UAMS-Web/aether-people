@@ -14,10 +14,9 @@ use Statamic\Http\Controllers\FrontendController;
 use Statamic\Sites\Site as SiteInstance;
 use Statamic\View\View;
 use UAMSWeb\Aether\People\Lenses\LensDescriptor;
-use UAMSWeb\Aether\People\Lenses\LensGate;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
+use UAMSWeb\Aether\People\Lenses\PublicPageAvailability;
 use UAMSWeb\Aether\People\Support\CanonicalPeopleResolver;
-use UAMSWeb\Aether\People\Support\PersonVisibility;
 
 /**
  * Renders a site-specific lens of one canonical `people` entry (UAMS-Web/uams-statamic-archive#1635 / UAMS-Web/uams-statamic-archive#1636).
@@ -98,14 +97,11 @@ final class PeopleLensController extends Controller
     /**
      * Whether the person may be rendered publicly - published, and neither Editors
      * Only nor password-protected, and a person whose visibility level gives them a profile page. Mirrors the front-end publish + visibility gate (UAMS-Web/uams-statamic-archive#223)
-     * this custom route would otherwise bypass.
+     * this custom route would otherwise bypass. The test is {@see PublicPageAvailability}'s, shared with the Public pages field.
      */
     public function isPubliclyRenderable(Entry $person): bool
     {
-        return $person->status() === 'published'
-            && ! $person->value('editors_only')
-            && $person->value('password_protected') !== true
-            && PersonVisibility::for($person)->hasProfilePage();
+        return (new PublicPageAvailability)->isPubliclyRenderable($person);
     }
 
     /**
@@ -114,20 +110,10 @@ final class PeopleLensController extends Controller
      */
     private function passesGate(LensDescriptor $descriptor, Entry $person): bool
     {
-        if ($descriptor->gate === null) {
-            return true;
-        }
-
-        $gate = app($descriptor->gate);
-
-        if (! $gate instanceof LensGate) {
-            return false;
-        }
-
         /** @var SiteInstance $site */
         $site = Site::current();
 
-        return $gate->passes($person, $site);
+        return (new PublicPageAvailability)->passesGate($descriptor, $person, $site);
     }
 
     /**
