@@ -10,8 +10,9 @@ use Statamic\Facades\Site;
 use UAMSWeb\Aether\People\Duplicates\DuplicatePersonCluster;
 use UAMSWeb\Aether\People\Duplicates\PeopleDuplicateDetector;
 use UAMSWeb\Aether\People\Duplicates\PeopleIdentifierComparison;
+use UAMSWeb\Aether\People\Duplicates\PeopleNameComparison;
 
-covers(PeopleDuplicateDetector::class, PeopleIdentifierComparison::class, DuplicatePersonCluster::class);
+covers(PeopleDuplicateDetector::class, PeopleIdentifierComparison::class, PeopleNameComparison::class, DuplicatePersonCluster::class);
 
 /**
  * Detection coverage for {@see PeopleDuplicateDetector} (UAMS-Web/uams-statamic-archive#839): multi-signal
@@ -720,4 +721,84 @@ it('does not join two groups through a pair whose identifiers differ', function 
 
     expect(dupClusterIds('a'))->toBe(['a', 'b'])
         ->and(dupClusterIds('c'))->toBe(['c', 'd']);
+});
+
+/**
+ * A person_name with a middle name and a generational suffix.
+ *
+ * @return array<string, mixed>
+ */
+function dupFullName(string $middle, string $suffix, string $first = 'Ana', string $last = 'Rivera'): array
+{
+    return [
+        ...dupName($first, $last),
+        'middle_name' => ['text' => $middle],
+        'generational_suffix' => $suffix,
+    ];
+}
+
+it('does not list two people of one name whose suffixes differ, even when they share a slug stem, phone and email', function (): void {
+    $shared = ['telephone' => '5015550100', 'email' => 'ana@example.org'];
+    dupMakePerson('p1', 'ana-rivera', [...$shared, 'person_name' => dupFullName('', 'III')]);
+    dupMakePerson('p2', 'ana-rivera-2', [...$shared, 'person_name' => dupFullName('', 'IV')]);
+
+    expect(dupClusterWith((new PeopleDuplicateDetector)->detect(), 'p1'))->toBeNull();
+});
+
+it('does not list two people of one name whose middle names differ', function (): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName('Danielle', '')]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName('Edward', '')]);
+
+    expect(dupClusterWith((new PeopleDuplicateDetector)->detect(), 'p1'))->toBeNull();
+});
+
+it('lists two people of one name when a suffix or middle name is empty, equal or an initial that fits', function (string $leftMiddle, string $leftSuffix, string $rightMiddle, string $rightSuffix): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName($leftMiddle, $leftSuffix)]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName($rightMiddle, $rightSuffix)]);
+
+    expect(dupClusterOf('p1')->entryIds)->toEqualCanonicalizing(['p1', 'p2']);
+})->with([
+    'no suffix or middle name' => ['', '', '', ''],
+    'a suffix on one side' => ['', 'Jr', '', ''],
+    'a middle name on one side' => ['Danielle', '', '', ''],
+    'Jr and Jr.' => ['', 'Jr', '', 'Jr.'],
+    'D and Danielle' => ['D', '', 'Danielle', ''],
+    'D. and Danielle' => ['D.', '', 'Danielle', ''],
+    'D and D.' => ['D', '', 'D.', ''],
+]);
+
+it('does not list two people whose middle initials do not fit', function (string $left, string $right): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName($left, '')]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName($right, '')]);
+
+    expect(dupClusterWith((new PeopleDuplicateDetector)->detect(), 'p1'))->toBeNull();
+})->with([
+    'D and E' => ['D', 'E'],
+    'D and Edward' => ['D', 'Edward'],
+]);
+
+it('lists two people who share an identifier and differ in suffix or middle name, with a note naming the difference', function (): void {
+    dupMakePerson('p1', 'one', ['person_name' => dupFullName('Danielle', 'III'), 'npi' => '1000000001']);
+    dupMakePerson('p2', 'two', ['person_name' => dupFullName('Edward', 'IV'), 'npi' => '1000000001']);
+
+    $cluster = dupClusterOf('p1');
+
+    expect($cluster->entryIds)->toEqualCanonicalizing(['p1', 'p2'])
+        ->and($cluster->notes)->toBe(['Same NPI, but different suffix and middle name']);
+});
+
+it('keeps a person who matches two others that differ from each other listed with both', function (): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName('', '')]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName('', 'III')]);
+    dupMakePerson('p3', 'ana-rivera-3', ['person_name' => dupFullName('', 'IV')]);
+
+    expect(dupClusterOf('p1')->entryIds)->toEqualCanonicalizing(['p1', 'p2', 'p3']);
+});
+
+it('compares the suffix and the middle name only for people with the same first and last name', function (): void {
+    dupMakePerson('p1', 'one', ['person_name' => dupFullName('Danielle', 'III'), 'npi' => '1000000001']);
+    dupMakePerson('p2', 'two', ['person_name' => dupFullName('Edward', 'IV', first: 'Bea'), 'email' => 'x@example.org', 'telephone' => '5015550100']);
+    dupMakePerson('p3', 'three', ['person_name' => dupFullName('Edward', 'IV', first: 'Bea'), 'email' => 'x@example.org', 'telephone' => '5015550100']);
+
+    expect(dupClusterOf('p2')->entryIds)->toEqualCanonicalizing(['p2', 'p3']);
 });

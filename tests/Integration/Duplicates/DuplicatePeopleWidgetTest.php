@@ -427,3 +427,27 @@ it('shows the note of a group whose members share one identifier and differ in a
 
     expect($html)->toContain('Same NPI, but different Workday employee ID');
 });
+
+it('drops a group whose members have been given different suffixes since the scan, without a new scan', function (): void {
+    dupWidgetPerson('a', 'a', ['person_name' => dupWidgetName('Ana', 'Rivera'), 'email' => 'ana@example.test']);
+    dupWidgetPerson('b', 'b', ['person_name' => dupWidgetName('Ana', 'Rivera'), 'email' => 'ana@example.test']);
+
+    /** @var Statamic\Auth\User $super */
+    $super = User::make();
+    $super->email('super-suffix@example.test');
+    $super->makeSuper();
+    $super->save();
+
+    test()->actingAs($super);
+
+    expect(dupWidgetRows())->toHaveCount(1);
+
+    foreach (['a' => 'III', 'b' => 'IV'] as $id => $suffix) {
+        $entry = Entry::find($id);
+        Assert::assertInstanceOf(Statamic\Entries\Entry::class, $entry);
+        $entry->set('person_name', [...dupWidgetName('Ana', 'Rivera'), 'generational_suffix' => $suffix]);
+        $entry->saveQuietly();
+    }
+
+    expect(dupWidgetRows(scan: false))->toBe([]);
+});
