@@ -34,6 +34,7 @@ use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\Contracts\PublishingReadiness;
+use UAMSWeb\Aether\People\Duplicates\ForgetNotDuplicateMarks;
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
@@ -277,6 +278,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Drop the requests sent to a person once their entry is deleted (UAMS-Web/aether-people#486)
         Event::listen(EntryDeleted::class, ForgetInformationRequests::class);
+
+        // Drop the not-duplicate marks that name a person once their entry is deleted (UAMS-Web/aether-people#548)
+        Event::listen(EntryDeleted::class, ForgetNotDuplicateMarks::class);
 
         // Label the recognition list series terms; moved in with the `recognition_lists` collection (UAMS-Web/aether-people#183)
         $this->app->make(RecognitionListTaxonomyAugmentedRegistrar::class)->register();

@@ -24,11 +24,13 @@ use Statamic\Facades\User;
 use Statamic\Facades\UserGroup;
 use UAMSWeb\Aether\People\Actions\MergePeople;
 use UAMSWeb\Aether\People\Dashboard\DashboardScans;
+use UAMSWeb\Aether\People\Duplicates\NotDuplicateMarks;
 use UAMSWeb\Aether\People\Http\Controllers\MergeController;
+use UAMSWeb\Aether\People\Http\Controllers\NotDuplicatesController;
 use UAMSWeb\Aether\People\Merge\PeopleMergeService;
 use UAMSWeb\Aether\People\Widgets\DuplicatePeople;
 
-covers(MergeController::class, MergePeople::class, PeopleMergeService::class, DuplicatePeople::class);
+covers(MergeController::class, MergePeople::class, PeopleMergeService::class, DuplicatePeople::class, NotDuplicatesController::class);
 
 /**
  * The people editing scope (UAMS-Web/uams-statamic-archive#3182) applied to the people merge feature (UAMS-Web/uams-statamic-archive#3197).
@@ -435,4 +437,242 @@ it('hides a cluster from a scoped user when a later member is out of scope, thou
 
     expect($administratorClusters)->toContain(['zulu-one', 'zulu-three', 'zulu-two'])
         ->and($scopedClusters)->toBe([['nyota', 'uhura']]);
+});
+
+/**
+ * The pairs held as marks, as `[a, b]` id lists, sorted.
+ *
+ * @return list<array{string, string}>
+ */
+function scopedMergeMarkedPairs(): array
+{
+    $pairs = array_map(static fn (array $pair): array => [$pair['a'], $pair['b']], (new NotDuplicateMarks)->all());
+    sort($pairs);
+
+    return $pairs;
+}
+
+it('lets a scoped user mark two people in scope as different people', function (): void {
+    test()->actingAs(scopedMergeEditor());
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura', 'nyota']])
+        ->assertOk()
+        ->assertJsonPath('marked', 1);
+
+    expect(scopedMergeMarkedPairs())->toBe([['nyota', 'uhura']])
+        ->and((new NotDuplicateMarks)->all()[0]['by'])->not->toBeNull();
+});
+
+it('refuses a scoped user a mark that includes a person out of scope, naming them, and writes nothing', function (): void {
+    test()->actingAs(scopedMergeEditor());
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura', 'nyota', 'chekov']])
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'You cannot change Chekov: they are not linked to an organization you edit for.');
+
+    expect(scopedMergeMarkedPairs())->toBe([]);
+});
+
+it('marks every pair among three people, or only the pairs named', function (): void {
+    test()->actingAs(scopedMergeAdministrator());
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura', 'nyota', 'chekov']])
+        ->assertOk()
+        ->assertJsonPath('marked', 3);
+
+    expect(scopedMergeMarkedPairs())->toBe([['chekov', 'nyota'], ['chekov', 'uhura'], ['nyota', 'uhura']]);
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['pairs' => [['pavel', 'chekov']]])
+        ->assertOk()
+        ->assertJsonPath('marked', 1);
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['pairs' => [['pavel', 'chekov']]])
+        ->assertOk()
+        ->assertJsonPath('marked', 0);
+});
+
+it('refuses a mark that names something that is not a person', function (): void {
+    test()->actingAs(scopedMergeAdministrator());
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura', 'org-merge-cardiology']])
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'The entry org-merge-cardiology is not a person.');
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura']])->assertStatus(422);
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), [])->assertStatus(422);
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['pairs' => [['uhura']]])->assertStatus(422);
+
+    expect(scopedMergeMarkedPairs())->toBe([]);
+});
+
+it('forbids a user without the merge permission every not-duplicates endpoint', function (): void {
+    $role = Role::make('cp_only');
+    Assert::assertInstanceOf(StatamicRole::class, $role);
+    $role->title('Control Panel only');
+    $role->permissions(['access cp']);
+    $role->save();
+
+    $user = User::make();
+    Assert::assertInstanceOf(FileStatamicUser::class, $user);
+    $user->id((string) Str::uuid());
+    $user->email('scoped-merge-plain@example.test');
+    $user->assignRole('cp_only');
+    $user->save();
+
+    test()->actingAs($user);
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura', 'nyota']])->assertForbidden();
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.undo'), ['a' => 'uhura', 'b' => 'nyota'])->assertForbidden();
+    test()->getJson(scopedMergeRoute('people-merge.not-duplicates'))->assertForbidden();
+
+    expect(scopedMergeMarkedPairs())->toBe([]);
+});
+
+it('puts a marked pair back, and refuses a scoped user a pair out of scope', function (): void {
+    $marks = new NotDuplicateMarks;
+    $marks->mark('uhura', 'nyota', null);
+    $marks->mark('chekov', 'pavel', null);
+
+    test()->actingAs(scopedMergeEditor());
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.undo'), ['a' => 'chekov', 'b' => 'pavel'])
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'You cannot change Chekov: they are not linked to an organization you edit for.');
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.undo'), ['a' => 'nyota', 'b' => 'uhura'])
+        ->assertOk()
+        ->assertJsonPath('undone', true);
+
+    test()->postJson(scopedMergeRoute('people-merge.not-duplicates.undo'), ['a' => 'nyota', 'b' => 'uhura'])
+        ->assertOk()
+        ->assertJsonPath('undone', false);
+
+    expect(scopedMergeMarkedPairs())->toBe([['chekov', 'pavel']]);
+});
+
+it('goes back with a message when a page, not a script, marks or puts back a pair', function (): void {
+    test()->actingAs(scopedMergeEditor());
+
+    test()->from('/cp/dashboard')
+        ->post(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura', 'nyota']])
+        ->assertRedirect('/cp/dashboard');
+
+    expect(scopedMergeMarkedPairs())->toBe([['nyota', 'uhura']]);
+
+    test()->from('/cp/dashboard')
+        ->post(scopedMergeRoute('people-merge.not-duplicates.store'), ['ids' => ['uhura', 'chekov']])
+        ->assertRedirect('/cp/dashboard');
+
+    test()->from('/cp/dashboard')
+        ->post(scopedMergeRoute('people-merge.not-duplicates.undo'), ['a' => 'uhura', 'b' => 'chekov'])
+        ->assertRedirect('/cp/dashboard');
+
+    test()->from('/cp/dashboard')
+        ->post(scopedMergeRoute('people-merge.not-duplicates.undo'), ['a' => 'uhura', 'b' => 'nyota'])
+        ->assertRedirect('/cp/dashboard');
+
+    expect(scopedMergeMarkedPairs())->toBe([]);
+});
+
+it('lists the marked pairs to a scoped user only when both people are in scope, with who and when', function (): void {
+    $marks = new NotDuplicateMarks;
+    $marks->mark('uhura', 'nyota', null);
+    $marks->mark('uhura', 'chekov', null);
+    $marks->mark('chekov', 'pavel', null);
+
+    test()->actingAs(scopedMergeEditor());
+
+    test()->get(scopedMergeRoute('people-merge.not-duplicates'))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page): AssertableInertia => $page
+                ->component('aether-people::PeopleNotDuplicates', false)
+                ->has('pairs', 1)
+                ->where('pairs.0.a.id', 'nyota')
+                ->where('pairs.0.b.id', 'uhura')
+                ->where('pairs.0.by', null)
+                ->has('pairs.0.at')
+                ->where('undoUrl', scopedMergeRoute('people-merge.not-duplicates.undo'))
+        );
+});
+
+it('lists every marked pair to an administrator, naming who marked it', function (): void {
+    $admin = scopedMergeAdministrator();
+    $adminId = $admin->id();
+    Assert::assertIsString($adminId);
+
+    $marks = new NotDuplicateMarks;
+    $marks->mark('uhura', 'nyota', $adminId);
+    $marks->mark('uhura', 'chekov', null);
+    $marks->mark('chekov', 'pavel', null);
+
+    test()->actingAs($admin);
+
+    test()->get(scopedMergeRoute('people-merge.not-duplicates'))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page): AssertableInertia => $page
+                ->has('pairs', 3)
+                ->where('pairs.0.by', 'scoped-merge-admin@example.test')
+        );
+});
+
+/**
+ * The clusters the widget lists, as sorted id lists, whose first member starts with the prefix.
+ *
+ * @return list<list<string>>
+ */
+function scopedMergeWidgetClustersNamed(string $prefix): array
+{
+    $view = (new DuplicatePeople)->html();
+    Assert::assertInstanceOf(View::class, $view);
+
+    /** @var list<array{member_ids: list<string>}> $clusters */
+    $clusters = $view->getData()['clusters'];
+
+    $named = [];
+
+    foreach ($clusters as $cluster) {
+        if (str_starts_with($cluster['member_ids'][0], $prefix)) {
+            $ids = $cluster['member_ids'];
+            sort($ids);
+            $named[] = $ids;
+        }
+    }
+
+    return $named;
+}
+
+it('leaves a marked pair out of the dashboard list without waiting for a scan', function (): void {
+    scopedMergePerson('pair-a', ['npi' => '1000000009']);
+    scopedMergePerson('pair-b', ['npi' => '1000000009']);
+
+    test()->actingAs(scopedMergeAdministrator());
+    app(DashboardScans::class)->scanDuplicates();
+
+    expect(scopedMergeWidgetClustersNamed('pair-'))->toBe([['pair-a', 'pair-b']]);
+
+    (new NotDuplicateMarks)->mark('pair-a', 'pair-b', null);
+
+    // The saved scan still holds the cluster; the widget reads the marks as it renders
+    expect(scopedMergeWidgetClustersNamed('pair-'))->toBe([]);
+});
+
+it('keeps a cluster of three listed while one of its pairs is still allowed', function (): void {
+    foreach (['trio-a', 'trio-b', 'trio-c'] as $id) {
+        scopedMergePerson($id, ['npi' => '1000000009']);
+    }
+
+    test()->actingAs(scopedMergeAdministrator());
+    app(DashboardScans::class)->scanDuplicates();
+
+    $marks = new NotDuplicateMarks;
+    $marks->mark('trio-a', 'trio-b', null);
+    $marks->mark('trio-a', 'trio-c', null);
+
+    expect(scopedMergeWidgetClustersNamed('trio-'))->toBe([['trio-a', 'trio-b', 'trio-c']]);
+
+    $marks->mark('trio-b', 'trio-c', null);
+
+    expect(scopedMergeWidgetClustersNamed('trio-'))->toBe([]);
 });

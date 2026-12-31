@@ -31,6 +31,8 @@ Fields that are empty for every entry are hidden. The Show empty fields switch a
 
 <img src="images/merge-people.jpg" alt="The Merge People screen for two made-up people, with a name, a Role/Title list, a long biography with Show all, and the Conflict and differs markers" width="800">
 
+When the entries turn out to be different people, tick their pairs under Not duplicates on the Merge People screen instead. Nothing is merged, and the pair leaves the widget. See [Marking people as not duplicates](Control-Panel-tools.md#marking-people-as-not-duplicates).
+
 ## If the merge refuses
 
 The messages are listed under [Merge duplicate people](Control-Panel-tools.md#messages). A user limited by the [people editing scope](Control-Panel-tools.md#people-editing-scope) can merge only people in their organizations, and the merged person must stay linked to one of them.

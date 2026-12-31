@@ -11,6 +11,7 @@ use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\User as UserFacade;
 use Statamic\Widgets\Widget;
 use UAMSWeb\Aether\People\Dashboard\DashboardScans;
+use UAMSWeb\Aether\People\Duplicates\PeopleIdentifierComparison;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 
 /**
@@ -70,6 +71,7 @@ class DuplicatePeople extends Widget
             'title' => $this->config('title', __('Potential Duplicate People')),
             'scanned_at' => $saved['scanned_at'] ?? null,
             'clusters' => $saved === null ? [] : $this->clusters($saved['items'], $user),
+            'not_duplicates_list_url' => cp_route('people-merge.not-duplicates'),
         ]);
     }
 
@@ -78,7 +80,7 @@ class DuplicatePeople extends Widget
      *
      * @param  list<array{confidence: string, signals: list<string>, ids: list<string>, notes: list<string>}>  $saved  The saved clusters
      * @param  User  $user  The viewer
-     * @return list<array{confidence: string, signals: string, notes: list<string>, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}>
+     * @return list<array{confidence: string, signals: string, notes: list<string>, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, not_duplicates_url: string, merge_url: string, count: int}>
      */
     private function clusters(array $saved, User $user): array
     {
@@ -99,6 +101,7 @@ class DuplicatePeople extends Widget
             // Read the members again, since a merge or a deletion since the scan removes them
             $members = [];
             $memberIds = [];
+            $memberEntries = [];
             $inScope = true;
 
             foreach ($cluster['ids'] as $id) {
@@ -125,10 +128,16 @@ class DuplicatePeople extends Widget
                     'edit_url' => $this->stringOr($entry->editUrl(), ''),
                 ];
                 $memberIds[] = $id;
+                $memberEntries[] = $entry;
             }
 
             // A cluster still needs two live members to be worth merging
             if (! $inScope || \count($members) < 2) {
+                continue;
+            }
+
+            // An editor may have marked the members as different people since the scan (UAMS-Web/aether-people#548)
+            if (! PeopleIdentifierComparison::forEntries($memberEntries)->hasAllowedPair($memberIds)) {
                 continue;
             }
 
@@ -141,6 +150,7 @@ class DuplicatePeople extends Widget
                 'notes' => $cluster['notes'],
                 'members' => $members,
                 'member_ids' => $memberIds,
+                'not_duplicates_url' => $this->stringOr(cp_route('people-merge.not-duplicates.store'), ''),
                 // cp_route() returns a string, so the fallback is a type narrowing no test reaches.
                 // @pest-mutate-ignore: EmptyStringToNotEmpty
                 'merge_url' => \is_string($mergeUrl) ? $mergeUrl : '',

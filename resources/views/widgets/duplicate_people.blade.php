@@ -60,9 +60,22 @@
                                 @endforeach
                             </td>
                             <td>
-                                <a href="{{ $cluster['merge_url'] }}" class="text-blue dark:text-blue-400 hover:underline whitespace-nowrap">
-                                    {{ __('Review & merge') }}
-                                </a>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="{{ $cluster['merge_url'] }}" class="text-blue dark:text-blue-400 hover:underline whitespace-nowrap">
+                                        {{ __('Review & merge') }}
+                                    </a>
+                                    <form
+                                        method="POST"
+                                        action="{{ $cluster['not_duplicates_url'] }}"
+                                        onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('Mark these as different people? They will not be listed as duplicates again.').' '.implode(', ', array_column($cluster['members'], 'title'))) }})"
+                                    >
+                                        @csrf
+                                        @foreach ($cluster['member_ids'] as $memberId)
+                                            <input type="hidden" name="ids[]" value="{{ $memberId }}">
+                                        @endforeach
+                                        <button type="submit" class="text-blue dark:text-blue-400 hover:underline whitespace-nowrap">{{ __('Not duplicates') }}</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -71,6 +84,11 @@
         @endif
     </div>
     @if ($scanned_at !== null)
-        <p class="px-4.5 py-2 text-xs text-gray-500 dark:text-gray-500">{{ __('Scanned') }} {{ \Illuminate\Support\Carbon::parse($scanned_at)->diffForHumans() }}</p>
+        <p class="px-4.5 py-2 text-xs text-gray-500 dark:text-gray-500">
+            {{ __('Scanned') }} {{ \Illuminate\Support\Carbon::parse($scanned_at)->diffForHumans() }}
+            @if ($not_duplicates_list_url !== null)
+                &middot; <a href="{{ $not_duplicates_list_url }}" class="text-blue dark:text-blue-400 hover:underline">{{ __('Pairs marked as not duplicates') }}</a>
+            @endif
+        </p>
     @endif
 </div>

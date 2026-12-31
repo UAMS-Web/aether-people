@@ -1,7 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, ref, watch } from 'vue';
 import { Head, router } from '@statamic/cms/inertia';
-import { Header, Panel, PanelHeader, Heading, Card, Description, Badge, Button, Switch, Label } from '@statamic/cms/ui';
+import { Header, Panel, PanelHeader, Heading, Card, Description, Badge, Button, Switch, Label, Checkbox } from '@statamic/cms/ui';
 import { latestOnly, selectionsForSurvivor } from './mergeSelections.js';
 import { differences, emptyCount, visibleFields } from './mergeValues.js';
 import MergeValue from './MergeValue.vue';
@@ -23,6 +23,9 @@ const props = defineProps({
     previewUrl: { type: String, required: true },
     // CP endpoint that performs the merge
     commitUrl: { type: String, required: true },
+    // CP endpoint that marks pairs as different people, and the dashboard shown once every pair is marked
+    notDuplicatesUrl: { type: String, required: true },
+    dashboardUrl: { type: String, required: true },
 });
 
 const instance = getCurrentInstance().proxy;
@@ -113,6 +116,48 @@ async function runPreview() {
         instance.$toast?.error?.(error.response?.data?.message ?? __('Something went wrong'));
     } finally {
         previewing.value = false;
+    }
+}
+
+// Every pair of candidates, for the "not duplicates" choice; nothing is chosen until the editor ticks a pair
+const pairs = computed(() => {
+    const list = [];
+
+    candidates.value.forEach((first, position) => {
+        candidates.value.slice(position + 1).forEach((second) => list.push({ key: `${first.id}|${second.id}`, a: first, b: second }));
+    });
+
+    return list;
+});
+
+// The ticked pairs, by pair key
+const notDuplicates = ref({});
+const anyTicked = computed(() => Object.values(notDuplicates.value).some(Boolean));
+const marking = ref(false);
+
+async function markNotDuplicates() {
+    const chosen = pairs.value.filter((pair) => notDuplicates.value[pair.key]);
+    const names = chosen.map((pair) => `${pair.a.title} / ${pair.b.title}`).join('\n');
+
+    if (!window.confirm(__('Mark these as different people? They will not be listed as duplicates again.') + `\n\n${names}`)) {
+        return;
+    }
+
+    marking.value = true;
+    try {
+        await instance.$axios.post(props.notDuplicatesUrl, { pairs: chosen.map((pair) => [pair.a.id, pair.b.id]) });
+        instance.$toast?.success?.(__('Marked as different people.'));
+
+        // Every pair marked leaves nothing to merge here
+        if (chosen.length === pairs.value.length) {
+            router.visit(props.dashboardUrl);
+        }
+
+        notDuplicates.value = {};
+    } catch (error) {
+        instance.$toast?.error?.(error.response?.data?.message ?? __('Something went wrong'));
+    } finally {
+        marking.value = false;
     }
 }
 
@@ -265,7 +310,31 @@ async function commit() {
                 </Card>
             </Panel>
 
-            <!-- 4. Preview + commit -->
+            <!-- 4. Not duplicates -->
+            <Panel class="mb-6">
+                <PanelHeader><Heading>{{ __('Not duplicates') }}</Heading></PanelHeader>
+                <Card>
+                    <Description class="mb-3">
+                        {{ __('Tick the pairs that are different people. They leave the duplicate list, and nothing is merged or changed.') }}
+                    </Description>
+                    <ul class="space-y-2">
+                        <li v-for="pair in pairs" :key="pair.key">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <Checkbox :id="`not-duplicate-${pair.key}`" v-model="notDuplicates[pair.key]" />
+                                <span>{{ pair.a.title }} / {{ pair.b.title }}</span>
+                            </label>
+                        </li>
+                    </ul>
+                    <Button
+                        class="mt-3"
+                        :text="__('Mark as not duplicates')"
+                        :disabled="!anyTicked || marking"
+                        @click="markNotDuplicates"
+                    />
+                </Card>
+            </Panel>
+
+            <!-- 5. Preview + commit -->
             <Panel>
                 <PanelHeader class="flex items-center justify-between">
                     <Heading>{{ __('Review & merge') }}</Heading>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\Duplicates;
 
+use Statamic\Entries\Entry;
+
 /**
  * Decides, for two people, whether their identifiers allow them to be listed as duplicates of each other.
  *
@@ -40,8 +42,73 @@ final class PeopleIdentifierComparison
 
     /**
      * @param  array<string, array<string, string>>  $identities  Entry id => identifier kind => the value as it is compared.
+     * @param  array<string, array<string, array<string, string>>>  $marks  Lower entry id => higher entry id => the identifiers
+     *                                                                      the two shared when an editor marked them as different people.
      */
-    public function __construct(private readonly array $identities) {}
+    public function __construct(private readonly array $identities, private readonly array $marks = []) {}
+
+    /**
+     * The comparison for a set of entries, read from their identifiers and their marks.
+     *
+     * @param  list<Entry>  $entries
+     */
+    public static function forEntries(array $entries): self
+    {
+        $identities = [];
+        $marks = [];
+
+        foreach ($entries as $entry) {
+            $id = NotDuplicateMarks::idOf($entry);
+            $identities[$id] = PeopleDuplicateDetector::identitiesOf($entry);
+
+            foreach (NotDuplicateMarks::fromData($entry->get(NotDuplicateMarks::KEY)) as $mark) {
+                [$low, $high] = NotDuplicateMarks::ordered($id, $mark['with']);
+                $marks[$low][$high] = $mark['shared'];
+            }
+        }
+
+        return new self($identities, $marks);
+    }
+
+    /**
+     * Whether any two of the entries are allowed together.
+     *
+     * @param  list<string>  $ids  Entry ids.
+     */
+    public function hasAllowedPair(array $ids): bool
+    {
+        foreach ($ids as $position => $id) {
+            foreach (\array_slice($ids, $position + 1) as $other) {
+                if ($this->allows($id, $other)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The identifiers two people hold with the same value, as kind => value.
+     *
+     * @param  array<string, string>  $left
+     * @param  array<string, string>  $right
+     * @return array<string, string>
+     */
+    public static function sharedBetween(array $left, array $right): array
+    {
+        $shared = [];
+
+        foreach ($left as $kind => $value) {
+            if (($right[$kind] ?? null) === $value) {
+                $shared[$kind] = $value;
+            }
+        }
+
+        ksort($shared);
+
+        return $shared;
+    }
 
     /**
      * Reduce the identifier signals of an entry to what is compared: kind => value.
@@ -77,7 +144,8 @@ final class PeopleIdentifierComparison
     }
 
     /**
-     * The note for a pair that is listed although one identifier is the same and another differs, or null.
+     * The note for a pair that is listed although one identifier is the same and another differs, or that was marked as
+     * different people and has since come to share another identifier, or null.
      *
      * @param  string  $a  An entry id
      * @param  string  $b  Another entry id
@@ -110,10 +178,32 @@ final class PeopleIdentifierComparison
             }
         }
 
-        $note = $differing !== [] && $shared !== []
+        $disagreement = $differing !== [] && $shared !== []
             ? 'Same '.implode(' and ', $shared).', but different '.implode(' and ', $differing)
             : null;
 
-        return ['allowed' => $differing === [] || $shared !== [], 'note' => $note];
+        [$low, $high] = NotDuplicateMarks::ordered($a, $b);
+        $marked = $this->marks[$low][$high] ?? null;
+
+        if ($marked === null) {
+            return ['allowed' => $differing === [] || $shared !== [], 'note' => $disagreement];
+        }
+
+        // A pair an editor marked comes back only when it has come to share an identifier it did not share then
+        $fresh = [];
+
+        foreach (self::SHARED_LABELS as $kind => $label) {
+            if (isset($left[$kind]) && ($right[$kind] ?? null) === $left[$kind] && ($marked[$kind] ?? null) !== $left[$kind]) {
+                $fresh[] = $label;
+            }
+        }
+
+        if ($fresh === []) {
+            return ['allowed' => false, 'note' => null];
+        }
+
+        $note = 'Marked as not duplicates before, but now share the '.implode(' and ', $fresh);
+
+        return ['allowed' => true, 'note' => $disagreement === null ? $note : $note.'. '.$disagreement];
     }
 }
