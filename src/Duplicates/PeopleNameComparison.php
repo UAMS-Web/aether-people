@@ -104,6 +104,10 @@ final class PeopleNameComparison
             return '';
         }
 
+        // preg_replace() returns a string for this pattern and any text the lowercase call leaves valid, so the cast only
+        // narrows the type.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveStringCast
         return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($value)));
     }
 
