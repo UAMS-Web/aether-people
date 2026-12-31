@@ -12,6 +12,8 @@ The clinical computed fields (`clinical_title`, `appointment_context`, `regions`
 | `legal_name_pairs` | The legal name as text and phonetic pairs. |
 | `prefix` | The name prefix. |
 
+A credential shows as its term's **Abbreviation**, and as its **Title** only when the term has no abbreviation, so the two Ph.D. terms both read "Ph.D." after a name although their titles differ for editors. Credentials that end up with the same text show it once, in the order they were selected.
+
 ## Listing and publications
 
 | Handle | Value |

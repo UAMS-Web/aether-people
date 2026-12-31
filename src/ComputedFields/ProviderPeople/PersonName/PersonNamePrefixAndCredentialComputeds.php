@@ -308,11 +308,16 @@ class PersonNamePrefixAndCredentialComputeds
     }
 
     /**
-     * Append comma-separated credential titles after the base name when taxonomy titles exist.
+     * Append comma-separated credential names after the base name when credential terms exist.
+     *
+     * A credential shows as its term's `abbreviation`, which is the text a visitor should read, and as its `title`
+     * only when it has no abbreviation: the title is written for editors, who have to tell similar terms apart, so
+     * two Ph.D. terms differ in title and share one abbreviation (UAMS-Web/aether-people#562). Credentials that end
+     * up with the same text show it once.
      *
      * @param  string  $baseName  Resolved name text (display or legal order)
      * @param  mixed  $credentials  Entry `credentials` field (term slugs)
-     * @return string Base name alone, or `"{base}, {title1}, {title2}"`
+     * @return string Base name alone, or `"{base}, {name1}, {name2}"`
      */
     private function displayNameWithCredentialTitles(
         string $baseName,
@@ -325,25 +330,50 @@ class PersonNamePrefixAndCredentialComputeds
             return $baseName;
         }
 
-        // Get the credential titles from the credentials
+        // Get the credential names from the credentials
         /** @var list<string> $credentials */
         /** @var list<string> $credentialTitles */
         $credentialTitles = collect($credentials)
             ->map(fn ($slug) => Term::find('credentials::'.$slug))
-            ->filter()
-            ->pluck('title')
+            ->filter(fn ($term): bool => $term instanceof LocalizedTerm)
+            ->map(fn (LocalizedTerm $term): string => $this->credentialDisplayText($term))
+            ->filter(fn (string $text): bool => $text !== '')
+            ->unique()
+            ->values()
             ->all();
 
-        // Return the base name if the credential titles are not set
+        // Return the base name if the credential names are not set
         if ($credentialTitles === []) {
             return $baseName;
         }
 
-        // Return the base name with the credential titles joined by ','
+        // Return the base name with the credential names joined by ','
         return $baseName.', '.\implode(
             ', ',
             $credentialTitles
         );
+    }
+
+    /**
+     * The text a credential term shows after a name: its abbreviation, else its title.
+     *
+     * @param  LocalizedTerm  $term  A resolved credentials term
+     * @return string The trimmed abbreviation, else the title, else an empty string
+     */
+    private function credentialDisplayText(
+        LocalizedTerm $term
+    ): string {
+        // Read the abbreviation, which is the text a visitor should see
+        $abbreviation = $term->get('abbreviation');
+
+        if (\is_string($abbreviation) && \trim($abbreviation) !== '') {
+            return \trim($abbreviation);
+        }
+
+        // Fall back to the title, which every term has
+        $title = $term['title'];
+
+        return \is_string($title) ? $title : '';
     }
 
     /**
