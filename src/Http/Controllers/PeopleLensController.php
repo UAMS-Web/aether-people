@@ -142,6 +142,7 @@ final class PeopleLensController extends Controller
         // The entry the page shows, for whatever reads it from the route
         $route = $request->route();
         // A lens is only found through its route, so there always is one here; the guard narrows the type
+        // owner: @joshdaugherty, review: 2027-01-30
         // @pest-mutate-ignore: InstanceOfToTrue
         if ($route instanceof Route) {
             $route->setParameter('data', $person);

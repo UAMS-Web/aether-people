@@ -195,6 +195,8 @@ it('answers the same as the lens route for every case it describes', function (b
     $request = Request::create('http://localhost/probe/spock');
     $route = new Route('GET', 'probe/{slug}', []);
     $route->defaults('lens', 'probe');
+    // Bound, as the router leaves a matched route: only a bound route takes parameters
+    $route->bind($request);
 
     $request->setRouteResolver(static fn (): Route => $route);
 
