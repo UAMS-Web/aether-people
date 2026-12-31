@@ -10,6 +10,7 @@ use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Site;
 use Statamic\Facades\Stache;
+use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\People\Duplicates\DuplicatePersonCluster;
 use UAMSWeb\Aether\People\Duplicates\ForgetNotDuplicateMarks;
 use UAMSWeb\Aether\People\Duplicates\NotDuplicateMarks;
@@ -553,4 +554,30 @@ it('moves a mark to the survivor only when the other entry is a person, and the 
     $marks->moveEntry('b', '0-ghost');
 
     expect($marks->all())->toBe([]);
+});
+
+it('reads the marks from the entries that hold the key, and loads no other person (UAMS-Web/aether-people#557)', function (): void {
+    foreach (range(1, 25) as $number) {
+        ndmPerson(sprintf('p%02d', $number));
+    }
+
+    (new NotDuplicateMarks)->mark('p03', 'p17', null);
+
+    // Count the entries the query hands back, which is every person the page would load
+    $real = mustBe(EntryQueryBuilder::class, Entry::query(), 'the entry query');
+    $returned = null;
+    $spy = Mockery::mock($real)->makePartial();
+    $spy->shouldReceive('get')->andReturnUsing(function () use ($real, &$returned) {
+        $returned = $real->get();
+
+        return $returned;
+    });
+    Entry::partialMock()->shouldReceive('query')->andReturn($spy);
+
+    $pairs = (new NotDuplicateMarks)->all();
+
+    expect($pairs)->toHaveCount(1)
+        ->and($pairs[0]['a'])->toBe('p03')
+        ->and($pairs[0]['b'])->toBe('p17')
+        ->and(mustBe(Collection::class, $returned, 'the entries read')->count())->toBe(1);
 });
