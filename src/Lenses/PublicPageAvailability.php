@@ -30,20 +30,32 @@ final class PublicPageAvailability
     public function unavailableReason(Entry $person): ?string
     {
         if ($person->status() !== 'published') {
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             return (string) __('Unpublished');
         }
 
         if ($person->value('editors_only')) {
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             return (string) __('Editors Only');
         }
 
         if ($person->value('password_protected') === true) {
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             return (string) __('Password protected');
         }
 
         $level = PersonVisibility::for($person);
 
         if (! $level->hasProfilePage()) {
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             return (string) __('Public visibility is :level', ['level' => $level->label()]);
         }
 

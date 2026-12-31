@@ -139,10 +139,12 @@ it('puts the notice at the top of the body, or at the top of a page with no body
 
     expect($page)->toStartWith($start ?: 'x')
         ->and($page)->toContain('role="status"')
-        ->and($page)->toContain('Preview only. The public does not see this page: Unpublished.</div>');
+        ->and($page)->toContain('Preview only. The public does not see this page: Unpublished.</div>')
+        ->and($page)->toContain('Spock|saved note|SPOCK');
 })->with([
     'a page with a body' => ['people/probe/preview', '<html><body class="lens"><div role="status"'],
     'a page with no body' => ['people/probe/bare', '<div role="status"'],
+    'a page with two body tags' => ['people/probe/two-bodies', '<html><body class="first"><div role="status"'],
 ]);
 
 it('answers 404 for the same address with no token, or a token for another entry, as it does today', function (): void {

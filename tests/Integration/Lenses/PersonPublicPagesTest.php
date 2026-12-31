@@ -247,3 +247,37 @@ it('names every visibility level', function (): void {
     expect(array_map(static fn (PersonVisibility $level): string => $level->label(), PersonVisibility::cases()))
         ->toBe(['Full', 'Listed', 'References only', 'Withheld']);
 });
+
+it('links the general profile at the entry address, named by its site', function (): void {
+    $collection = Collection::make('probe_people');
+    $collection->routes('/people/{slug}');
+    $collection->save();
+
+    $row = publicPagesRowsByHandle(publicPagesPerson())['profile'];
+
+    expect($row['links'])->toBe([['site' => 'Main site', 'url' => 'http://localhost/people/spock']])
+        ->and($row['reason'])->toBeNull();
+});
+
+it('says No address for the general profile of an entry whose collection has no route', function (): void {
+    $row = publicPagesRowsByHandle(publicPagesPerson())['profile'];
+
+    expect($row['links'])->toBe([])
+        ->and($row['reason'])->toBe('No address');
+});
+
+it('names a link by the site handle when the site has no name', function (): void {
+    $collection = Collection::make('probe_people');
+    $collection->routes('/people/{slug}');
+    $collection->save();
+    Site::setSites(['default' => ['name' => '', 'locale' => 'en_US', 'url' => 'http://localhost/']]);
+
+    expect(publicPagesRowsByHandle(publicPagesPerson())['profile']['links'][0]['site'])->toBe('default');
+});
+
+it('goes on to the next lens after one that is active on no site', function (): void {
+    app(PeopleLensRegistry::class)->register('dormant', ['template' => 'people/probe/show', 'route' => 'dormant/{slug}', 'sites' => []]);
+    app(PeopleLensRegistry::class)->register('active', ['template' => 'people/probe/show', 'route' => 'active/{slug}', 'sites' => ['*']]);
+
+    expect(array_keys(publicPagesRowsByHandle(publicPagesPerson())))->toBe(['profile', 'active']);
+});

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\Lenses;
 
 use Statamic\Entries\Entry;
-use Statamic\Facades\Site as SiteFacade;
 use Statamic\Sites\Site;
 
 /**
@@ -62,18 +61,27 @@ final readonly class PersonPublicPages
      */
     private function profileRow(Entry $person, ?string $unavailable): array
     {
+        // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveStringCast
         $name = (string) __('Profile page');
         $url = $person->absoluteUrl();
+
+        /** @var Site $site Statamic gives an entry with a locale its site */
+        $site = $person->site();
 
         if ($unavailable !== null) {
             return $this->row('profile', $name, [], $unavailable);
         }
 
-        if (! \is_string($url) || $url === '') {
+        if (! \is_string($url)) {
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             return $this->row('profile', $name, [], (string) __('No address'));
         }
 
-        return $this->row('profile', $name, [['site' => $this->siteName($person->site()), 'url' => $url]], null);
+        return $this->row('profile', $name, [['site' => $this->siteName($site), 'url' => $url]], null);
     }
 
     /**
@@ -101,25 +109,28 @@ final readonly class PersonPublicPages
             $descriptor->handle,
             $descriptor->displayName(),
             $links,
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             $links === [] ? (string) __('Not eligible') : null,
         );
     }
 
     /**
-     * A site's name for the link, or its handle when the name is empty, from a site or a site handle.
+     * A site's name for the link, or its handle when the name is empty.
      */
-    private function siteName(mixed $site): string
+    private function siteName(Site $site): string
     {
-        $site = \is_string($site) ? SiteFacade::get($site) : $site;
+        $name = $site->name();
 
-        if (! $site instanceof Site) {
-            return '';
+        if (\is_string($name) && $name !== '') {
+            return $name;
         }
 
-        $name = $site->name();
+        /** @var string $handle The site's key */
         $handle = $site->handle();
 
-        return \is_string($name) && $name !== '' ? $name : (\is_string($handle) ? $handle : '');
+        return $handle;
     }
 
     /**

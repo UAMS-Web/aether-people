@@ -46,8 +46,8 @@ final readonly class LensPreviewTargets
 
             $targets[] = [
                 'label' => $descriptor->displayName(),
+                // Statamic refreshes a target by default, so no `refresh` key is needed
                 'format' => '{'.$field.'}',
-                'refresh' => true,
             ];
         }
 

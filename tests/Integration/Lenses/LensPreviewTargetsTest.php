@@ -156,3 +156,54 @@ it('names the value of a lens handle with a dash or a dot by a safe field name',
 
     expect(previewMenu(previewTargetPerson())['Clinical Provider.v2'])->toBe('http://health.test/p/spock');
 });
+
+it("gives a lens target its own computed value, a format that names it, and Statamic's refresh", function (): void {
+    app(PeopleLensRegistry::class)->register('provider', ['template' => 'x', 'route' => 'provider/{slug}', 'sites' => ['health'], 'label' => 'Clinical provider profile']);
+    app(LensPreviewTargets::class)->register();
+
+    $collection = Collection::findByHandle('people');
+    Assert::assertNotNull($collection);
+    $targets = mustBe(Illuminate\Support\Collection::class, $collection->previewTargets(), 'the targets')->all();
+
+    expect(Collection::getComputedCallbacks('people')->has('lens_preview_url_provider'))->toBeTrue()
+        ->and(array_values(array_filter($targets, static fn (mixed $target): bool => \is_array($target) && ($target['label'] ?? null) === 'Clinical provider profile')))
+        ->toBe([['label' => 'Clinical provider profile', 'format' => '{lens_preview_url_provider}', 'refresh' => true]]);
+});
+
+it('goes on to the next lens after one that is active on no site', function (): void {
+    app(PeopleLensRegistry::class)->register('dormant', ['template' => 'x', 'route' => 'dormant/{slug}', 'sites' => []]);
+    app(PeopleLensRegistry::class)->register('provider', ['template' => 'x', 'route' => 'provider/{slug}', 'sites' => ['health']]);
+    app(LensPreviewTargets::class)->register();
+
+    expect(array_keys(previewMenu(previewTargetPerson())))->toBe(['Entry', 'Provider']);
+});
+
+it('gives an empty address for a lens that is active on no site', function (): void {
+    app(PeopleLensRegistry::class)->register('dormant', ['template' => 'x', 'route' => 'dormant/{slug}', 'sites' => []]);
+    $descriptor = app(PeopleLensRegistry::class)->get('dormant');
+    Assert::assertNotNull($descriptor);
+
+    expect(app(LensPreviewAddress::class)->url($descriptor, previewTargetPerson()))->toBe('');
+});
+
+it('chooses the second of exactly two sites when only its gate admits the person', function (): void {
+    app(PeopleLensRegistry::class)->register('pair', ['template' => 'x', 'route' => 'pair/{slug}', 'gate' => LensGate::class, 'sites' => ['health', 'cardiology']]);
+    previewGateAdmits(['cardiology']);
+    $descriptor = app(PeopleLensRegistry::class)->get('pair');
+    Assert::assertNotNull($descriptor);
+
+    expect(app(LensPreviewAddress::class)->url($descriptor, previewTargetPerson()))->toBe('http://cardiology.test/pair/spock');
+});
+
+it('gives no address for a person with no usable slug, and joins the site and route with one slash', function (mixed $slug, ?string $expected): void {
+    app(PeopleLensRegistry::class)->register('slashed', ['template' => 'x', 'route' => '/slashed/{slug}', 'sites' => ['default']]);
+    $descriptor = app(PeopleLensRegistry::class)->get('slashed');
+    Assert::assertNotNull($descriptor);
+
+    expect(app(LensSites::class)->address($descriptor, mustBe(Statamic\Sites\Site::class, Site::get('default'), 'the site'), $slug))->toBe($expected);
+})->with([
+    'a slug' => ['spock', 'http://localhost/slashed/spock'],
+    'an empty slug' => ['', null],
+    'no slug' => [null, null],
+    'not text' => [5, null],
+]);

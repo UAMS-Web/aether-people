@@ -174,9 +174,15 @@ final class PeopleLensController extends Controller
         $reason = $availability->unavailableReason($person);
 
         if ($reason === null && ! $this->passesGate($descriptor, $person)) {
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             $reason = (string) __('Not eligible');
         }
 
+        // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveStringCast
         return $reason === null ? null : (string) __('Preview only. The public does not see this page: :reason.', ['reason' => $reason]);
     }
 

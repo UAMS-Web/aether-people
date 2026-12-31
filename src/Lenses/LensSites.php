@@ -22,14 +22,16 @@ final readonly class LensSites
      */
     public function active(LensDescriptor $descriptor): array
     {
-        $all = SiteFacade::all();
         $sites = [];
 
-        // A site list that is not iterable has no sites to describe
-        foreach (\is_iterable($all) ? $all : [] as $site) {
-            $handle = $site instanceof Site ? $site->handle() : null;
+        /** @var iterable<Site> $all */
+        $all = SiteFacade::all();
 
-            if ($site instanceof Site && \is_string($handle) && $descriptor->activeOnSite($handle)) {
+        foreach ($all as $site) {
+            /** @var string $handle The site's key */
+            $handle = $site->handle();
+
+            if ($descriptor->activeOnSite($handle)) {
                 $sites[] = $site;
             }
         }
@@ -51,6 +53,7 @@ final readonly class LensSites
 
         $path = \str_replace('{slug}', \rawurlencode($slug), $descriptor->route);
 
-        return \rtrim($base, '/').'/'.\ltrim($path, '/');
+        // Statamic's site address carries no trailing slash, so only the route's leading one needs trimming
+        return $base.'/'.\ltrim($path, '/');
     }
 }

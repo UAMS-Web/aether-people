@@ -203,3 +203,19 @@ it('is offered in no blueprint, with its component and icon', function (): void 
         ->and($fieldtype->component())->toBe('public_pages')
         ->and($fieldtype->icon())->toBe('fieldtype-link');
 });
+
+it('gives no rows address when the field is not attached or its entry has an empty id', function (): void {
+    $detached = new PublicPages;
+
+    $empty = new EntryItem;
+    $empty->id('');
+
+    $field = new Field('public_pages', ['type' => 'public_pages']);
+    $field->setParent($empty);
+
+    $blank = new PublicPages;
+    $blank->setField($field);
+
+    expect($detached->preload())->toBe(['rows_url' => null])
+        ->and($blank->preload())->toBe(['rows_url' => null]);
+});

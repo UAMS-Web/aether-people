@@ -93,3 +93,8 @@ it('subscribes the Workday listeners after the editing scope ones', function ():
         ->and(bootListenerCount(RevisionSaving::class, RestoreWorkdayManagedFields::class.'@handleRevisionSaving'))->toBe(1)
         ->and(array_flip($classes)[EnforcePeopleScopeOnProviderSync::class])->toBeLessThan(array_flip($classes)[$save]);
 });
+
+it('offers the lenses as Live Preview targets and serves the Public pages rows while it boots', function (): void {
+    expect(Collection::getComputedCallbacks('people')->has('lens_preview_url_academic'))->toBeTrue()
+        ->and(cp_route('people-public-pages', ['person' => 'abc']))->toEndWith('/people/abc/public-pages');
+});

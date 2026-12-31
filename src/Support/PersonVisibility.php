@@ -88,9 +88,21 @@ enum PersonVisibility: string
     public function label(): string
     {
         return match ($this) {
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             self::Full => (string) __('Full'),
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             self::Listed => (string) __('Listed'),
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             self::ReferencesOnly => (string) __('References only'),
+            // `__()` gives a string for a string key, so this cast only narrows the type for static analysis.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             self::Withheld => (string) __('Withheld'),
         };
     }
