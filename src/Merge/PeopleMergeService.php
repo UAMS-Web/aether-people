@@ -500,7 +500,7 @@ class PeopleMergeService
      * default source that never silently drops a value.
      *
      * @param  array<string, Entry>  $entries
-     * @return list<array{handle: string, display: string, type: string, conflict: bool, values: list<array{entry_id: string, value: mixed, display: string, has_value: bool}>, default_source: string}>
+     * @return list<array{handle: string, display: string, type: string, conflict: bool, empty_for_all: bool, same_when_shown: bool, values: list<array{entry_id: string, value: mixed, display: string, has_value: bool}>, views: array<string, array{view: array<string, mixed>, shown: string}>, default_source: string}>
      */
     private function reconcilableFields(array $entries, string $survivorId): array
     {
@@ -509,15 +509,37 @@ class PeopleMergeService
 
         $handles = $this->reconcilableHandles($entries, $blueprintFields, $this->nonReconcilableHandles($survivor));
 
+        // Read every value first so related titles and images are fetched once for the whole screen
+        $formatter = new MergeValueFormatter;
+
+        foreach ($handles as $handle) {
+            foreach ($entries as $entry) {
+                $formatter->collect(
+                    $blueprintFields[$handle]['type'] ?? 'unknown',
+                    $blueprintFields[$handle]['config'] ?? [],
+                    Arr::get($this->entryData($entry), $handle),
+                );
+            }
+        }
+
+        $formatter->resolve();
+
         $fields = [];
 
         foreach ($handles as $handle) {
+            $type = $blueprintFields[$handle]['type'] ?? 'unknown';
+            $config = $blueprintFields[$handle]['config'] ?? [];
             $values = [];
+            $views = [];
             $distinct = [];
+            $shownDistinct = [];
+            $anyValue = false;
 
             foreach ($entries as $id => $entry) {
                 $raw = Arr::get($this->entryData($entry), $handle);
                 $hasValue = $this->hasValue($raw);
+                $view = $formatter->format($type, $config, $raw);
+                $shown = MergeValueFormatter::plain($view);
 
                 $values[] = [
                     'entry_id' => $id,
@@ -526,7 +548,12 @@ class PeopleMergeService
                     'has_value' => $hasValue,
                 ];
 
+                $views[$id] = ['view' => $view, 'shown' => $shown];
+
                 if ($hasValue) {
+                    $anyValue = true;
+                    $shownDistinct[$shown] = true;
+
                     // Track distinct non-empty values to detect a conflict
                     // A distinct value is counted by its key alone, so the stored flag is never read.
                     // @pest-mutate-ignore: TrueToFalse
@@ -534,12 +561,17 @@ class PeopleMergeService
                 }
             }
 
+            $conflict = \count($distinct) > 1;
+
             $fields[] = [
                 'handle' => $handle,
                 'display' => $blueprintFields[$handle]['display'] ?? $this->humanize($handle),
-                'type' => $blueprintFields[$handle]['type'] ?? 'unknown',
-                'conflict' => \count($distinct) > 1,
+                'type' => $type,
+                'conflict' => $conflict,
+                'empty_for_all' => ! $anyValue,
+                'same_when_shown' => $conflict && \count($shownDistinct) === 1,
                 'values' => $values,
+                'views' => $views,
                 'default_source' => $this->defaultSourceForHandle($entries, $survivorId, $handle),
             ];
         }
@@ -554,7 +586,7 @@ class PeopleMergeService
      * is hidden, even if the blueprint changed.
      *
      * @param  array<string, Entry>  $entries
-     * @param  array<string, array{display: string, type: string}>  $blueprintFields
+     * @param  array<string, array{display: string, type: string, config: array<string, mixed>}>  $blueprintFields
      * @param  list<string>  $excludedHandles  Identity/system + computed handles to omit.
      * @return list<string>
      */
@@ -628,7 +660,7 @@ class PeopleMergeService
     /**
      * Display + type metadata for the survivor blueprint's non-computed fields.
      *
-     * @return array<string, array{display: string, type: string}>
+     * @return array<string, array{display: string, type: string, config: array<string, mixed>}>
      */
     private function blueprintFieldMeta(Entry $survivor): array
     {
@@ -655,6 +687,7 @@ class PeopleMergeService
             $meta[(string) $handle] = [
                 'display' => $this->stringOrNull($field->display()) ?? $this->humanize((string) $handle),
                 'type' => $this->stringOrNull($field->type()) ?? 'unknown',
+                'config' => MergeValueFormatter::configOf($field),
             ];
         }
 

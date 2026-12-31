@@ -3,6 +3,8 @@ import { computed, getCurrentInstance, ref, watch } from 'vue';
 import { Head, router } from '@statamic/cms/inertia';
 import { Header, Panel, PanelHeader, Heading, Card, Description, Badge, Button } from '@statamic/cms/ui';
 import { latestOnly, selectionsForSurvivor } from './mergeSelections.js';
+import { differences, emptyCount, visibleFields } from './mergeValues.js';
+import MergeValue from './MergeValue.vue';
 
 /**
  * People merge reconciliation screen (UAMS-Web/uams-statamic-archive#838).
@@ -57,14 +59,20 @@ function dropPreview() {
 
 watch(selections, dropPreview, { deep: true });
 
+// Rows empty for every entry stay out of the table until the switch is on; they send the same choice either way
+const showEmpty = ref(false);
+const hiddenEmptyCount = computed(() => emptyCount(fields.value));
+const shownFields = computed(() => visibleFields(fields.value, showEmpty.value));
+
+// What sets each conflicting field's values apart, by field handle
+const markedByHandle = computed(() => Object.fromEntries(fields.value.map((field) => [
+    field.handle,
+    field.conflict ? differences(field.values.filter((value) => value.has_value).map((value) => field.views[value.entry_id].view)) : new Set(),
+])));
+
 const conflictCount = computed(() => fields.value.filter((field) => field.conflict).length);
 
 const loserIds = computed(() => candidates.value.map((c) => c.id).filter((id) => id !== survivorId.value));
-
-// The value a candidate holds for a field, for table display
-function valueFor(field, entryId) {
-    return field.values.find((v) => v.entry_id === entryId);
-}
 
 function candidateTitle(entryId) {
     return candidates.value.find((c) => c.id === entryId)?.title ?? entryId;
@@ -178,20 +186,26 @@ async function commit() {
 
             <!-- 2. Field-by-field reconciliation -->
             <Panel class="mb-6">
-                <PanelHeader><Heading>{{ __('Fields') }}</Heading></PanelHeader>
-                <Card>
-                    <table class="w-full text-sm">
+                <PanelHeader class="flex items-center justify-between">
+                    <Heading>{{ __('Fields') }}</Heading>
+                    <label v-if="hiddenEmptyCount" class="flex items-center gap-2 text-sm cursor-pointer">
+                        <input v-model="showEmpty" type="checkbox" />
+                        <span>{{ __('Show empty fields') }} ({{ hiddenEmptyCount }})</span>
+                    </label>
+                </PanelHeader>
+                <Card class="overflow-x-auto">
+                    <table class="w-full text-sm table-fixed">
                         <thead>
                             <tr class="text-left border-b">
-                                <th class="py-2 pr-4">{{ __('Field') }}</th>
-                                <th v-for="candidate in candidates" :key="candidate.id" class="py-2 px-2">
+                                <th scope="col" class="py-2 pr-4 w-40">{{ __('Field') }}</th>
+                                <th v-for="candidate in candidates" :key="candidate.id" scope="col" class="py-2 px-2 break-words">
                                     {{ candidate.title }}
                                 </th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr
-                                v-for="field in fields"
+                                v-for="field in shownFields"
                                 :key="field.handle"
                                 class="border-b align-top"
                                 :class="field.conflict ? 'bg-amber-50 dark:bg-amber-950' : ''"
@@ -199,20 +213,28 @@ async function commit() {
                                 <td class="py-2 pr-4">
                                     <span class="font-medium">{{ field.display }}</span>
                                     <Badge v-if="field.conflict" color="orange" class="ml-1">{{ __('Conflict') }}</Badge>
-                                    <span class="block text-xs text-gray">{{ field.handle }}</span>
+                                    <span class="block text-xs text-gray break-words">{{ field.handle }}</span>
+                                    <span v-if="field.same_when_shown" class="block text-xs italic">
+                                        {{ __('These values read the same and differ only in how they are stored.') }}
+                                    </span>
                                 </td>
                                 <td v-for="candidate in candidates" :key="candidate.id" class="py-2 px-2">
                                     <label class="flex items-start gap-2 cursor-pointer">
                                         <input
                                             type="radio"
-                                            class="mt-1"
+                                            class="mt-1 shrink-0"
                                             :name="`field_${field.handle}`"
+                                            :aria-label="`${field.display}: ${candidate.title}`"
                                             :value="candidate.id"
                                             v-model="selections[field.handle]"
                                             @change="chosen.add(field.handle)"
                                         />
-                                        <span :class="valueFor(field, candidate.id)?.has_value ? '' : 'text-gray italic'">
-                                            {{ valueFor(field, candidate.id)?.has_value ? valueFor(field, candidate.id).display : __('— empty —') }}
+                                        <span class="min-w-0">
+                                            <MergeValue
+                                                :node="field.views[candidate.id].view"
+                                                :marked="markedByHandle[field.handle]"
+                                                :label="field.display"
+                                            />
                                         </span>
                                     </label>
                                 </td>

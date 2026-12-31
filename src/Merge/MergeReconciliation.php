@@ -12,7 +12,7 @@ namespace UAMSWeb\Aether\People\Merge;
  *
  * @phpstan-type CandidateShape array{id: string, title: string, slug: ?string, site: string, url: ?string, edit_url: ?string, is_survivor: bool}
  * @phpstan-type FieldValueShape array{entry_id: string, value: mixed, display: string, has_value: bool}
- * @phpstan-type FieldShape array{handle: string, display: string, type: string, conflict: bool, values: list<FieldValueShape>, default_source: string}
+ * @phpstan-type FieldShape array{handle: string, display: string, type: string, conflict: bool, empty_for_all?: bool, same_when_shown?: bool, values: list<FieldValueShape>, views?: array<string, array{view: array<string, mixed>, shown: string}>, default_source: string}
  * @phpstan-type SiteRowShape array{entry_id: string, slug: ?string, url: ?string, is_survivor: bool}
  */
 class MergeReconciliation
