@@ -51,6 +51,7 @@ use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
+use UAMSWeb\Aether\People\Support\LensPreviewTargets;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 use UAMSWeb\Aether\People\Support\PublicPagesRegistrar;
@@ -260,6 +261,9 @@ class ServiceProvider extends AddonServiceProvider
                 ->name('aether-people.contact-card');
 
             $this->registerLensRoutes();
+
+            // Offer each lens as a Live Preview target of a person, from the same registry as the routes (UAMS-Web/aether-people#552)
+            $this->app->make(LensPreviewTargets::class)->register();
         });
 
         // Scope `people` editing to the editor's organizations; not part of the provider layer, so no flag turns it off

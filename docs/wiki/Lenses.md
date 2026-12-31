@@ -63,6 +63,16 @@ In the Control Panel, the **Public pages** field in the sidebar of a people entr
 
 The `people_lens_url` tag builds the URL for a lens on the current site. See [Tags and modifiers](Tags-and-modifiers.md#people_lens_url).
 
+## Previewing a lens
+
+Live Preview on a people entry lists one target per lens, after the **Entry** target and named by the lens's `label` (see [Adding or changing a lens](#adding-or-changing-a-lens)). A lens another add-on registers appears with no other change, and a lens active on no site has no target. Each target opens the lens page on a site where the lens is active, as a full address, because the entry itself belongs to the canonical site. A lens on one site opens there. A lens on many sites, such as the academic and institutional lenses, opens on the first site whose gate admits the person, which is the department site that lists them, and on the first site when none does.
+
+The page shows the unsaved values, including values computed from other fields. A person who has no public page through the lens is still shown, with a banner at the top that says why: **Unpublished**, **Editors Only**, **Password protected**, **Public visibility is** followed by the level, or **Not eligible** when the lens's gate refuses. Statamic lists targets per collection, so an editor can choose a lens the person has no page for, and the banner explains it. The banner appears only for a request that carries a valid preview token for that person. The same address without one, or with a token for another entry, answers as it does for the public: 404 for a person without the page.
+
+A preview is never written to the page cache, because Statamic does not cache a request that carries a token. The preview frame can be on another host than the Control Panel, as the lens sites are. It then relies on the token being shared through the cache store, as for any Live Preview, and Statamic lets those sites frame it.
+
+The address of each target is a value computed on the entry, `lens_preview_url_<handle>`, so it shows in the entry's values wherever those are listed. It is read only when the target list is built.
+
 ## Downloading a contact card
 
 Choose **Download contact card** on a public People profile to save a `.vcf` file. The download URL is `/people/contact-cards/{entry-id}.vcf`. It uses the permanent entry ID, so it stays the same when the person's name or profile URL changes.

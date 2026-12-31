@@ -24,6 +24,7 @@ final readonly class PersonPublicPages
     public function __construct(
         private PeopleLensRegistry $registry,
         private PublicPageAvailability $availability,
+        private LensSites $lensSites,
     ) {}
 
     /**
@@ -38,7 +39,7 @@ final readonly class PersonPublicPages
         $rows = [$this->profileRow($person, $unavailable)];
 
         foreach ($this->registry->all() as $descriptor) {
-            $sites = $this->activeSites($descriptor);
+            $sites = $this->lensSites->active($descriptor);
 
             // A lens that is active on no site has no page to describe
             if ($sites === []) {
@@ -87,19 +88,13 @@ final readonly class PersonPublicPages
         $links = [];
 
         foreach ($sites as $site) {
-            $base = $site->absoluteUrl();
+            $url = $this->lensSites->address($descriptor, $site, $slug);
 
-            // Statamic's accessors are untyped: a person with no slug or a site with no address has no page
-            if (! \is_string($slug) || ! \is_string($base) || ! $this->availability->passesGate($descriptor, $person, $site)) {
+            if ($url === null || ! $this->availability->passesGate($descriptor, $person, $site)) {
                 continue;
             }
 
-            $path = \str_replace('{slug}', \rawurlencode($slug), $descriptor->route);
-
-            $links[] = [
-                'site' => $this->siteName($site),
-                'url' => \rtrim($base, '/').'/'.\ltrim($path, '/'),
-            ];
+            $links[] = ['site' => $this->siteName($site), 'url' => $url];
         }
 
         return $this->row(
@@ -108,28 +103,6 @@ final readonly class PersonPublicPages
             $links,
             $links === [] ? (string) __('Not eligible') : null,
         );
-    }
-
-    /**
-     * The sites a lens is active on, in the order the sites are defined.
-     *
-     * @return list<Site>
-     */
-    private function activeSites(LensDescriptor $descriptor): array
-    {
-        $all = SiteFacade::all();
-        $sites = [];
-
-        // A site list that is not iterable has no sites to describe
-        foreach (\is_iterable($all) ? $all : [] as $site) {
-            $handle = $site instanceof Site ? $site->handle() : null;
-
-            if ($site instanceof Site && \is_string($handle) && $descriptor->activeOnSite($handle)) {
-                $sites[] = $site;
-            }
-        }
-
-        return $sites;
     }
 
     /**
