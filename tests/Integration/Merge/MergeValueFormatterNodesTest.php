@@ -226,6 +226,10 @@ it('shows the label of each chosen option and the stored value where there is no
         ->and(mvnFormat('radio', 'de', $rows))->toBe(mvnText('de'))
         ->and(mvnFormat('button_group', 'md', ['options' => ['md', 'mba']]))->toBe(mvnText('md'))
         ->and(mvnFormat('select', 'md', ['options' => 'not a list']))->toBe(mvnText('md'))
+        ->and(mvnFormat('select', 1, ['options' => ['md', 'mba']]))->toBe(mvnText('1'))
+        ->and(mvnFormat('select', 0, ['options' => ['md', 'mba']]))->toBe(mvnText('0'))
+        ->and(mvnFormat('select', 'k', ['options' => [['key' => 'k', 'value' => ['x']]]]))->toBe(mvnText('k'))
+        ->and(mvnFormat('select', 'V', ['options' => [['key' => ['x'], 'value' => 'V']]]))->toBe(mvnText('V'))
         ->and(mvnFormat('select', 'md'))->toBe(mvnText('md'))
         ->and(mvnFormat('select', 1, ['options' => [1 => 'One', 2 => 'Two']]))->toBe(mvnText('One'))
         ->and(mvnFormat('select', 1.5, ['options' => [['key' => 1.5, 'value' => 'One and a half']]]))->toBe(mvnText('One and a half'))
@@ -509,17 +513,19 @@ function mvnGroupConfig(): array
         ['handle' => 'employee_id', 'field' => ['type' => 'text', 'display' => 'Employee ID']],
         ['handle' => 'active', 'field' => ['type' => 'toggle', 'display' => 'Active']],
         ['handle' => 'blank_label', 'field' => ['type' => 'text', 'display' => '']],
+        ['handle' => 'credential', 'field' => ['type' => 'select', 'display' => 'Credential', 'options' => ['md' => 'M.D.']]],
     ]];
 }
 
 it('shows a group by the labels and the types of the fields it holds', function (): void {
-    $raw = ['id' => 'x', 'employee_id' => 'E1', 'active' => true, 'blank_label' => 'v', 'stray_key' => 's', 'nothing' => null, 'also_nothing' => ''];
+    $raw = ['id' => 'x', 'employee_id' => 'E1', 'active' => true, 'credential' => 'md', 'blank_label' => 'v', 'stray_key' => 's', 'nothing' => null, 'also_nothing' => ''];
 
     expect(mvnFormat('group', $raw, mvnGroupConfig()))->toBe([
         'kind' => 'parts',
         'parts' => [
             mvnPart('Employee ID', mvnText('E1')),
             mvnPart('Active', mvnText('Yes')),
+            mvnPart('Credential', mvnText('M.D.')),
             mvnPart('Blank Label', mvnText('v')),
             mvnPart('Stray Key', mvnText('s')),
         ],
