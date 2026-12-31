@@ -72,7 +72,7 @@ The duplicate search and the gender override list each read every person, which 
 
 Detection only suggests; it never changes an entry. Two people join a cluster when they share any of these:
 
-- an identifier: NPI, Epic SER id, Workday universal id or Workday employee id;
+- an identifier: NPI, Epic SER id, or a Workday universal, employee, contingent worker or student id;
 - an email address (trimmed, lowercased);
 - a normalized first and last name;
 - a phone number of at least seven digits, from `telephone` or `telephone_mobile`;
@@ -85,6 +85,12 @@ A cluster needs two or more people and at least one signal shared by two or more
 - **low**: a shared name alone, or a shared slug stem alone.
 
 Clusters sort by confidence, then by size.
+
+**Different identifiers rule a pair out.** Two people who both have a value for the NPI or for one of the four Workday ids, and whose values differ, are different people and are never joined, whatever else they share. Each kind of id is compared only with itself (an employee id is never compared with a contingent worker id), an empty value on either side says nothing, and values that differ only in spaces, case, a number saved as text or leading zeros count as the same. The Epic SER id is never used to rule a pair out.
+
+The rule decides about pairs, not whole groups. When one person matches two others who differ from each other, all three are listed, because either could be the match. "Matched on" and the confidence count only the pairs the rule allows. When two people share one id and differ in another, the pair stays listed with a note such as "Same NPI, but different Workday employee ID", because one of the two ids is wrong or the person has a new one.
+
+A saved scan made before this rule is not shown; the widget says "No scan has run yet" until the next scan.
 
 ## People editing scope
 

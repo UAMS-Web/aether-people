@@ -53,7 +53,12 @@
                                     @endforeach
                                 </ul>
                             </td>
-                            <td><span class="text-gray-600 dark:text-gray-400">{{ $cluster['signals'] }}</span></td>
+                            <td>
+                                <span class="text-gray-600 dark:text-gray-400">{{ $cluster['signals'] }}</span>
+                                @foreach ($cluster['notes'] as $note)
+                                    <p class="mt-1 text-xs text-amber-800 dark:text-amber-200">{{ $note }}</p>
+                                @endforeach
+                            </td>
                             <td>
                                 <a href="{{ $cluster['merge_url'] }}" class="text-blue dark:text-blue-400 hover:underline whitespace-nowrap">
                                     {{ __('Review & merge') }}
