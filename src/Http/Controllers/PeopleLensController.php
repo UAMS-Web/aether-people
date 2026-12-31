@@ -130,10 +130,22 @@ final class PeopleLensController extends Controller
      * The lens is self-canonical (each lens is its own page, never a duplicate of
      * `/people/{slug}`), so the request URL is passed as `permalink` for the
      * `<head>` in place of the person entry's own permalink.
+     *
+     * The person goes on the route as `data`, where Statamic puts the entry of a page it
+     * renders itself and where `uams-web/aether-schema` looks for the entry to describe. This
+     * happens only here, so the page that answers a refused lens never describes the person.
      */
     private function renderLens(LensDescriptor $descriptor, Entry $person, Request $request, ?string $notice = null): Response
     {
         $lensUrl = $request->url();
+
+        // The entry the page shows, for whatever reads it from the route
+        $route = $request->route();
+        // A lens is only found through its route, so there always is one here; the guard narrows the type
+        // @pest-mutate-ignore: InstanceOfToTrue
+        if ($route instanceof Route) {
+            $route->setParameter('data', $person);
+        }
 
         /** @var View $view */
         $view = app(View::class);
@@ -146,6 +158,8 @@ final class PeopleLensController extends Controller
         // the cascade, and the layout head reads that merged cascade, so this wins.
         $view->with([
             'permalink' => $lensUrl,
+            // Which lens is showing, for the template and the layout
+            'people_lens' => $descriptor->handle,
         ]);
 
         $html = $view->render();
