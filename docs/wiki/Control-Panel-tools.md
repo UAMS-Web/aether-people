@@ -53,11 +53,20 @@ An action on one person, titled "Ask for missing information", emails them a lin
 
 | Widget | Needs | Config | Shows |
 | --- | --- | --- | --- |
-| `DuplicatePeople`, titled "Potential Duplicate People" | `merge people entries` | `title`, `cache_ttl` (default 300 seconds), `limit` (default 25) | Clusters of people who may be duplicates, each with a confidence and a link into the merge screen. |
+| `DuplicatePeople`, titled "Potential Duplicate People" | `merge people entries` | `title`, `limit` (default 25) | Clusters of people who may be duplicates, each with a confidence and a link into the merge screen. |
 | `WorkdayGenderOverrides`, titled "Gender Overrides to Review" | `edit people entries` | `title`, `limit` (default 25) | People whose gender was changed by an editor after Workday supplied another value. |
 | `FieldOfStudyReviews`, titled "Free-Text Fields of Study to Review" | a super admin user | `title` | The number of unreviewed free-text fields of study out of all uses, with a link to the review page. |
 
 A scoped editor sees only clusters whose members are all in their editable set, and only their own people in the gender list.
+
+### When the lists are made
+
+The duplicate search and the gender override list each read every person, which takes longer than a page may on a site with thousands of people. So neither widget searches while the dashboard loads. The `people:scan-dashboard-lists` command makes both lists and saves them with the time they were made, and the two widgets show the saved result and say how long ago it was made. Before the first scan they say "No scan has run yet."
+
+- **Schedule.** The add-on runs the command hourly through Laravel's scheduler, which the host's cron must call each minute, and does not start a second run while one is going.
+- **By hand.** Run `php artisan people:scan-dashboard-lists` to refresh both lists at once, for instance right after an import.
+- **Settings.** In `config/aether-people.php`, `dashboard_scans.schedule` set to `false` stops the schedule, and `dashboard_scans.cron` takes another cron expression.
+- **Between scans.** A widget reads each listed person again when it renders, so a person confirmed, changed, merged or deleted since the scan leaves the list at once. A person who becomes a duplicate or gets flagged appears at the next scan.
 
 ### How duplicates are detected
 

@@ -23,6 +23,7 @@ use Statamic\Facades\Role;
 use Statamic\Facades\User;
 use Statamic\Facades\UserGroup;
 use UAMSWeb\Aether\People\Actions\MergePeople;
+use UAMSWeb\Aether\People\Dashboard\DashboardScans;
 use UAMSWeb\Aether\People\Http\Controllers\MergeController;
 use UAMSWeb\Aether\People\Merge\PeopleMergeService;
 use UAMSWeb\Aether\People\Widgets\DuplicatePeople;
@@ -144,6 +145,8 @@ function scopedMergeRoute(string $name, array $parameters = []): string
  */
 function scopedMergeWidgetClusters(): array
 {
+    app(DashboardScans::class)->scanDuplicates();
+
     $view = (new DuplicatePeople)->html();
     Assert::assertInstanceOf(View::class, $view);
 
@@ -417,4 +420,19 @@ it('offers the merge action to a scoped user only on entries in scope', function
     expect($action->authorize($editor, $uhura))->toBeTrue()
         ->and($action->authorize($editor, $chekov))->toBeFalse()
         ->and($action->authorize($administrator, $chekov))->toBeTrue();
+});
+
+it('hides a cluster from a scoped user when a later member is out of scope, though earlier ones are in scope', function (): void {
+    scopedMergePerson('zulu-one', ['service_line' => [SCOPED_MERGE_ORG_IN], 'npi' => '1000000009']);
+    scopedMergePerson('zulu-two', ['service_line' => [SCOPED_MERGE_ORG_IN], 'npi' => '1000000009']);
+    scopedMergePerson('zulu-three', ['service_line' => [SCOPED_MERGE_ORG_OUT], 'npi' => '1000000009']);
+
+    test()->actingAs(scopedMergeAdministrator());
+    $administratorClusters = scopedMergeWidgetClusters();
+
+    test()->actingAs(scopedMergeEditor());
+    $scopedClusters = scopedMergeWidgetClusters();
+
+    expect($administratorClusters)->toContain(['zulu-one', 'zulu-three', 'zulu-two'])
+        ->and($scopedClusters)->toBe([['nyota', 'uhura']]);
 });
