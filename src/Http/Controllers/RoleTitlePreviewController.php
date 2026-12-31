@@ -6,7 +6,6 @@ namespace UAMSWeb\Aether\People\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Statamic\Fields\Field;
 use Statamic\Http\Controllers\CP\CpController;
 use UAMSWeb\Aether\People\Fieldtypes\RoleTitle;
 
@@ -28,7 +27,6 @@ class RoleTitlePreviewController extends CpController
         $validated = $request->validate(['value' => ['required', 'array']]);
 
         $fieldtype = new RoleTitle;
-        $fieldtype->setField(new Field('title', ['type' => 'role_title']));
 
         $title = $fieldtype->preProcess($validated['value'])['value'];
 

@@ -13,7 +13,7 @@ use UAMSWeb\Aether\People\Http\Controllers\RoleTitlePreviewController;
 use UAMSWeb\Aether\People\Support\RoleTitlePreviewRegistrar;
 use UAMSWeb\Aether\People\Support\RoleTitleValue;
 
-covers(RoleTitlePreviewController::class, RoleTitlePreviewRegistrar::class);
+covers(RoleTitlePreviewController::class, RoleTitlePreviewRegistrar::class, RoleTitle::class);
 
 /**
  * The title a collapsed Role/Title set shows in the entry editor (UAMS-Web/aether-people#550): the endpoint
