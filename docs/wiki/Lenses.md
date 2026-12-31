@@ -39,6 +39,11 @@ A template of the host's or another add-on's that prints `email` itself must che
 
 On success the page is rendered with the lens template inside the site layout, and its `permalink` is the lens URL, so each lens URL is its own canonical URL.
 
+Two more things are set while the page renders:
+
+- The person is the route's `data` parameter, as the entry of any other page is. `uams-web/aether-schema` reads it, so a lens page carries the person's structured data. A lens that is refused sets nothing, so the page that answers instead does not describe the person.
+- `people_lens` holds the handle of the lens, such as `academic`, for the template and the layout. It is empty on every other page.
+
 ## The lenses
 
 | Handle | Route | Template | Active on | Gate |
