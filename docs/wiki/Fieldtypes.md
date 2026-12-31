@@ -81,6 +81,8 @@ Validation refuses:
 
 The fieldtype cannot be rendered on a public form.
 
+**Collapsed sets show the title.** A collapsed set in the `job_title` replicator reads as the title that visitors see (for example `vice chancellor for human resources`), followed by the department where the set has one. The words are composed on the server by the same code that composes the saved title, so the two cannot differ. After the editor changes a choice, the preview follows within a moment, before the entry is saved. A free-text title shows as typed, markup included as plain text, and an empty title shows nothing.
+
 ## isco_08
 
 Selects an International Standard Classification of Occupations (ISCO-08) code through four tiers: major group, sub-major group, minor group and unit group. The stored value keeps the chosen tiers and a derived `value`; any `value` sent by the browser is ignored. With nothing selected the field stores an empty array. A required field fails with "Select a major group." and a value that is not an array fails with "The ISCO-08 field must be an object." The occupation lists come from the `uams-web/aether-enums` package.

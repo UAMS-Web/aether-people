@@ -51,6 +51,7 @@ use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
+use UAMSWeb\Aether\People\Support\RoleTitlePreviewRegistrar;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Support\UnboundPublishingReadiness;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
@@ -270,6 +271,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Serve the free-text field of study review page and its endpoint; the widget that links to it is found by Statamic
         $this->app->make(FieldOfStudyReviewRegistrar::class)->register();
+
+        // Compose the title a collapsed Role/Title set shows in the entry editor (UAMS-Web/aether-people#550)
+        $this->app->make(RoleTitlePreviewRegistrar::class)->register();
 
         // Drop the requests sent to a person once their entry is deleted (UAMS-Web/aether-people#486)
         Event::listen(EntryDeleted::class, ForgetInformationRequests::class);

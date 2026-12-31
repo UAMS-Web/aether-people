@@ -15,6 +15,7 @@ use UAMSWeb\Aether\People\Rules\RoleTitlePerConfigurationOptionRule;
 use UAMSWeb\Aether\People\Rules\RoleTitleScopeJoinerRule;
 use UAMSWeb\Aether\People\Rules\RoleTitleScopeUnitRule;
 use UAMSWeb\Aether\People\Support\RoleTitleDefinition;
+use UAMSWeb\Aether\People\Support\RoleTitlePreviewRegistrar;
 use UAMSWeb\Aether\People\Support\RoleTitleSchemaOutputComputer;
 use UAMSWeb\Aether\People\Support\RoleTitleScopeUnit;
 use UAMSWeb\Aether\People\Support\RoleTitleUnstructuredCpBridge;
@@ -760,6 +761,8 @@ class RoleTitle extends Fieldtype
                 $config
             ),
             'border' => (bool) ($config['border'] ?? true),
+            // Where the collapsed set asks for its title as the editor changes the value (UAMS-Web/aether-people#550)
+            'preview_url' => RoleTitlePreviewRegistrar::url(),
             // The scope's unit picker: stock relationship config, plus meta
             // carrying the linked item so the CP shows it without a fetch (UAMS-Web/uams-statamic-archive#2146)
             'scope_unit_field_config' => RoleTitleScopeUnit::fieldConfig() + [
