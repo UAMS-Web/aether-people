@@ -89,10 +89,29 @@ it('says a middle name that does not fit the other differs', function (string $l
     'one empty' => ['Danielle', '', false],
     'the other empty' => ['', 'Danielle', false],
     'both empty' => ['', '', false],
+    'an initial and a name it does not start' => ['C.', 'Hartley', true],
+    'M and Beth' => ['M', 'Beth', true],
+    'two initials with a period and without' => ['E.', 'N', true],
+    'a name and a two-word name' => ['Robert', 'Vincent Cunningham', true],
+    'an initial with a nickname and another initial' => ['E. "Chuck"', 'W.', true],
+    'an initial with a nickname and the same initial' => ['E. "Chuck"', 'E.', false],
+    'an initial with a nickname in curled quotes and the name' => ["E. \u{201C}Chuck\u{201D}", 'Edward', false],
+    'no middle name and a name' => ['', 'Nicole', false],
+    'D. and Danielle' => ['D.', 'Danielle', false],
 ]);
+
+it('reads a middle name that is only a nickname as empty', function (): void {
+    expect(nameParts('"Chuck"')['middle'])->toBe('')
+        ->and(nameParts('E. "Chuck"')['middle'])->toBe('e');
+});
 
 it('names both differences', function (): void {
     expect(PeopleNameComparison::differences(nameParts('Danielle', 'III'), nameParts('Edward', 'IV')))->toBe(['suffix', 'middle name']);
+});
+
+it('compares a first name that is an initial two people share, by their middle names', function (): void {
+    expect(PeopleNameComparison::differences(nameParts('Lawson', first: 'G.', last: 'Smith'), nameParts('Richard', first: 'G.', last: 'Smith')))->toBe(['middle name'])
+        ->and(PeopleNameComparison::differences(nameParts('Lawson', first: 'G.', last: 'Smith'), nameParts('L', first: 'G', last: 'Smith')))->toBe([]);
 });
 
 it('compares only people with the same first and last name', function (): void {

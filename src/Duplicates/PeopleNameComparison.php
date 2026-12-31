@@ -13,7 +13,8 @@ use Illuminate\Support\Arr;
  * A pair differs in the suffix when both have one and the two differ, and in the middle name when both have one and the
  * two do not fit each other. An empty suffix or middle name on either side says nothing. An initial fits a middle name
  * that starts with it, so `D`, `D.` and `Danielle` fit one another, while `D` and `E`, or `D` and `Edward`, do not. Case,
- * periods and extra spaces make no difference, so `Jr` and `Jr.` are one suffix. The suffix is the generational one
+ * periods and extra spaces make no difference, so `Jr` and `Jr.` are one suffix, and a nickname in quotes inside the
+ * middle name is left out of the comparison. The suffix is the generational one
  * (Jr., III, IV), never a degree or credential, which the person's name keeps in another field.
  */
 final class PeopleNameComparison
@@ -35,7 +36,7 @@ final class PeopleNameComparison
         return [
             'first' => $first,
             'last' => $last,
-            'middle' => self::normalize(Arr::get(self::asArray($personName), 'middle_name.text')),
+            'middle' => self::normalize(self::withoutNickname(Arr::get(self::asArray($personName), 'middle_name.text'))),
             'suffix' => self::normalize(Arr::get(self::asArray($personName), 'generational_suffix')),
         ];
     }
@@ -84,6 +85,14 @@ final class PeopleNameComparison
         }
 
         return $left === $right;
+    }
+
+    /**
+     * A middle name without a nickname in quotes, so `E. "Chuck"` is read as `E.`.
+     */
+    private static function withoutNickname(mixed $value): mixed
+    {
+        return \is_string($value) ? preg_replace('/["\x{201C}\x{201D}][^"\x{201C}\x{201D}]*["\x{201C}\x{201D}]/u', ' ', $value) : $value;
     }
 
     /**
