@@ -29,6 +29,8 @@ On a field that conflicts, the parts or items that set a value apart carry the w
 
 Fields that are empty for every entry are hidden. The Show empty fields switch above the table shows them and says how many there are. A field where any entry has a value always shows, `false` and `0` included. Hiding a row changes nothing about what is sent or merged.
 
+<img src="images/merge-people.jpg" alt="The Merge People screen for two made-up people, with a name, a Role/Title list, a long biography with Show all, and the Conflict and differs markers" width="800">
+
 ## If the merge refuses
 
 The messages are listed under [Merge duplicate people](Control-Panel-tools.md#messages). A user limited by the [people editing scope](Control-Panel-tools.md#people-editing-scope) can merge only people in their organizations, and the merged person must stay linked to one of them.
