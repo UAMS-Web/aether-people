@@ -22,6 +22,8 @@ use Statamic\Facades\UserGroup;
 use Statamic\Facades\YAML;
 use Statamic\Fields\Blueprint as BlueprintItem;
 use Statamic\Fields\Field;
+use Statamic\Stache\Repositories\EntryRepository;
+use UAMSWeb\Aether\People\Dashboard\DashboardScans;
 use UAMSWeb\Aether\People\Support\WorkdayGender;
 use UAMSWeb\Aether\People\Widgets\WorkdayGenderOverrides;
 use UAMSWeb\Aether\People\Workday\MakeWorkdayFieldsReadOnly;
@@ -149,10 +151,15 @@ function workdayGenderFieldConfig(string $id): array
 /**
  * Render the widget and return its view data.
  *
+ * @param  bool  $scan  Whether to run the scan first, as the scheduled command does
  * @return array<string, mixed>
  */
-function workdayGenderWidgetData(): array
+function workdayGenderWidgetData(bool $scan = true): array
 {
+    if ($scan) {
+        app(DashboardScans::class)->scanGenderOverrides();
+    }
+
     $view = (new WorkdayGenderOverrides)->html();
     Assert::assertInstanceOf(View::class, $view);
 
@@ -167,9 +174,9 @@ function workdayGenderWidgetData(): array
  *
  * @return list<string>
  */
-function workdayGenderWidgetIds(): array
+function workdayGenderWidgetIds(bool $scan = true): array
 {
-    $rows = workdayGenderWidgetData()['rows'];
+    $rows = workdayGenderWidgetData($scan)['rows'];
     Assert::assertIsArray($rows);
 
     return array_values(array_map(static function (mixed $row): string {
@@ -590,6 +597,8 @@ it('caps the widget at its configured limit', function (): void {
 
     test()->actingAs(workdayGenderAdministrator());
 
+    app(DashboardScans::class)->scanGenderOverrides();
+
     $widget = new WorkdayGenderOverrides;
     $widget->setConfig(['limit' => 1]);
 
@@ -604,6 +613,8 @@ it('reads a limit given as a string, and falls back to the default for one below
     workdayGenderPerson('leonard', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
 
     test()->actingAs(workdayGenderAdministrator());
+
+    app(DashboardScans::class)->scanGenderOverrides();
 
     $widget = new WorkdayGenderOverrides;
     $widget->setConfig(['limit' => $limit, 'title' => 'Overrides']);
@@ -647,6 +658,99 @@ it('titles a row by its slug when the entry has no title, and shows a cleared ge
     'no title' => [null],
     'empty title' => [''],
 ]);
+
+it('says no scan has run before the first one', function (): void {
+    workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
+
+    test()->actingAs(workdayGenderAdministrator());
+
+    $view = (new WorkdayGenderOverrides)->html();
+    Assert::assertInstanceOf(View::class, $view);
+
+    expect($view->getData()['scanned_at'])->toBeNull()
+        ->and($view->getData()['rows'])->toBe([])
+        ->and((string) $view->render())->toContain('No scan has run yet.')
+        ->and((string) $view->render())->not->toContain('No gender overrides to review.');
+});
+
+it('shows the saved result until the next scan', function (): void {
+    workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
+
+    test()->actingAs(workdayGenderAdministrator());
+
+    expect(workdayGenderWidgetIds())->toBe(['nyota']);
+
+    // A second person is flagged after the scan.
+    workdayGenderPerson('leonard', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
+
+    expect(workdayGenderWidgetIds(scan: false))->toBe(['nyota'])
+        ->and(workdayGenderWidgetIds())->toBe(['leonard', 'nyota']);
+});
+
+it('shows when the scan was made', function (): void {
+    workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
+
+    test()->actingAs(workdayGenderAdministrator());
+
+    $this->travelTo(now()->setDate(2026, 12, 30)->setTime(12, 0));
+    app(DashboardScans::class)->scanGenderOverrides();
+    $this->travel(2)->days();
+
+    $view = (new WorkdayGenderOverrides)->html();
+    Assert::assertInstanceOf(View::class, $view);
+
+    expect($view->getData()['scanned_at'])->toBe(now()->subDays(2)->toIso8601String())
+        ->and((string) $view->render())->toContain('2 days ago');
+});
+
+it('never queries the people collection while it renders', function (): void {
+    workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
+
+    test()->actingAs(workdayGenderAdministrator());
+    app(DashboardScans::class)->scanGenderOverrides();
+
+    // The facade passes calls through, except that a query, which is what a scan makes, throws.
+    /** @var EntryRepository $real */
+    $real = Entry::getFacadeRoot();
+    $facade = Mockery::mock($real);
+    $facade->shouldReceive('find')->andReturnUsing(fn (string $id): ?Statamic\Contracts\Entries\Entry => $real->find($id));
+    $facade->shouldReceive('query')->andThrow(new RuntimeException('people were queried'));
+    Entry::swap($facade);
+
+    // The control: a query does throw here.
+    expect(fn () => Entry::query())->toThrow(RuntimeException::class, 'people were queried');
+
+    expect(workdayGenderWidgetIds(scan: false))->toBe(['nyota']);
+});
+
+it('drops a person confirmed, changed or deleted since the scan, without a new scan', function (): void {
+    workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
+    workdayGenderPerson('leonard', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
+    workdayGenderPerson('hikaru', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
+
+    test()->actingAs(workdayGenderEditor());
+    app(DashboardScans::class)->scanGenderOverrides();
+
+    expect(workdayGenderWidgetIds(scan: false))->toBe(['hikaru', 'leonard', 'nyota']);
+
+    test()->post(workdayGenderActionUrl('confirm', 'nyota'))->assertRedirect();
+    workdayGenderFind('leonard')->delete();
+
+    expect(workdayGenderWidgetIds(scan: false))->toBe(['hikaru']);
+});
+
+it('keeps listing the people still flagged when an earlier one was confirmed since the scan', function (): void {
+    workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);
+    workdayGenderPerson('leonard', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
+    workdayGenderPerson('hikaru', ['gender' => 'Other', 'workday_gender' => 'Male', 'workday_gender_review' => true]);
+
+    test()->actingAs(workdayGenderEditor());
+    app(DashboardScans::class)->scanGenderOverrides();
+
+    test()->post(workdayGenderActionUrl('confirm', 'hikaru'))->assertRedirect();
+
+    expect(workdayGenderWidgetIds(scan: false))->toBe(['leonard', 'nyota']);
+});
 
 it('hides the widget from a user who cannot edit people', function (): void {
     workdayGenderPerson('nyota', ['gender' => 'Other', 'workday_gender' => 'Female', 'workday_gender_review' => true]);

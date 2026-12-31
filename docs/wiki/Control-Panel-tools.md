@@ -53,17 +53,26 @@ An action on one person, titled "Ask for missing information", emails them a lin
 
 | Widget | Needs | Config | Shows |
 | --- | --- | --- | --- |
-| `DuplicatePeople`, titled "Potential Duplicate People" | `merge people entries` | `title`, `cache_ttl` (default 300 seconds), `limit` (default 25) | Clusters of people who may be duplicates, each with a confidence and a link into the merge screen. |
+| `DuplicatePeople`, titled "Potential Duplicate People" | `merge people entries` | `title`, `limit` (default 25) | Clusters of people who may be duplicates, each with a confidence and a link into the merge screen. |
 | `WorkdayGenderOverrides`, titled "Gender Overrides to Review" | `edit people entries` | `title`, `limit` (default 25) | People whose gender was changed by an editor after Workday supplied another value. |
 | `FieldOfStudyReviews`, titled "Free-Text Fields of Study to Review" | a super admin user | `title` | The number of unreviewed free-text fields of study out of all uses, with a link to the review page. |
 
 A scoped editor sees only clusters whose members are all in their editable set, and only their own people in the gender list.
 
+### When the lists are made
+
+The duplicate search and the gender override list each read every person, which takes longer than a page may on a site with thousands of people. So neither widget searches while the dashboard loads. The `people:scan-dashboard-lists` command makes both lists and saves them with the time they were made, and the two widgets show the saved result and say how long ago it was made. Before the first scan they say "No scan has run yet."
+
+- **Schedule.** The add-on runs the command hourly through Laravel's scheduler, which the host's cron must call each minute, and does not start a second run while one is going.
+- **By hand.** Run `php artisan people:scan-dashboard-lists` to refresh both lists at once, for instance right after an import.
+- **Settings.** In `config/aether-people.php`, `dashboard_scans.schedule` set to `false` stops the schedule, and `dashboard_scans.cron` takes another cron expression.
+- **Between scans.** A widget reads each listed person again when it renders, so a person confirmed, changed, merged or deleted since the scan leaves the list at once. A person who becomes a duplicate or gets flagged appears at the next scan.
+
 ### How duplicates are detected
 
 Detection only suggests; it never changes an entry. Two people join a cluster when they share any of these:
 
-- an identifier: NPI, Epic SER id, Workday universal id or Workday employee id;
+- an identifier: NPI, Epic SER id, or a Workday universal, employee, contingent worker or student id;
 - an email address (trimmed, lowercased);
 - a normalized first and last name;
 - a phone number of at least seven digits, from `telephone` or `telephone_mobile`;
@@ -76,6 +85,30 @@ A cluster needs two or more people and at least one signal shared by two or more
 - **low**: a shared name alone, or a shared slug stem alone.
 
 Clusters sort by confidence, then by size.
+
+**Different identifiers rule a pair out.** Two people who both have a value for the NPI or for one of the four Workday ids, and whose values differ, are different people and are never joined, whatever else they share. Each kind of id is compared only with itself (an employee id is never compared with a contingent worker id), an empty value on either side says nothing, and values that differ only in spaces, case, a number saved as text or leading zeros count as the same. The Epic SER id is never used to rule a pair out.
+
+The rule decides about pairs, not whole groups. When one person matches two others who differ from each other, all three are listed, because either could be the match. "Matched on" and the confidence count only the pairs the rule allows. When two people share one id and differ in another, the pair stays listed with a note such as "Same NPI, but different Workday employee ID", because one of the two ids is wrong or the person has a new one.
+
+A saved scan made before this rule is not shown; the widget says "No scan has run yet" until the next scan.
+
+### Marking people as not duplicates
+
+Some people look alike and are different people. Mark them, and the list stops offering them.
+
+- **On the widget**, choose **Not duplicates** on a row. A confirmation names the people. Every pair in the row is marked.
+- **On the merge screen**, tick the pairs under **Not duplicates** and choose **Mark as not duplicates**. A group of three or more can have some pairs marked and others left.
+- **Many at once**, with a file of entry ids, one group per line (ids separated by commas or spaces; blank lines and lines starting with `#` are skipped): `php artisan people:mark-not-duplicates groups.txt`. Add `--dry-run` to see how many pairs would be marked, and `--by=<user id or email>` to record who marked them. An id that is not a person is reported and skipped, the rest of its group is still marked, and the command exits with a failure. A pair marked already is left alone.
+
+<img src="images/merge-people-not-duplicates.jpg" alt="The Not duplicates panel on the Merge People screen, with a ticked pair and the Mark as not duplicates button" width="800">
+
+A mark changes no content: nothing is merged, retired or edited, and the people stay as they were. The mark names the other person, who marked it and when, and is kept in the data of the person whose entry id sorts first. A save from the Control Panel keeps it. Marking needs the same permission as a merge, and a user limited by the people editing scope can mark only pairs whose two people are both in their scope.
+
+**A marked pair comes back only for a new reason.** When the two come to share an identifier they did not share when marked (for example an NPI added to one of them), the pair is listed again with a note such as "Marked as not duplicates before, but now share the NPI". A pair that already shared an identifier when it was marked stays out.
+
+<img src="images/not-duplicates-list.jpg" alt="The list of marked pairs, with who marked each, when, and the Put back and Review and merge actions" width="800">
+
+**Undo.** **Pairs marked as not duplicates**, under the widget, lists every marked pair with who marked it and when. **Put back** removes a mark, and the pair may be listed again at the next scan. A person who is deleted loses their marks, and when a merge retires a person, their marks move to the person who survives.
 
 ## People editing scope
 

@@ -9,6 +9,7 @@ import PersonNameFieldtype from './components/fieldtypes/PersonNameFieldtype.vue
 import TextPhoneticPairFieldtype from './components/fieldtypes/TextPhoneticPairFieldtype.vue'
 import FieldOfStudyReviews from './pages/People/FieldOfStudyReviews.vue'
 import PeopleMerge from './pages/People/Merge.vue'
+import PeopleNotDuplicates from './pages/People/NotDuplicates.vue'
 
 Statamic.booting(() => {
     // A fieldtype's component registers as `<handle>-fieldtype`
@@ -23,6 +24,9 @@ Statamic.booting(() => {
 
     // The people merge reconciliation screen, rendered by `MergeController::show()`
     Statamic.$inertia.register('aether-people::PeopleMerge', PeopleMerge)
+
+    // The pairs marked as different people, rendered by `NotDuplicatesController::index()`
+    Statamic.$inertia.register('aether-people::PeopleNotDuplicates', PeopleNotDuplicates)
 
     // The free-text field of study review list, rendered by `FieldOfStudyReviewController::index()`
     Statamic.$inertia.register('aether-people::FieldOfStudyReviews', FieldOfStudyReviews)

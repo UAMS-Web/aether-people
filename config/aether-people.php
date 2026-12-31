@@ -14,7 +14,7 @@ declare(strict_types=1);
 |
 |     php artisan vendor:publish --tag=aether-people-config
 |
-| The add-on has no settings yet; add each one below.
+| Add each setting below.
 |
 | Give every setting a comment saying what it does and which values it takes,
 | and a default that is safe to leave unset.
@@ -23,6 +23,18 @@ declare(strict_types=1);
 
 return [
 
-    // 'some_key' => 'default',
+    /*
+    | The scan behind the two people dashboard widgets (Potential Duplicate People and
+    | Gender Overrides to Review). The widgets show the result the `people:scan-dashboard-lists`
+    | command saved, so a page never reads every person while it loads.
+    |
+    | `schedule`: whether the add-on schedules the command. Set it to false to run the command
+    |   yourself, from a scheduler of your own or by hand.
+    | `cron`: when the scheduled command runs, as a cron expression. The default is hourly.
+    */
+    'dashboard_scans' => [
+        'schedule' => true,
+        'cron' => '0 * * * *',
+    ],
 
 ];

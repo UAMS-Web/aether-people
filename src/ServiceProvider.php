@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Support\Facades\Event;
@@ -33,6 +34,7 @@ use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\Contracts\PublishingReadiness;
+use UAMSWeb\Aether\People\Duplicates\ForgetNotDuplicateMarks;
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
@@ -272,11 +274,17 @@ class ServiceProvider extends AddonServiceProvider
         // Serve the free-text field of study review page and its endpoint; the widget that links to it is found by Statamic
         $this->app->make(FieldOfStudyReviewRegistrar::class)->register();
 
+        // Scan for the two people dashboard widgets on a schedule, so a page never reads every person (UAMS-Web/aether-people#543)
+        $this->scheduleDashboardScans();
+
         // Compose the title a collapsed Role/Title set shows in the entry editor (UAMS-Web/aether-people#550)
         $this->app->make(RoleTitlePreviewRegistrar::class)->register();
 
         // Drop the requests sent to a person once their entry is deleted (UAMS-Web/aether-people#486)
         Event::listen(EntryDeleted::class, ForgetInformationRequests::class);
+
+        // Drop the not-duplicate marks that name a person once their entry is deleted (UAMS-Web/aether-people#548)
+        Event::listen(EntryDeleted::class, ForgetNotDuplicateMarks::class);
 
         // Label the recognition list series terms; moved in with the `recognition_lists` collection (UAMS-Web/aether-people#183)
         $this->app->make(RecognitionListTaxonomyAugmentedRegistrar::class)->register();
@@ -423,5 +431,24 @@ class ServiceProvider extends AddonServiceProvider
     private static function resolveViewPath(string $path): string
     {
         return realpath($path) ?: $path;
+    }
+
+    /**
+     * Schedule the `people:scan-dashboard-lists` command, unless the `dashboard_scans.schedule` setting is off.
+     */
+    private function scheduleDashboardScans(): void
+    {
+        // The setting is read when the scheduler is built, so a host's config is in place by then
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            if (config('aether-people.dashboard_scans.schedule', true) !== true) {
+                return;
+            }
+
+            $cron = config('aether-people.dashboard_scans.cron', '0 * * * *');
+
+            $schedule->command('people:scan-dashboard-lists')
+                ->cron(\is_string($cron) && $cron !== '' ? $cron : '0 * * * *')
+                ->withoutOverlapping();
+        });
     }
 }
