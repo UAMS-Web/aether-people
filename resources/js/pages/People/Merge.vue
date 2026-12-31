@@ -1,7 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, ref, watch } from 'vue';
 import { Head, router } from '@statamic/cms/inertia';
-import { Header, Panel, PanelHeader, Heading, Card, Description, Badge, Button } from '@statamic/cms/ui';
+import { Header, Panel, PanelHeader, Heading, Card, Description, Badge, Button, Switch, Label } from '@statamic/cms/ui';
 import { latestOnly, selectionsForSurvivor } from './mergeSelections.js';
 import { differences, emptyCount, visibleFields } from './mergeValues.js';
 import MergeValue from './MergeValue.vue';
@@ -188,10 +188,10 @@ async function commit() {
             <Panel class="mb-6">
                 <PanelHeader class="flex items-center justify-between">
                     <Heading>{{ __('Fields') }}</Heading>
-                    <label v-if="hiddenEmptyCount" class="flex items-center gap-2 text-sm cursor-pointer">
-                        <input v-model="showEmpty" type="checkbox" />
-                        <span>{{ __('Show empty fields') }} ({{ hiddenEmptyCount }})</span>
-                    </label>
+                    <div v-if="hiddenEmptyCount" class="flex items-center gap-2">
+                        <Label for="merge-show-empty">{{ __('Show empty fields') }} ({{ hiddenEmptyCount }})</Label>
+                        <Switch id="merge-show-empty" v-model="showEmpty" />
+                    </div>
                 </PanelHeader>
                 <Card class="overflow-x-auto">
                     <table class="w-full text-sm table-fixed">

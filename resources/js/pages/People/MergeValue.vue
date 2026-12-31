@@ -1,5 +1,6 @@
 <script setup>
 import { computed, getCurrentInstance, ref } from 'vue';
+import { Badge, Button } from '@statamic/cms/ui';
 import { isLong, plainOf, shorten } from './mergeValues.js';
 
 /**
@@ -29,27 +30,28 @@ const shown = computed(() => (props.node.kind === 'text' && long.value && !open.
 
     <span v-else-if="node.kind === 'text'" class="break-words whitespace-pre-line">
         {{ shown }}
-        <button
+        <Button
             v-if="long"
-            type="button"
-            class="ml-1 underline text-xs"
+            variant="ghost"
+            size="xs"
+            class="ml-1"
             :aria-expanded="open ? 'true' : 'false'"
             @click.prevent.stop="open = !open"
         >
             {{ open ? __('Show less') : __('Show all') }}<span class="sr-only"> {{ label }}</span>
-        </button>
+        </Button>
     </span>
 
     <span v-else-if="node.kind === 'missing'" class="break-words">
         <code>{{ node.id }}</code>
-        <span class="text-xs italic"> ({{ __(node.note) }})</span>
+        <Badge size="sm" :text="__(node.note)" />
     </span>
 
     <span v-else-if="node.kind === 'image'" class="flex items-start gap-2">
         <img v-if="node.url" :src="node.url" :alt="node.file" class="h-12 w-12 object-cover rounded" loading="lazy" />
         <span class="break-words">
             {{ node.file }}
-            <span v-if="!node.found" class="text-xs italic">({{ __('File not found') }})</span>
+            <Badge v-if="!node.found" size="sm" :text="__('File not found')" />
         </span>
     </span>
 
@@ -58,7 +60,7 @@ const shown = computed(() => (props.node.kind === 'text' && long.value && !open.
         <ul class="list-disc ml-4">
             <li v-for="(item, index) in node.items" :key="index" class="break-words">
                 <MergeValue :node="item" :marked="marked" :label="label" />
-                <span v-if="marked.has(`item:${plainOf(item)}`)" class="text-xs font-medium"> ({{ __('not in every entry') }})</span>
+                <Badge v-if="marked.has(`item:${plainOf(item)}`)" size="sm" color="amber" :text="__('not in every entry')" />
             </li>
         </ul>
     </span>
@@ -69,7 +71,7 @@ const shown = computed(() => (props.node.kind === 'text' && long.value && !open.
                 <dt class="inline text-xs text-gray">{{ part.label }}:</dt>
                 <dd class="inline ml-1" :class="marked.has(`part:${part.label}`) ? 'font-semibold underline decoration-dotted' : ''">
                     <MergeValue :node="part.node" :marked="new Set()" :label="`${label} ${part.label}`" />
-                    <span v-if="marked.has(`part:${part.label}`)" class="text-xs font-medium"> ({{ __('differs') }})</span>
+                    <Badge v-if="marked.has(`part:${part.label}`)" size="sm" color="amber" :text="__('differs')" />
                 </dd>
             </div>
         </dl>
