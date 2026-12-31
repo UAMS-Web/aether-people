@@ -581,3 +581,25 @@ it('reads the marks from the entries that hold the key, and loads no other perso
         ->and($pairs[0]['b'])->toBe('p17')
         ->and(mustBe(Collection::class, $returned, 'the entries read')->count())->toBe(1);
 });
+
+it('allows a pair only when their suffixes and middle names do not differ, unless they share an identifier', function (): void {
+    $named = static fn (string $middle, string $suffix): array => ['person_name' => [
+        'first_name' => ['text' => 'Ana'],
+        'middle_name' => ['text' => $middle],
+        'last_name' => ['text' => 'Rivera'],
+        'generational_suffix' => $suffix,
+    ]];
+
+    ndmPerson('a', $named('', 'III'));
+    ndmPerson('b', $named('', 'IV'));
+    ndmPerson('c', $named('', 'III'));
+    ndmPerson('d', [...$named('', 'IV'), 'npi' => '1000000001']);
+    ndmPerson('e', [...$named('', 'III'), 'npi' => '1000000001']);
+
+    $comparison = PeopleIdentifierComparison::forEntries(array_map(ndmEntry(...), ['a', 'b', 'c', 'd', 'e']));
+
+    expect($comparison->allows('a', 'b'))->toBeFalse()
+        ->and($comparison->allows('a', 'c'))->toBeTrue()
+        ->and($comparison->allows('d', 'e'))->toBeTrue()
+        ->and($comparison->noteFor('d', 'e'))->toBe('Same NPI, but different suffix');
+});

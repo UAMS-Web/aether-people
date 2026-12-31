@@ -99,6 +99,10 @@ class PeopleDuplicateDetector
         /** @var array<string, array<string, array<string, string>>> $marks */
         $marks = [];
 
+        // The parts of each name that decide whether two people with the same first and last name differ: id => parts
+        /** @var array<string, array{first: string, last: string, middle: string, suffix: string}|null> $names */
+        $names = [];
+
         // Build the per-entry signals and the shared-value buckets in one pass
         foreach ($this->peopleEntries() as $entry) {
             $id = $entry->id();
@@ -118,6 +122,7 @@ class PeopleDuplicateDetector
             $signals = $this->signalsFor($entry);
             $entrySignals[$id] = $signals;
             $identities[$id] = PeopleIdentifierComparison::identityOf($signals['identifier']);
+            $names[$id] = PeopleNameComparison::partsOf($entry->get('person_name'));
 
             foreach (NotDuplicateMarks::fromData($entry->get(NotDuplicateMarks::KEY)) as $mark) {
                 [$low, $high] = NotDuplicateMarks::ordered($id, $mark['with']);
@@ -141,7 +146,7 @@ class PeopleDuplicateDetector
 
         // Union every pair of entries that share at least one signal value, unless their identifiers show they differ
         $unionFind = new PeopleDuplicateUnionFind(array_keys($entrySignals));
-        $comparison = new PeopleIdentifierComparison($identities, $marks);
+        $comparison = new PeopleIdentifierComparison($identities, $marks, $names);
 
         foreach ($buckets as $ids) {
             // Each pair is decided on its own, so a person who matches two others that differ from each other joins both

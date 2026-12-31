@@ -10,7 +10,8 @@ use Statamic\Entries\Entry;
  * Decides, for two people, whether their identifiers allow them to be listed as duplicates of each other.
  *
  * Two people who both hold a value for the NPI or for one of the Workday IDs, with different values, are different
- * people, however alike their names are. Each kind of identifier is compared only with itself, and an empty value on
+ * people, however alike their names are. So are two people with the same first and last name whose suffixes differ, or
+ * whose middle names do ({@see PeopleNameComparison}). Each kind of identifier is compared only with itself, and an empty value on
  * either side says nothing. When the two also share another identifier, one of the two is wrong or the person has a new
  * ID, so the pair stays listed with a note that names both. The Epic SER ID can show that two people are the same, and is
  * never used to show they are different.
@@ -44,8 +45,10 @@ final class PeopleIdentifierComparison
      * @param  array<string, array<string, string>>  $identities  Entry id => identifier kind => the value as it is compared.
      * @param  array<string, array<string, array<string, string>>>  $marks  Lower entry id => higher entry id => the identifiers
      *                                                                      the two shared when an editor marked them as different people.
+     * @param  array<string, array{first: string, last: string, middle: string, suffix: string}|null>  $names  Entry id => the parts of the
+     *                                                                                                         name that {@see PeopleNameComparison} compares.
      */
-    public function __construct(private readonly array $identities, private readonly array $marks = []) {}
+    public function __construct(private readonly array $identities, private readonly array $marks = [], private readonly array $names = []) {}
 
     /**
      * The comparison for a set of entries, read from their identifiers and their marks.
@@ -56,10 +59,12 @@ final class PeopleIdentifierComparison
     {
         $identities = [];
         $marks = [];
+        $names = [];
 
         foreach ($entries as $entry) {
             $id = NotDuplicateMarks::idOf($entry);
             $identities[$id] = PeopleDuplicateDetector::identitiesOf($entry);
+            $names[$id] = PeopleNameComparison::partsOf($entry->get('person_name'));
 
             foreach (NotDuplicateMarks::fromData($entry->get(NotDuplicateMarks::KEY)) as $mark) {
                 [$low, $high] = NotDuplicateMarks::ordered($id, $mark['with']);
@@ -67,7 +72,7 @@ final class PeopleIdentifierComparison
             }
         }
 
-        return new self($identities, $marks);
+        return new self($identities, $marks, $names);
     }
 
     /**
@@ -177,6 +182,10 @@ final class PeopleIdentifierComparison
                 $differing[] = $label;
             }
         }
+
+        // A suffix or a middle name that differs under the same first and last name counts like a different identifier:
+        // the pair is left out, unless it shares an identifier, when one of the two names is probably wrong.
+        $differing = [...$differing, ...PeopleNameComparison::differences($this->names[$a] ?? null, $this->names[$b] ?? null)];
 
         $disagreement = $differing !== [] && $shared !== []
             ? 'Same '.implode(' and ', $shared).', but different '.implode(' and ', $differing)
