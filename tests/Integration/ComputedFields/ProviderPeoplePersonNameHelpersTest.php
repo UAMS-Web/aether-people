@@ -869,13 +869,14 @@ it('tells rows apart by text and phonetic even when their concatenations match',
 
 it('keeps only the regulatory credentials that name a term, skipping unusable slugs without stopping', function (): void {
     // Every id resolves, so a slug is dropped only by the check on the slug itself
-    $term = ppnTerm('Any', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
-    Term::shouldReceive('find')->andReturn($term);
+    $doctor = ppnTerm('Doctor', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
+    $nurse = ppnTerm('Nurse', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
+    Term::shouldReceive('find')->andReturnUsing(fn (string $id): LocalizedTerm => $id === 'credentials::md' ? $doctor : $nurse);
 
     $names = new ProviderPeoplePersonNameComputedValues;
 
     expect($names->getDisplayNameFullWithClinicalCredentials(ppnEntry(['person_name' => ppnPersonName(), 'credentials' => ['', 'md', 1.5, 'rn']]))['text'])
-        ->toBe('Jane Doe, Any, Any');
+        ->toBe('Jane Doe, Doctor, Nurse');
 });
 
 it('reads no abbreviation phonetics from an empty string, even when every id resolves', function (): void {
