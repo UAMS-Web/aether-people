@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\ComputedFields\ProviderPeople\PersonName;
 
-use ArrayAccess;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Term;
 use Statamic\Taxonomies\LocalizedTerm;
@@ -336,8 +335,8 @@ class PersonNamePrefixAndCredentialComputeds
         /** @var list<string> $credentialTitles */
         $credentialTitles = collect($credentials)
             ->map(fn ($slug) => Term::find('credentials::'.$slug))
-            ->filter()
-            ->map(fn ($term): string => $this->credentialDisplayText($term))
+            ->filter(fn ($term): bool => $term instanceof LocalizedTerm)
+            ->map(fn (LocalizedTerm $term): string => $this->credentialDisplayText($term))
             ->filter(fn (string $text): bool => $text !== '')
             ->unique()
             ->values()
@@ -358,23 +357,21 @@ class PersonNamePrefixAndCredentialComputeds
     /**
      * The text a credential term shows after a name: its abbreviation, else its title.
      *
-     * @param  mixed  $term  A resolved credentials term
-     * @return string The trimmed abbreviation, else the title as stored, else an empty string
+     * @param  LocalizedTerm  $term  A resolved credentials term
+     * @return string The trimmed abbreviation, else the title, else an empty string
      */
     private function credentialDisplayText(
-        mixed $term
+        LocalizedTerm $term
     ): string {
         // Read the abbreviation, which is the text a visitor should see
-        $abbreviation = \is_object($term) && \method_exists($term, 'get')
-            ? $term->get('abbreviation')
-            : null;
+        $abbreviation = $term->get('abbreviation');
 
         if (\is_string($abbreviation) && \trim($abbreviation) !== '') {
             return \trim($abbreviation);
         }
 
         // Fall back to the title, which every term has
-        $title = $term instanceof ArrayAccess ? $term['title'] : null;
+        $title = $term['title'];
 
         return \is_string($title) ? $title : '';
     }

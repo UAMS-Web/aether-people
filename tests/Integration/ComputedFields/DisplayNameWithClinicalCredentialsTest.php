@@ -217,3 +217,13 @@ it('leaves out a credential that has neither an abbreviation nor a title', funct
     expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['nameless', 'md']))['text'])->toBe('Jane Doe, M.D.')
         ->and($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['nameless']))['text'])->toBe('Jane Doe');
 });
+
+it('leaves out a credential whose title is not text', function (): void {
+    $term = Mockery::mock(LocalizedTerm::class);
+    $term->shouldReceive('get')->andReturn(null);
+    $term->shouldReceive('offsetGet')->with('title')->andReturn(null);
+    clinicalNameServeTerms(['odd' => mustBe(TermContract::class, $term, 'the term double'), 'md' => clinicalNameTerm('M.D.', [])]);
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['odd', 'md']))['text'])->toBe('Jane Doe, M.D.');
+});
