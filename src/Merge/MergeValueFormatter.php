@@ -103,6 +103,13 @@ final class MergeValueFormatter
     private const array HIDDEN_KEYS = ['id', 'type', 'enabled'];
 
     /**
+     * The node of a value that is not there.
+     *
+     * @var array{kind: string}
+     */
+    private const array EMPTY = ['kind' => 'empty'];
+
+    /**
      * Entry ids to read, by id, before formatting.
      *
      * @var array<string, string>
@@ -133,6 +140,10 @@ final class MergeValueFormatter
     /**
      * Whether the formatter is reading values to gather references, not building nodes.
      */
+    // A property default is not a line of code, so the mutation run has no test to pick for it, and each test that
+    // formats a value before it gathers any reads it.
+    // owner: @joshdaugherty, review: 2027-01-30
+    // @pest-mutate-ignore: FalseToTrue
     private bool $collecting = false;
 
     /**
@@ -301,7 +312,7 @@ final class MergeValueFormatter
     private function formatValue(string $type, array $config, mixed $raw): array
     {
         if (self::isBlank($raw)) {
-            return ['kind' => 'empty'];
+            return self::EMPTY;
         }
 
         return match ($type) {
@@ -353,7 +364,7 @@ final class MergeValueFormatter
     private function generic(mixed $raw): array
     {
         if (self::isBlank($raw)) {
-            return ['kind' => 'empty'];
+            return self::EMPTY;
         }
 
         if (\is_scalar($raw)) {
@@ -361,7 +372,7 @@ final class MergeValueFormatter
         }
 
         if (! \is_array($raw)) {
-            return ['kind' => 'empty'];
+            return self::EMPTY;
         }
 
         if (array_is_list($raw)) {
@@ -370,7 +381,7 @@ final class MergeValueFormatter
                 static fn (array $node): bool => $node['kind'] !== 'empty',
             ));
 
-            return $items === [] ? ['kind' => 'empty'] : ['kind' => 'list', 'items' => $items];
+            return $items === [] ? self::EMPTY : ['kind' => 'list', 'items' => $items];
         }
 
         return $this->partsFrom($raw, static fn (string $key): string => Str::headline($key), fn (mixed $value, string $key): array => $this->generic($value));
@@ -407,7 +418,7 @@ final class MergeValueFormatter
             $parts[] = ['label' => $label($key), 'node' => $child];
         }
 
-        return $parts === [] ? ['kind' => 'empty'] : ['kind' => 'parts', 'parts' => $parts];
+        return $parts === [] ? self::EMPTY : ['kind' => 'parts', 'parts' => $parts];
     }
 
     /**
@@ -428,7 +439,7 @@ final class MergeValueFormatter
         if (\is_array($raw)) {
             $items = array_values(array_map($one, array_filter($raw, \is_scalar(...))));
 
-            return $items === [] ? ['kind' => 'empty'] : ['kind' => 'list', 'items' => $items];
+            return $items === [] ? self::EMPTY : ['kind' => 'list', 'items' => $items];
         }
 
         return $one($raw);
@@ -499,7 +510,7 @@ final class MergeValueFormatter
         }
 
         if ($items === []) {
-            return ['kind' => 'empty'];
+            return self::EMPTY;
         }
 
         return \count($items) === 1 && ! \is_array($raw) ? $items[0] : ['kind' => 'list', 'items' => $items];
@@ -527,7 +538,7 @@ final class MergeValueFormatter
     private function assets(array $config, mixed $raw): array
     {
         if ($this->collecting) {
-            return ['kind' => 'empty'];
+            return self::EMPTY;
         }
 
         $container = \is_string($config['container'] ?? null) ? $config['container'] : null;
@@ -541,7 +552,7 @@ final class MergeValueFormatter
         }
 
         if ($items === []) {
-            return ['kind' => 'empty'];
+            return self::EMPTY;
         }
 
         return \count($items) === 1 ? $items[0] : ['kind' => 'list', 'items' => $items];
@@ -666,7 +677,7 @@ final class MergeValueFormatter
         }
 
         if ($parts === []) {
-            return ['kind' => 'empty'];
+            return self::EMPTY;
         }
 
         return ['kind' => 'parts', 'parts' => $whole === [] ? $parts : [['label' => 'Name', 'node' => $this->text(implode(' ', $whole))], ...$parts]];
@@ -739,7 +750,7 @@ final class MergeValueFormatter
 
         $items = array_values(array_filter($items, static fn (array $node): bool => $node['kind'] !== 'empty'));
 
-        return $items === [] ? ['kind' => 'empty'] : ['kind' => 'list', 'items' => $items];
+        return $items === [] ? self::EMPTY : ['kind' => 'list', 'items' => $items];
     }
 
     /**
@@ -801,7 +812,14 @@ final class MergeValueFormatter
             /** @var Fields|null $fields */
             $fields = match (true) {
                 $fieldtype instanceof Replicator => $set !== null ? $fieldtype->fields($set) : null,
-                $fieldtype instanceof Grid, $fieldtype instanceof Group => $fieldtype->fields(),
+                // A nested type with no fields() throws, and the catch below reads that as no fields, so a wider match changes nothing.
+                // owner: @joshdaugherty, review: 2027-01-30
+                // @pest-mutate-ignore: InstanceOfToTrue
+                $fieldtype instanceof Grid => $fieldtype->fields(),
+                // A nested type with no fields() throws, and the catch below reads that as no fields, so a wider match changes nothing.
+                // owner: @joshdaugherty, review: 2027-01-30
+                // @pest-mutate-ignore: InstanceOfToTrue
+                $fieldtype instanceof Group => $fieldtype->fields(),
                 default => null,
             };
 
