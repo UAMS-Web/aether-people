@@ -105,14 +105,14 @@ final class MergeValueFormatter
     /**
      * Entry ids to read, by id, before formatting.
      *
-     * @var array<string, true>
+     * @var array<string, string>
      */
     private array $entryIds = [];
 
     /**
      * Term ids to read, by id, before formatting.
      *
-     * @var array<string, true>
+     * @var array<string, string>
      */
     private array $termIds = [];
 
@@ -164,13 +164,12 @@ final class MergeValueFormatter
             $entryQuery->whereIn('id', array_keys($this->entryIds));
 
             foreach (self::collection($entryQuery->get()) as $entry) {
-                $id = $entry instanceof EntryClass ? $entry->id() : null;
+                if ($entry instanceof EntryClass) {
+                    $id = $entry->id();
 
-                if ($entry instanceof EntryClass && \is_string($id)) {
-                    $title = $entry->value('title');
-                    $slug = $entry->slug();
-
-                    $this->entryTitles[$id] = \is_string($title) && $title !== '' ? $title : (\is_string($slug) ? $slug : '');
+                    if (\is_string($id)) {
+                        $this->entryTitles[$id] = self::titleOf($entry->value('title'), $entry->slug());
+                    }
                 }
             }
         }
@@ -181,17 +180,30 @@ final class MergeValueFormatter
             $termQuery->whereIn('id', array_keys($this->termIds));
 
             foreach (self::collection($termQuery->get()) as $term) {
-                $id = $term instanceof LocalizedTerm ? $term->id() : null;
+                if ($term instanceof LocalizedTerm) {
+                    $id = $term->id();
 
-                if ($term instanceof LocalizedTerm && \is_string($id)) {
-                    $title = $term->value('title');
-
-                    $slug = $term->slug();
-
-                    $this->termTitles[$id] = \is_string($title) && $title !== '' ? $title : (\is_string($slug) ? $slug : '');
+                    if (\is_string($id)) {
+                        $this->termTitles[$id] = self::titleOf($term->value('title'), $term->slug());
+                    }
                 }
             }
         }
+    }
+
+    /**
+     * The title to show for an entry or a term: its title, or its slug when it has no title.
+     *
+     * @param  mixed  $title  The stored title
+     * @param  mixed  $slug  The slug
+     */
+    private static function titleOf(mixed $title, mixed $slug): string
+    {
+        if (\is_string($title) && $title !== '') {
+            return $title;
+        }
+
+        return \is_string($slug) ? $slug : '';
     }
 
     /**
@@ -216,6 +228,9 @@ final class MergeValueFormatter
         $config = [];
 
         foreach ($field->config() as $key => $value) {
+            // A number used as a key is turned into a whole number by PHP either way, so the cast changes nothing.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: RemoveStringCast
             $config[(string) $key] = $value;
         }
 
@@ -269,6 +284,9 @@ final class MergeValueFormatter
      */
     public static function knows(string $type): bool
     {
+        // A type is a word, and no two different words compare as equal in a loose search, so the strict flag changes nothing.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: TrueToFalse
         return \in_array($type, [...self::HANDLED_TYPES, ...self::GENERIC_TYPES], true);
     }
 
@@ -282,7 +300,7 @@ final class MergeValueFormatter
      */
     private function formatValue(string $type, array $config, mixed $raw): array
     {
-        if (in_array($raw, [null, '', []], true)) {
+        if (self::isBlank($raw)) {
             return ['kind' => 'empty'];
         }
 
@@ -299,6 +317,16 @@ final class MergeValueFormatter
             'replicator', 'grid', 'group' => $this->nested($type, $config, $raw),
             default => $this->generic($raw),
         };
+    }
+
+    /**
+     * Whether nothing is stored: no value, no text or no items.
+     *
+     * @param  mixed  $raw  The stored value
+     */
+    private static function isBlank(mixed $raw): bool
+    {
+        return \in_array($raw, [null, '', []], true);
     }
 
     /**
@@ -324,6 +352,10 @@ final class MergeValueFormatter
      */
     private function generic(mixed $raw): array
     {
+        if (self::isBlank($raw)) {
+            return ['kind' => 'empty'];
+        }
+
         if (\is_scalar($raw)) {
             return $this->text($raw);
         }
@@ -359,6 +391,9 @@ final class MergeValueFormatter
         foreach ($map as $key => $value) {
             $key = (string) $key;
 
+            // A key is text, and no two different words compare as equal in a loose search, so the strict flag changes nothing.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: TrueToFalse
             if (\in_array($key, self::HIDDEN_KEYS, true)) {
                 continue;
             }
@@ -387,7 +422,7 @@ final class MergeValueFormatter
         $labels = $this->optionLabels($config['options'] ?? []);
 
         $one = fn (mixed $value): array => $this->text(
-            \is_scalar($value) ? ($labels[(string) $value] ?? (\is_bool($value) ? $value : (string) $value)) : '',
+            \is_scalar($value) ? ($labels[(string) $value] ?? $value) : '',
         );
 
         if (\is_array($raw)) {
@@ -403,7 +438,7 @@ final class MergeValueFormatter
      * The label of each option, by its stored key.
      *
      * @param  mixed  $options  The field's `options` setting, a map of key to label or a list of keys or of key and value pairs
-     * @return array<string, string>
+     * @return array<array-key, bool|float|int|string>
      */
     private function optionLabels(mixed $options): array
     {
@@ -419,14 +454,11 @@ final class MergeValueFormatter
                 $optionLabel = $option['value'] ?? $option['label'] ?? null;
 
                 if (\is_scalar($optionKey) && \is_scalar($optionLabel)) {
-                    $labels[(string) $optionKey] = (string) $optionLabel;
+                    $labels[(string) $optionKey] = $optionLabel;
                 }
-
-                continue;
-            }
-
-            if (\is_scalar($option)) {
-                $labels[(string) (\is_int($key) ? $option : $key)] = (string) $option;
+            } elseif (\is_scalar($option) && ! array_is_list($options)) {
+                // A list of keys needs no label, because the stored key reads as it is
+                $labels[$key] = $option;
             }
         }
 
@@ -443,7 +475,7 @@ final class MergeValueFormatter
      */
     private function references(mixed $raw, string $kind, ?string $taxonomy = null): array
     {
-        $ids = array_values(array_filter(\is_array($raw) ? $raw : [$raw], \is_string(...)));
+        $ids = array_filter(\is_array($raw) ? $raw : [$raw], \is_string(...));
         $items = [];
 
         foreach ($ids as $stored) {
@@ -451,9 +483,9 @@ final class MergeValueFormatter
 
             if ($this->collecting) {
                 if ($kind === 'entry') {
-                    $this->entryIds[$id] = true;
+                    $this->entryIds[$id] = $id;
                 } else {
-                    $this->termIds[$id] = true;
+                    $this->termIds[$id] = $id;
                 }
 
                 continue;
@@ -501,7 +533,7 @@ final class MergeValueFormatter
         $container = \is_string($config['container'] ?? null) ? $config['container'] : null;
         $items = [];
 
-        foreach (array_values(array_filter(\is_array($raw) ? $raw : [$raw], \is_string(...))) as $file) {
+        foreach (array_filter(\is_array($raw) ? $raw : [$raw], \is_string(...)) as $file) {
             $asset = $container !== null ? Asset::find($container.'::'.$file) : null;
             $url = $asset instanceof AssetContract && $asset->isImage() ? $asset->url() : null;
 
@@ -653,6 +685,10 @@ final class MergeValueFormatter
         }
 
         $schemaKeys = RoleTitleSchemaOutputComputer::storedOutputSubfieldKeys();
+        // A key and a schema key are compared by their text, and no two different words compare as equal in a loose
+        // search, so neither the cast nor the strict flag changes the result.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveStringCast, TrueToFalse
         $kept = array_filter($raw, static fn (string|int $key): bool => ! \in_array((string) $key, $schemaKeys, true), ARRAY_FILTER_USE_KEY);
 
         return $this->partsFrom(
@@ -743,9 +779,10 @@ final class MergeValueFormatter
     private function fieldtypeFor(string $type, array $config): ?Fieldtype
     {
         try {
+            /** @var Fieldtype $fieldtype */
             $fieldtype = new Field('merge_value', ['type' => $type, ...$config])->fieldtype();
 
-            return $fieldtype instanceof Fieldtype ? $fieldtype : null;
+            return $fieldtype;
         } catch (Throwable) {
             // A type whose nested fields cannot be read is shown by its shape
             return null;
@@ -761,13 +798,14 @@ final class MergeValueFormatter
     private function fieldsOf(?Fieldtype $fieldtype, ?string $set): ?Fields
     {
         try {
+            /** @var Fields|null $fields */
             $fields = match (true) {
                 $fieldtype instanceof Replicator => $set !== null ? $fieldtype->fields($set) : null,
                 $fieldtype instanceof Grid, $fieldtype instanceof Group => $fieldtype->fields(),
                 default => null,
             };
 
-            return $fields instanceof Fields ? $fields : null;
+            return $fields;
         } catch (Throwable) {
             // A set the field no longer defines is shown by its shape
             return null;
