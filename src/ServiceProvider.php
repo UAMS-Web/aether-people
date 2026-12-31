@@ -55,6 +55,7 @@ use UAMSWeb\Aether\People\Support\LensPreviewTargets;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 use UAMSWeb\Aether\People\Support\PublicPagesRegistrar;
+use UAMSWeb\Aether\People\Support\RoleTitlePreviewRegistrar;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Support\UnboundPublishingReadiness;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
@@ -283,6 +284,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Scan for the two people dashboard widgets on a schedule, so a page never reads every person (UAMS-Web/aether-people#543)
         $this->scheduleDashboardScans();
+
+        // Compose the title a collapsed Role/Title set shows in the entry editor (UAMS-Web/aether-people#550)
+        $this->app->make(RoleTitlePreviewRegistrar::class)->register();
 
         // Drop the requests sent to a person once their entry is deleted (UAMS-Web/aether-people#486)
         Event::listen(EntryDeleted::class, ForgetInformationRequests::class);

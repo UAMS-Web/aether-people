@@ -334,6 +334,11 @@ final class NotDuplicateMarks
     /**
      * The people entries that hold at least one mark.
      *
+     * Asks the query for the entries that have the key, so the Stache answers from its index of that key and the rest of
+     * the people are never loaded (UAMS-Web/aether-people#557). The index is built from every entry once, then kept up to
+     * date by each save and read from the Stache cache by the next request, so a page that lists marks costs about what
+     * another Control Panel page does however many people there are.
+     *
      * @return list<Entry>
      */
     private function people(): array
@@ -341,6 +346,7 @@ final class NotDuplicateMarks
         /** @var EntryQueryBuilder $query */
         $query = EntryFacade::query();
         $query->where('collection', PeopleCollection::handle());
+        $query->whereNotNull(self::KEY);
 
         $held = [];
 
