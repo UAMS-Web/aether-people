@@ -10,6 +10,7 @@ use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Site;
 use Statamic\Facades\Stache;
+use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\People\Duplicates\DuplicatePersonCluster;
 use UAMSWeb\Aether\People\Duplicates\ForgetNotDuplicateMarks;
 use UAMSWeb\Aether\People\Duplicates\NotDuplicateMarks;
@@ -563,7 +564,7 @@ it('reads the marks from the entries that hold the key, and loads no other perso
     (new NotDuplicateMarks)->mark('p03', 'p17', null);
 
     // Count the entries the query hands back, which is every person the page would load
-    $real = mustBe(Statamic\Stache\Query\EntryQueryBuilder::class, Entry::query(), 'the entry query');
+    $real = mustBe(EntryQueryBuilder::class, Entry::query(), 'the entry query');
     $returned = null;
     $spy = Mockery::mock($real)->makePartial();
     $spy->shouldReceive('get')->andReturnUsing(function () use ($real, &$returned) {
