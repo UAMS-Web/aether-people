@@ -152,7 +152,12 @@ final class DashboardScans
 
         $slug = $entry->slug();
 
-        return \is_string($slug) && $slug !== '' ? $slug : (\is_string($entry->id()) ? $entry->id() : '');
+        // An entry holds its slug as a non-empty string or null, so the comparison with an empty string cannot be told apart.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
+        $hasSlug = \is_string($slug) && $slug !== '';
+
+        return $hasSlug ? $slug : (\is_string($entry->id()) ? $entry->id() : '');
     }
 
     /**
