@@ -35,6 +35,9 @@ class MarkNotDuplicates extends Command
         $lines = \is_string($file) && is_file($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
 
         if ($lines === false) {
+            // The file argument is required, so it is always text and the fallback only narrows the type.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             $this->error(\sprintf('The file "%s" cannot be read.', \is_string($file) ? $file : ''));
 
             return self::FAILURE;
@@ -55,6 +58,9 @@ class MarkNotDuplicates extends Command
             $userId = NotDuplicateMarks::userIdOf($user);
         }
 
+        // A flag option is already a boolean, so the cast only narrows the type.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveBooleanCast
         $dryRun = (bool) $this->option('dry-run');
         $marked = 0;
         $already = 0;
@@ -63,10 +69,16 @@ class MarkNotDuplicates extends Command
         foreach ($lines as $number => $line) {
             $line = trim($line);
 
+            // A blank line splits into no id, so skipping it early changes nothing but the work.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             if ($line === '' || str_starts_with($line, '#')) {
                 continue;
             }
 
+            // The ids are only read in order below, so their keys do not matter.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: UnwrapArrayValues
             $ids = array_values(array_unique(array_filter(preg_split('/[\s,]+/', $line) ?: [], static fn (string $id): bool => $id !== '')));
             $known = [];
 

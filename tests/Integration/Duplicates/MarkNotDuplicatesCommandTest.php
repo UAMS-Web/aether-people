@@ -150,9 +150,29 @@ it('refuses a user that does not exist, and a file that cannot be read, writing 
         ->expectsOutput('No user has the id or email "nobody@example.test".')
         ->assertFailed();
 
-    mustBe(PendingCommand::class, $this->artisan('people:mark-not-duplicates', ['file' => storage_path('framework/testing/mark-not-duplicates/'.uniqid('', true).'/missing.txt')]), 'the command')
-        ->expectsOutputToContain('cannot be read')
+    $missing = storage_path('framework/testing/mark-not-duplicates/'.uniqid('', true).'/missing.txt');
+
+    mustBe(PendingCommand::class, $this->artisan('people:mark-not-duplicates', ['file' => $missing]), 'the command')
+        ->expectsOutput('The file "'.$missing.'" cannot be read.')
         ->assertFailed();
 
     expect(markCommandPairs())->toBe([]);
+});
+
+it('reads a line with spaces around it, an indented comment, and separators at its ends', function (): void {
+    $file = markCommandFile(['   # an indented note', '  a b  ', ',c,d,']);
+
+    mustBe(PendingCommand::class, $this->artisan('people:mark-not-duplicates', ['file' => $file]), 'the command')
+        ->expectsOutput('Marked 2 pair(s); 0 already marked; 0 id(s) not a person.')
+        ->assertSuccessful();
+
+    expect(markCommandPairs())->toBe([['a', 'b'], ['c', 'd']]);
+});
+
+it('marks without a user when --by is empty', function (): void {
+    mustBe(PendingCommand::class, $this->artisan('people:mark-not-duplicates', ['file' => markCommandFile(['a b']), '--by' => '']), 'the command')
+        ->expectsOutput('Marked 1 pair(s); 0 already marked; 0 id(s) not a person.')
+        ->assertSuccessful();
+
+    expect(array_column((new NotDuplicateMarks)->all(), 'by'))->toBe([null]);
 });

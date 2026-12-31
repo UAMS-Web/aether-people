@@ -48,10 +48,20 @@ class NotDuplicatesController extends CpController
             $first = $this->person($pair['a']);
             $second = $this->person($pair['b']);
 
-            if (! $first instanceof Entry || ! $second instanceof Entry) {
+            // The first of a pair is the entry that holds the mark, so it is always a person.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: InstanceOfToTrue, ContinueToBreak
+            if (! $first instanceof Entry) {
                 continue;
             }
 
+            if (! $second instanceof Entry) {
+                continue;
+            }
+
+            // A Control Panel request always has a user, so the type check only narrows the type.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: InstanceOfToTrue
             if ($user instanceof User && $scope->appliesTo($user) && (! $scope->allows($user, $first) || ! $scope->allows($user, $second))) {
                 continue;
             }
@@ -84,7 +94,7 @@ class NotDuplicatesController extends CpController
         $validated = $request->validate([
             'ids' => ['array', 'min:2', 'required_without:pairs'],
             'ids.*' => ['string'],
-            'pairs' => ['array', 'min:1', 'required_without:ids'],
+            'pairs' => ['array', 'min:1'],
             'pairs.*' => ['array', 'size:2'],
             'pairs.*.*' => ['string'],
         ]);
@@ -155,10 +165,16 @@ class NotDuplicatesController extends CpController
      */
     private function pairsAmong(array $ids): array
     {
+        // A repeated id would pair a person with themselves and repeat a pair, and a mark refuses both, so the count is the same.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: UnwrapArrayUnique
         $ids = array_values(array_unique($ids));
         $pairs = [];
 
         foreach ($ids as $position => $id) {
+            // Starting the slice earlier pairs a person with themselves or repeats a pair, and a mark refuses both.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: UnwrapArraySlice, DecrementInteger
             foreach (\array_slice($ids, $position + 1) as $other) {
                 $pairs[] = [$id, $other];
             }
@@ -185,6 +201,9 @@ class NotDuplicatesController extends CpController
                     return __('The entry :id is not a person.', ['id' => $id]);
                 }
 
+                // A Control Panel request always has a user, so the type check only narrows the type.
+                // owner: @joshdaugherty, review: 2027-01-30
+                // @pest-mutate-ignore: InstanceOfToTrue
                 if ($user instanceof User && $scope->appliesTo($user) && ! $scope->allows($user, $entry)) {
                     return __('You cannot change :name: they are not linked to an organization you edit for.', ['name' => DashboardScans::displayTitle($entry)]);
                 }

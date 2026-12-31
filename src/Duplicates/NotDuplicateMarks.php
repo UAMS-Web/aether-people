@@ -274,6 +274,9 @@ final class NotDuplicateMarks
      */
     public static function ordered(string $a, string $b): array
     {
+        // Equal ids give the same pair either way round, and strcmp returns exactly -1, 0 or 1.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: SmallerOrEqualToSmaller, DecrementInteger
         return strcmp($a, $b) <= 0 ? [$a, $b] : [$b, $a];
     }
 

@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Assert;
 use Statamic\Events\EntryDeleted;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Site;
+use Statamic\Facades\Stache;
 use UAMSWeb\Aether\People\Duplicates\DuplicatePersonCluster;
 use UAMSWeb\Aether\People\Duplicates\ForgetNotDuplicateMarks;
 use UAMSWeb\Aether\People\Duplicates\NotDuplicateMarks;
 use UAMSWeb\Aether\People\Duplicates\PeopleDuplicateDetector;
 use UAMSWeb\Aether\People\Duplicates\PeopleIdentifierComparison;
+use UAMSWeb\Aether\People\ServiceProvider;
 
-covers(ForgetNotDuplicateMarks::class, NotDuplicateMarks::class, PeopleIdentifierComparison::class, PeopleDuplicateDetector::class);
+covers(ForgetNotDuplicateMarks::class, NotDuplicateMarks::class, PeopleIdentifierComparison::class, PeopleDuplicateDetector::class, ServiceProvider::class);
 
 /**
  * Coverage for {@see NotDuplicateMarks} (UAMS-Web/aether-people#548): where a mark is kept, how the detector reads it,
@@ -410,4 +413,144 @@ it('does not mark a pair again when its data lists the shared identifiers in ano
     expect($marks->mark('a', 'b', 'u2'))->toBeFalse()
         ->and(ndmMarksOf('a')[0]['by'])->toBe('u1')
         ->and(array_keys(ndmMarksOf('a')[0]['shared']))->toBe(['epic_ser_id', 'npi']);
+});
+
+/**
+ * The raw value an entry holds under the marks key, as it is read from the store.
+ */
+function ndmRawMarks(string $id): mixed
+{
+    return ndmEntry($id)->get(NotDuplicateMarks::KEY);
+}
+
+it('names a signed-in user by the identifier, as text, and nobody else', function (): void {
+    $user = new class implements Authenticatable
+    {
+        public function getAuthIdentifierName(): string
+        {
+            return 'id';
+        }
+
+        public function getAuthIdentifier(): int
+        {
+            return 42;
+        }
+
+        public function getAuthPasswordName(): string
+        {
+            return 'password';
+        }
+
+        public function getAuthPassword(): string
+        {
+            return '';
+        }
+
+        public function getRememberToken(): string
+        {
+            return '';
+        }
+
+        public function setRememberToken($value): void {}
+
+        public function getRememberTokenName(): string
+        {
+            return 'remember_token';
+        }
+    };
+
+    expect(NotDuplicateMarks::userIdOf($user))->toBe('42')
+        ->and(NotDuplicateMarks::userIdOf(null))->toBeNull()
+        ->and(NotDuplicateMarks::userIdOf('42'))->toBeNull();
+});
+
+it('refuses a pair when either entry is missing, whichever way round the ids sort', function (): void {
+    ndmPerson('b');
+
+    $marks = new NotDuplicateMarks;
+
+    expect($marks->mark('0-ghost', 'b', null))->toBeFalse()
+        ->and($marks->mark('b', 'z-ghost', null))->toBeFalse()
+        ->and($marks->wouldMark('0-ghost', 'b'))->toBeFalse()
+        ->and($marks->unmark('0-ghost', 'b'))->toBeFalse()
+        ->and($marks->knows('0-ghost'))->toBeFalse()
+        ->and($marks->all())->toBe([]);
+});
+
+it('keeps the marks it writes as a list, whichever mark is taken out', function (): void {
+    foreach (['a', 'b', 'c', 'd'] as $id) {
+        ndmPerson($id);
+    }
+
+    $marks = new NotDuplicateMarks;
+    $marks->mark('a', 'b', null);
+    $marks->mark('a', 'c', null);
+    $marks->mark('a', 'd', null);
+
+    $marks->unmark('a', 'b');
+
+    $raw = ndmRawMarks('a');
+    expect($raw)->toBeArray()
+        ->and(array_is_list((array) $raw))->toBeTrue()
+        ->and(array_column((array) $raw, 'with'))->toBe(['c', 'd']);
+
+    $marks->forgetEntry('c');
+
+    $raw = ndmRawMarks('a');
+    expect(array_is_list((array) $raw))->toBeTrue()
+        ->and(array_column((array) $raw, 'with'))->toBe(['d']);
+});
+
+it('saves a mark to the store, so a later read finds it', function (): void {
+    ndmPerson('a');
+    ndmPerson('b');
+
+    (new NotDuplicateMarks)->mark('a', 'b', 'user-1');
+
+    Stache::clear();
+
+    expect(array_map(static fn (array $pair): array => [$pair['a'], $pair['b'], $pair['by']], (new NotDuplicateMarks)->all()))->toBe([['a', 'b', 'user-1']]);
+
+    (new NotDuplicateMarks)->unmark('a', 'b');
+
+    Stache::clear();
+
+    expect((new NotDuplicateMarks)->all())->toBe([]);
+});
+
+it('reads marks only from the people collection', function (): void {
+    ndmPerson('a');
+
+    CollectionFacade::make('pages')->save();
+    /** @var Statamic\Entries\Entry $page */
+    $page = Entry::make();
+    $page->collection('pages');
+    $page->id('page-1');
+    $page->data([NotDuplicateMarks::KEY => [['with' => 'a', 'by' => null, 'at' => 't', 'shared' => []]]]);
+    $page->saveQuietly();
+
+    expect((new NotDuplicateMarks)->all())->toBe([]);
+});
+
+it('moves a mark to the survivor only when the other entry is a person, and the survivor exists', function (): void {
+    foreach (['a', 'b', 'd'] as $id) {
+        ndmPerson($id);
+    }
+
+    // The retired entry holds a mark with an entry that does not exist, written into its data
+    $retired = ndmEntry('a');
+    $retired->set(NotDuplicateMarks::KEY, [['with' => 'ghost', 'by' => null, 'at' => 't', 'shared' => []]]);
+    $retired->saveQuietly();
+
+    $marks = new NotDuplicateMarks;
+    $marks->moveEntry('a', 'd');
+
+    expect(ndmMarksOf('d'))->toBe([])
+        ->and($marks->all())->toBe([]);
+
+    // A survivor that is not a person receives nothing, and nothing breaks
+    $marks->mark('b', 'd', null);
+    $marks->moveEntry('b', '0-ghost');
+
+    expect($marks->all())->toBe([]);
 });

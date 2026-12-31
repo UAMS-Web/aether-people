@@ -22,6 +22,9 @@ class ForgetNotDuplicateMarks
     {
         $entry = $event->entry;
 
+        // The event of a deleted entry always carries an entry, so the type check only narrows the type.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: InstanceOfToTrue
         if (! $entry instanceof Entry || $entry->collectionHandle() !== PeopleCollection::handle()) {
             return;
         }

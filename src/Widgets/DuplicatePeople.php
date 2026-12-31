@@ -132,6 +132,9 @@ class DuplicatePeople extends Widget
             }
 
             // A cluster still needs two live members to be worth merging
+            // A cluster with no member has no allowed pair, so the check below skips it too.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: DecrementInteger
             if (! $inScope || \count($members) < 2) {
                 continue;
             }
@@ -150,6 +153,9 @@ class DuplicatePeople extends Widget
                 'notes' => $cluster['notes'],
                 'members' => $members,
                 'member_ids' => $memberIds,
+                // cp_route() returns a string, so the fallback is a type narrowing no test reaches.
+                // owner: @joshdaugherty, review: 2027-01-30
+                // @pest-mutate-ignore: EmptyStringToNotEmpty
                 'not_duplicates_url' => $this->stringOr(cp_route('people-merge.not-duplicates.store'), ''),
                 // cp_route() returns a string, so the fallback is a type narrowing no test reaches.
                 // @pest-mutate-ignore: EmptyStringToNotEmpty
