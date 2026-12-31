@@ -387,6 +387,7 @@ import {
 	roleTitleHasOutstandingChecklist
 } from './role-title/roleTitleComposePrerequisites.js';
 import { emptyRoleTitle } from './role-title/emptyRoleTitle.js';
+import { roleTitlePreview, roleTitlePreviewSource } from './role-title/roleTitlePreview.js';
 import {
 	CP_UNSTRUCTURED_FIELD_SAME_AS,
 	CP_UNSTRUCTURED_ISCO,
@@ -433,6 +434,10 @@ export default {
 	},
 	data() {
 		return {
+			// The title the server composed for the value as it stands now, or null until the editor changes it
+			composedPreview: null,
+			previewTimer: null,
+			previewRequest: 0,
 			CP_UNSTRUCTURED_FIELD_SAME_AS,
 			CP_UNSTRUCTURED_ISCO,
 			CP_UNSTRUCTURED_OCC_SAME_AS,
@@ -442,6 +447,19 @@ export default {
 		};
 	},
 	computed: {
+		/**
+		 * The value's own subfields, which change when the editor does; the derived `value` is left out because the
+		 * server composes it.
+		 */
+		previewSource() {
+			return roleTitlePreviewSource(this.value);
+		},
+		/**
+		 * The title shown on the collapsed set: the words of the public profile, composed by the server.
+		 */
+		replicatorPreview() {
+			return this.showFieldPreviews ? roleTitlePreview(this.value, this.composedPreview) : undefined;
+		},
 		/** Stock `entries` config for the scope unit picker, from preload (UAMS-Web/uams-statamic-archive#2146). */
 		scopeUnitFieldConfig() {
 			const cfg = this.meta?.scope_unit_field_config;
@@ -690,7 +708,45 @@ export default {
 			return roleTitleHasOutstandingChecklist(this.roleTitleComposeChecklistItems);
 		}
 	},
+	watch: {
+		// Ask for the title again shortly after the editor stops changing the value
+		previewSource() {
+			this.schedulePreview();
+		}
+	},
+	beforeUnmount() {
+		clearTimeout(this.previewTimer);
+	},
 	methods: {
+		/**
+		 * Compose the title for the value as it stands, on the server, so the words are the ones the public profile
+		 * shows and no second set of rules lives here. Only the latest answer is kept.
+		 */
+		schedulePreview() {
+			clearTimeout(this.previewTimer);
+
+			const url = this.meta?.preview_url;
+			if (this.value?.mode === MODE_UNSTRUCTURED || typeof url !== 'string' || url === '') {
+				this.composedPreview = null;
+				return;
+			}
+
+			this.previewTimer = setTimeout(async () => {
+				const request = ++this.previewRequest;
+				try {
+					const { data } = await this.$axios.post(url, { value: this.value });
+					if (request === this.previewRequest) {
+						this.composedPreview = typeof data?.title === 'string' ? data.title : null;
+					}
+				} catch {
+					// Keep what was shown: a failed preview must not break editing
+					if (request === this.previewRequest) {
+						this.composedPreview = null;
+					}
+				}
+			}, 300);
+		},
+
 		/**
 		 * Normalize preload replicator config: newer payloads are `{ sets, instructions? }`;
 		 * legacy array shape is wrapped as `{ sets }`.
