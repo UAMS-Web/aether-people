@@ -54,7 +54,7 @@ final readonly class LensSites
 
         $path = \str_replace('{slug}', \rawurlencode($slug), $descriptor->route);
 
-        // Statamic's site address carries no trailing slash, so only the route's leading one needs trimming
-        return URL::tidy($base.'/'.\ltrim($path, '/'));
+        // Tidy collapses the doubled slash where the address and the route each carry one
+        return URL::tidy($base.'/'.$path);
     }
 }
