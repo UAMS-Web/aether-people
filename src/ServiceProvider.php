@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Events\EntryDeleted;
+use Statamic\Events\TermDeleted;
+use Statamic\Events\TermSaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\URL as StatamicUrl;
 use Statamic\Facades\User;
@@ -50,6 +52,7 @@ use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
+use UAMSWeb\Aether\People\Support\CredentialTerms;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
 use UAMSWeb\Aether\People\Support\LensPreviewTargets;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
@@ -293,6 +296,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Drop the not-duplicate marks that name a person once their entry is deleted (UAMS-Web/aether-people#548)
         Event::listen(EntryDeleted::class, ForgetNotDuplicateMarks::class);
+
+        // Read a credential term again once it is saved or deleted (UAMS-Web/aether-people#573)
+        Event::listen([TermSaved::class, TermDeleted::class], fn () => CredentialTerms::forget());
 
         // Label the recognition list series terms; moved in with the `recognition_lists` collection (UAMS-Web/aether-people#183)
         $this->app->make(RecognitionListTaxonomyAugmentedRegistrar::class)->register();
