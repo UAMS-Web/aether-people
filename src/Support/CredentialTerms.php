@@ -7,9 +7,7 @@ namespace UAMSWeb\Aether\People\Support;
 use LogicException;
 use Spatie\Blink\Blink as Store;
 use Statamic\Facades\Blink;
-use Statamic\Facades\Site;
 use Statamic\Facades\Term;
-use Statamic\Sites\Site as CurrentSite;
 use Statamic\Taxonomies\LocalizedTerm;
 
 /**
@@ -22,18 +20,17 @@ class CredentialTerms
     private const string STORE = 'aether-people-credential-terms';
 
     /**
-     * Find a credential term in the current site, remembering the answer, a missing term included.
+     * Find a credential term, remembering the answer, a missing term included.
+     *
+     * A term saved or deleted quietly fires no event, so it is not read again before the request ends.
      *
      * @param  int|string  $slug  The term's slug.
      * @return LocalizedTerm|null The term, or null when there is none.
      */
     public static function find(int|string $slug): ?LocalizedTerm
     {
-        // A term is localized to the current site, so the answer is kept by site as well
-        $site = Site::current();
-        $handle = $site instanceof CurrentSite ? $site->handle() : null;
         $term = self::store()->once(
-            (\is_string($handle) ? $handle : '').'::'.$slug,
+            (string) $slug,
             fn (): mixed => Term::find('credentials::'.$slug),
         );
 
