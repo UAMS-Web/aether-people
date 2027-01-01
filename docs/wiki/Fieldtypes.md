@@ -27,6 +27,8 @@ Captures a legal name. Config options, all toggles:
 
 Stored value: `first_name`, `middle_name`, `nickname` and `last_name`, each `{text, phonetic_text}`; the flags `no_middle_name`, `no_nickname` and `no_generational_suffix`; `generational_suffix`; and `display_format`.
 
+An initial is stored without its period, because the `name` rule refuses `L.` on its own, and printed with one: a part that is one letter, or several single letters, prints each letter followed by a period (`L` as `L.`, `A B` as `A. B.`). The display formats, the display name computeds (`display_name_full`, `full_name` and their variations) and the preview in the display format field all do this. A stored value that still has its period prints one period, and longer parts and nicknames are unchanged. `legal_name_pairs` passes each part on as stored, so a template that builds its own text from those parts adds the period itself.
+
 On a public form the fieldtype renders through `resources/field-views/forms/fields/person_name.antlers.html`; a host copy of that view wins.
 
 ## person_name_display_format

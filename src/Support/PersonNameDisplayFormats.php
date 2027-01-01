@@ -274,6 +274,10 @@ final class PersonNameDisplayFormats
 
         $fI = self::initials($first);
         $mI = self::initials($middle);
+        // The parts that print in full carry the period a stored lone initial leaves off
+        $first = self::displayPart($first);
+        $middle = self::displayPart($middle);
+        $last = self::displayPart($last);
         $qNick = $hasNick ? '"'.$nick.'"' : null;
 
         $candidates = [];
@@ -553,6 +557,23 @@ final class PersonNameDisplayFormats
         $flag = $withSuffix ? 'ws' : 'ns';
 
         return $patternId.'@'.$flag;
+    }
+
+    /**
+     * A name part that is one letter, or several single letters, printed with a period after each
+     * ("L" as "L.", "A B" as "A. B."). The site stores a lone initial without its period, because the
+     * name rule refuses "L." on its own. A part that already has its periods prints them once, and any
+     * other part is returned as given. Mirrors `displayPart()` in personNameDisplayFormats.js.
+     */
+    public static function displayPart(string $part): string
+    {
+        if (\preg_match('/^\p{L}(?:[.\s]+\p{L})*\.?$/uD', $part) !== 1) {
+            return $part;
+        }
+
+        \preg_match_all('/\p{L}/u', $part, $letters);
+
+        return \implode(' ', \array_map(static fn (string $l): string => $l.'.', $letters[0]));
     }
 
     /**
@@ -960,7 +981,7 @@ final class PersonNameDisplayFormats
 
         $first = \trim(self::pairSubValue($n, 'first_name', 'text'));
         if ($first !== '') {
-            $segments[] = $first;
+            $segments[] = self::displayPart($first);
         }
 
         // The flag is only read through !, which casts it to bool anyway
@@ -968,7 +989,7 @@ final class PersonNameDisplayFormats
         if (! (bool) ($n['no_middle_name'] ?? false)) {
             $middle = \trim(self::pairSubValue($n, 'middle_name', 'text'));
             if ($middle !== '') {
-                $segments[] = $middle;
+                $segments[] = self::displayPart($middle);
             }
         }
 
@@ -983,7 +1004,7 @@ final class PersonNameDisplayFormats
 
         $last = \trim(self::pairSubValue($n, 'last_name', 'text'));
         if ($last !== '') {
-            $segments[] = $last;
+            $segments[] = self::displayPart($last);
         }
 
         // The flag is only read through !, which casts it to bool anyway

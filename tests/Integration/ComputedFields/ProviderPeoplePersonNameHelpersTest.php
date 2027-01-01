@@ -759,8 +759,8 @@ it('merges the phonetics of the same first and middle text across the primary an
 
     $rows = (new ProviderPeoplePersonNameComputedValues)->getAlternateNameList($entry);
 
-    expect($rows)->toContain(['text' => 'Jane Q Doe', 'phonetic_text' => 'ʤeɪn kju doʊ'])
-        ->and($rows)->toContain(['text' => 'Jane Q Roe', 'phonetic_text' => 'ʤeɪn kju roʊ']);
+    expect($rows)->toContain(['text' => 'Jane Q. Doe', 'phonetic_text' => 'ʤeɪn kju doʊ'])
+        ->and($rows)->toContain(['text' => 'Jane Q. Roe', 'phonetic_text' => 'ʤeɪn kju roʊ']);
 });
 
 it('expands an alternate name that follows an incomplete one, with its middle name and suffix', function (): void {
@@ -782,7 +782,7 @@ it('expands an alternate name that follows an incomplete one, with its middle na
 
     $rows = (new ProviderPeoplePersonNameComputedValues)->getAlternateNameList($entry);
 
-    expect($rows)->toContain(['text' => 'Jane Q Smith III', 'phonetic_text' => 'ʤeɪn kju smɪθ ðə θɜrd'])
+    expect($rows)->toContain(['text' => 'Jane Q. Smith III', 'phonetic_text' => 'ʤeɪn kju smɪθ ðə θɜrd'])
         ->and($rows)->toContain(['text' => 'Jane Smith', 'phonetic_text' => 'ʤeɪn smɪθ']);
 });
 

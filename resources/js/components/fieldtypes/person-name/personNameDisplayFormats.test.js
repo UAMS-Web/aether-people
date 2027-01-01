@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildDisplayFormatOptions } from './personNameDisplayFormats.js';
+import { buildDisplayFormatOptions, displayPart } from './personNameDisplayFormats.js';
 
 /**
  * Equal-rank label collisions in the Control Panel display-format builder
@@ -65,5 +65,32 @@ describe('buildDisplayFormatOptions equal-rank collisions', () => {
 			'full_first_only@ns',
 			'full_first_only_nickname@ns'
 		]);
+	});
+});
+
+describe('displayPart', () => {
+	it.each([
+		['L', 'L.'],
+		['L.', 'L.'],
+		['A B', 'A. B.'],
+		['A. B.', 'A. B.'],
+		['J.R.', 'J. R.'],
+		['Lee', 'Lee'],
+		['A-B', 'A-B'],
+		['L Lee', 'L Lee'],
+		['', '']
+	])('prints %j as %j', (stored, printed) => {
+		expect(displayPart(stored)).toBe(printed);
+	});
+
+	it('prints a lone initial with its period in every option that prints the part in full', () => {
+		const labels = buildDisplayFormatOptions(
+			person({ middle_name: { text: 'L' }, no_middle_name: false })
+		).map((o) => o.label);
+
+		expect(labels).toContain('Ann L. Lee');
+		expect(labels).toContain('A. L. Lee');
+		expect(labels).toContain('L. Lee');
+		expect(labels).not.toContain('Ann L Lee');
 	});
 });

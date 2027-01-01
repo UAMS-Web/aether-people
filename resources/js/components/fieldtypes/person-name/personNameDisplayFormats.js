@@ -31,6 +31,22 @@ export function initials(segment) {
 }
 
 /**
+ * A name part that is one letter, or several single letters, printed with a period after each
+ * ("L" as "L.", "A B" as "A. B."). Mirrors `displayPart()` in PersonNameDisplayFormats.php.
+ *
+ * @param {string} part
+ * @returns {string}
+ */
+export function displayPart(part) {
+	if (!/^\p{L}(?:[.\s]+\p{L})*\.?$/u.test(part)) return part;
+	return part
+		.split(/[.\s]+/u)
+		.filter(Boolean)
+		.map((l) => `${l}.`)
+		.join(' ');
+}
+
+/**
  * @param {...string|null|undefined} parts
  * @returns {string}
  */
@@ -174,6 +190,9 @@ export function buildDisplayFormatOptions(normalized, options = {}) {
 
 	const fI = initials(first);
 	const mI = initials(middle);
+	const firstShown = displayPart(first);
+	const middleShown = displayPart(middle);
+	const lastShown = displayPart(last);
 	const qNick = hasNick ? `"${nick}"` : null;
 
 	/** @type {{ key: string, label: string, group: string, rank: number, seq: number }[]} */
@@ -207,62 +226,62 @@ export function buildDisplayFormatOptions(normalized, options = {}) {
 		if (hasMiddle) {
 			push(
 				'full_first_full_middle',
-				appendSuffix(joinParts(first, middle, last), suffixPart)
+				appendSuffix(joinParts(firstShown, middleShown, lastShown), suffixPart)
 			);
 			if (hasNick && qNick) {
 				push(
 					'full_first_full_middle_nickname',
-					appendSuffix(joinParts(first, middle, qNick, last), suffixPart)
+					appendSuffix(joinParts(firstShown, middleShown, qNick, lastShown), suffixPart)
 				);
 			}
 			push(
 				'full_first_middle_initial',
-				appendSuffix(joinParts(first, mI, last), suffixPart)
+				appendSuffix(joinParts(firstShown, mI, lastShown), suffixPart)
 			);
 			if (hasNick && qNick) {
 				push(
 					'full_first_middle_initial_nickname',
-					appendSuffix(joinParts(first, mI, qNick, last), suffixPart)
+					appendSuffix(joinParts(firstShown, mI, qNick, lastShown), suffixPart)
 				);
 			}
 			push(
 				'first_initial_full_middle',
-				appendSuffix(joinParts(fI, middle, last), suffixPart)
+				appendSuffix(joinParts(fI, middleShown, lastShown), suffixPart)
 			);
 			if (hasNick && qNick) {
 				push(
 					'first_initial_full_middle_nickname',
-					appendSuffix(joinParts(fI, middle, qNick, last), suffixPart)
+					appendSuffix(joinParts(fI, middleShown, qNick, lastShown), suffixPart)
 				);
 			}
-			push('middle_only', appendSuffix(joinParts(middle, last), suffixPart));
+			push('middle_only', appendSuffix(joinParts(middleShown, lastShown), suffixPart));
 			if (hasNick && qNick) {
 				push(
 					'middle_only_nickname',
-					appendSuffix(joinParts(middle, qNick, last), suffixPart)
+					appendSuffix(joinParts(middleShown, qNick, lastShown), suffixPart)
 				);
 			}
 			push(
 				'first_initial_middle_initial',
-				appendSuffix(joinParts(fI, mI, last), suffixPart)
+				appendSuffix(joinParts(fI, mI, lastShown), suffixPart)
 			);
 			if (hasNick && qNick) {
 				push(
 					'first_initial_middle_initial_nickname',
-					appendSuffix(joinParts(fI, mI, qNick, last), suffixPart)
+					appendSuffix(joinParts(fI, mI, qNick, lastShown), suffixPart)
 				);
 			}
 		}
 
-		push('full_first_only', appendSuffix(joinParts(first, last), suffixPart));
+		push('full_first_only', appendSuffix(joinParts(firstShown, lastShown), suffixPart));
 		if (hasNick && qNick) {
 			push(
 				'full_first_only_nickname',
-				appendSuffix(joinParts(first, qNick, last), suffixPart)
+				appendSuffix(joinParts(firstShown, qNick, lastShown), suffixPart)
 			);
 		}
 		if (hasNick) {
-			push('nickname_only', appendSuffix(joinParts(nick, last), suffixPart));
+			push('nickname_only', appendSuffix(joinParts(nick, lastShown), suffixPart));
 		}
 	}
 

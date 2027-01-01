@@ -986,11 +986,11 @@ function displayFormatLabelsByKey(string $first, string $middle, string $nicknam
 it('keeps the higher-ranked pattern when two patterns render the same label', function (): void {
     // A first name that is already an initial makes the full-first patterns render the same
     // labels as the first-initial ones, so the pattern rank decides which key is kept
-    expect(displayFormatLabelsByKey('J.', 'E', 'J'))->toBe([
-        'first_initial_full_middle@ns' => 'J. E Hoover',
-        'first_initial_full_middle_nickname@ns' => 'J. E "J" Hoover',
-        'middle_only@ns' => 'E Hoover',
-        'middle_only_nickname@ns' => 'E "J" Hoover',
+    expect(displayFormatLabelsByKey('J.', 'Earl', 'J'))->toBe([
+        'first_initial_full_middle@ns' => 'J. Earl Hoover',
+        'first_initial_full_middle_nickname@ns' => 'J. Earl "J" Hoover',
+        'middle_only@ns' => 'Earl Hoover',
+        'middle_only_nickname@ns' => 'Earl "J" Hoover',
         'first_initial_middle_initial@ns' => 'J. E. Hoover',
         'first_initial_middle_initial_nickname@ns' => 'J. E. "J" Hoover',
         'full_first_only@ns' => 'J. Hoover',
@@ -1025,3 +1025,57 @@ it('gives each generational suffix label its pronunciation', function (string $l
     ['IV', 'ðə fɔrθ'], ['V', 'ðə fɪfθ'], ['VI', 'ðə sɪksθ'], ['VII', 'ðə ˈsɛvənθ'],
     ['VIII', 'ðə eɪtθ'], ['IX', 'ðə naɪnθ'], ['X', 'ðə tɛnθ'],
 ]);
+
+it('prints each single letter of a name part with one period', function (string $stored, string $printed): void {
+    expect(PersonNameDisplayFormats::displayPart($stored))->toBe($printed);
+})->with([
+    'one letter' => ['L', 'L.'],
+    'one letter with its period' => ['L.', 'L.'],
+    'two letters' => ['A B', 'A. B.'],
+    'two letters with periods' => ['A. B.', 'A. B.'],
+    'two letters run together' => ['J.R.', 'J. R.'],
+    'accented letter' => ['É', 'É.'],
+    'a name' => ['Lee', 'Lee'],
+    'a hyphenated pair of letters' => ['A-B', 'A-B'],
+    'a letter and a name' => ['L Lee', 'L Lee'],
+    'empty' => ['', ''],
+]);
+
+it('prints a lone initial in a part that prints in full, and leaves longer parts alone', function (): void {
+    $n = PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => 'Ava', 'phonetic_text' => ''],
+        'no_middle_name' => false,
+        'middle_name' => ['text' => 'L', 'phonetic_text' => ''],
+        'no_nickname' => true,
+        'nickname' => ['text' => '', 'phonetic_text' => ''],
+        'last_name' => ['text' => 'Example', 'phonetic_text' => ''],
+        'no_generational_suffix' => true,
+        'generational_suffix' => null,
+        'display_format' => null,
+    ]);
+
+    $labels = array_column(PersonNameDisplayFormats::buildOptions($n), 'label', 'key');
+
+    expect($labels)->toContain('Ava L. Example')
+        ->toContain('A. L. Example')
+        ->toContain('L. Example')
+        ->not->toContain('Ava L Example');
+});
+
+it('prints every part of a stored value that is a lone initial, with no second period', function (string $middle): void {
+    $n = PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => 'B', 'phonetic_text' => ''],
+        'no_middle_name' => false,
+        'middle_name' => ['text' => $middle, 'phonetic_text' => ''],
+        'no_nickname' => true,
+        'nickname' => ['text' => '', 'phonetic_text' => ''],
+        'last_name' => ['text' => 'C', 'phonetic_text' => ''],
+        'no_generational_suffix' => true,
+        'generational_suffix' => null,
+        'display_format' => null,
+    ]);
+
+    expect(PersonNameDisplayFormats::buildPartialDisplayText($n))->toBe('B. L. C.');
+    expect(PersonNameDisplayFormats::buildOptions($n))->not->toBe([]);
+    expect(array_column(PersonNameDisplayFormats::buildOptions($n), 'label'))->toContain('B. L. C.');
+})->with(['stored without period' => 'L', 'stored with period' => 'L.']);
