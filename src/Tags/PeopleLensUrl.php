@@ -130,6 +130,7 @@ final class PeopleLensUrl extends Tags
 
         $prefix = \rtrim(URL::makeRelative($siteUrl), '/');
 
-        return $prefix.'/'.\ltrim($path, '/');
+        // Statamic's tidy applies the host's trailing-slash setting, which a hand-joined address would miss
+        return URL::tidy($prefix.'/'.\ltrim($path, '/'));
     }
 }

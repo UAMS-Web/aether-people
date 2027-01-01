@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\Lenses;
 
 use Statamic\Facades\Site as SiteFacade;
+use Statamic\Facades\URL;
 use Statamic\Sites\Site;
 
 /**
@@ -54,6 +55,6 @@ final readonly class LensSites
         $path = \str_replace('{slug}', \rawurlencode($slug), $descriptor->route);
 
         // Statamic's site address carries no trailing slash, so only the route's leading one needs trimming
-        return $base.'/'.\ltrim($path, '/');
+        return URL::tidy($base.'/'.\ltrim($path, '/'));
     }
 }

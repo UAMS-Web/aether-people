@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Statamic\Facades\Antlers;
 use Statamic\Facades\Site;
+use Statamic\Facades\URL;
 use Statamic\Fields\Value;
 use Statamic\Sites\Sites;
 use UAMSWeb\Aether\People\Lenses\PeopleLensRegistry;
@@ -35,6 +36,7 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
+    URL::enforceTrailingSlashes(false);
     Site::setCurrent('default');
 });
 
@@ -230,4 +232,22 @@ it('keeps a site path holding a colon and digits as the prefix', function (): vo
 
     expect(renderLensUrl("{{ people_lens_url lens='provider' slug='leonard-mccoy' }}"))
         ->toBe('/health:2/provider/leonard-mccoy');
+});
+
+it('ends the address in a slash when the site enforces trailing slashes, at the root and under a sub-site', function (string $site, string $expected): void {
+    app(PeopleLensRegistry::class)->register('everywhere', ['template' => 'people/probe/show', 'route' => 'person/{slug}', 'sites' => ['default', 'health']]);
+    URL::enforceTrailingSlashes();
+    Site::setCurrent($site);
+
+    expect(renderLensUrl("{{ people_lens_url lens='everywhere' slug='leonard-mccoy' }}"))->toBe($expected);
+})->with([
+    'the root site' => ['default', '/person/leonard-mccoy/'],
+    'a sub-site' => ['health', '/health/person/leonard-mccoy/'],
+]);
+
+it('leaves the address without a slash when the site does not enforce trailing slashes', function (): void {
+    URL::enforceTrailingSlashes(false);
+    Site::setCurrent('health');
+
+    expect(renderLensUrl("{{ people_lens_url lens='provider' slug='leonard-mccoy' }}"))->toBe('/health/provider/leonard-mccoy');
 });
