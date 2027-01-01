@@ -13,7 +13,7 @@ Builds the URL of a [lens](Lenses.md) for the current site.
 {{ people_lens_url lens="provider" slug="leonard-mccoy" }}
 ```
 
-On a site where the `provider` lens is active under the prefix `/health`, this prints `/health/provider/leonard-mccoy`. The slug is URL-encoded.
+On a site where the `provider` lens is active under the prefix `/health`, this prints `/health/provider/leonard-mccoy`, or `/health/provider/leonard-mccoy/` on a site that turns on Statamic's trailing-slash setting. The slug is URL-encoded.
 
 The tag prints nothing when the lens or slug is blank, the lens does not exist, or the lens is not active on the current site. It does not check the lens gate, so a link can point at a URL that answers 404 for a person who does not qualify.
 
