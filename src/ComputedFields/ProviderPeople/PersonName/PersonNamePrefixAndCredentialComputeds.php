@@ -439,13 +439,7 @@ class PersonNamePrefixAndCredentialComputeds
             // Get the term from the credentials
             $term = CredentialTerms::find($slug);
 
-            // Check if the term is null
-            if (! $term instanceof LocalizedTerm) {
-                // Continue to the next credential
-                continue;
-            }
-
-            // Resolve the credential term abbreviation phonetic
+            // Resolve the credential term abbreviation phonetic (empty for a term that does not exist)
             $segment = $this->resolveCredentialTermAbbreviationPhonetic(
                 $term
             );

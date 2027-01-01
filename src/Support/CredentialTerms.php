@@ -30,7 +30,7 @@ class CredentialTerms
     public static function find(int|string $slug): ?LocalizedTerm
     {
         $term = self::store()->once(
-            (string) $slug,
+            $slug,
             fn (): mixed => Term::find('credentials::'.$slug),
         );
 
