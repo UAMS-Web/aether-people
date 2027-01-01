@@ -7,6 +7,7 @@ use Statamic\Entries\Entry as EntryItem;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Site;
+use Statamic\Facades\URL;
 use Statamic\Stache\Repositories\CollectionRepository;
 use UAMSWeb\Aether\People\Lenses\LensGate;
 use UAMSWeb\Aether\People\Lenses\LensPreviewAddress;
@@ -207,3 +208,18 @@ it('gives no address for a person with no usable slug, and joins the site and ro
     'no slug' => [null, null],
     'not text' => [5, null],
 ]);
+
+it('ends the full address in a slash when the site enforces trailing slashes', function (): void {
+    app(PeopleLensRegistry::class)->register('slashed', ['template' => 'x', 'route' => '/slashed/{slug}', 'sites' => ['default']]);
+    $descriptor = app(PeopleLensRegistry::class)->get('slashed');
+    Assert::assertNotNull($descriptor);
+    URL::enforceTrailingSlashes();
+
+    try {
+        $address = app(LensSites::class)->address($descriptor, mustBe(Statamic\Sites\Site::class, Site::get('default'), 'the site'), 'spock');
+    } finally {
+        URL::enforceTrailingSlashes(false);
+    }
+
+    expect($address)->toBe('http://localhost/slashed/spock/');
+});
