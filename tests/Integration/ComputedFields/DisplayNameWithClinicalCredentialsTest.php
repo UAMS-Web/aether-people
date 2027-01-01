@@ -227,3 +227,17 @@ it('leaves out a credential whose title is not text', function (): void {
 
     expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['odd', 'md']))['text'])->toBe('Jane Doe, M.D.');
 });
+
+it('looks each credential term up once for all the names of a request, a missing one included', function (): void {
+    $terms = clinicalNameTerms();
+    Term::shouldReceive('find')->once()->with('credentials::md')->andReturn($terms['md']);
+    Term::shouldReceive('find')->once()->with('credentials::gone')->andReturnNull();
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    for ($pass = 1; $pass <= 3; $pass++) {
+        $person = clinicalNamePerson(['md', 'gone']);
+
+        expect($names->getDisplayNameFullWithCredentials($person)['text'])->toBe('Jane Doe, M.D.')
+            ->and($names->getDisplayNameFullWithClinicalCredentials($person)['text'])->toBe('Jane Doe, M.D.');
+    }
+});

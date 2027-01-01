@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\People\ComputedFields\ProviderPeople\PersonName;
 
 use Statamic\Entries\Entry;
-use Statamic\Facades\Term;
 use Statamic\Taxonomies\LocalizedTerm;
+use UAMSWeb\Aether\People\Support\CredentialTerms;
 
 /**
  * Prefix and credential variants of the name computeds: the doctor honorific, and display
@@ -187,7 +187,7 @@ class PersonNamePrefixAndCredentialComputeds
             }
 
             // Find the credential term
-            $term = Term::find('credentials::'.$slug);
+            $term = CredentialTerms::find($slug);
 
             // Keep the slug when both answers are a strict `true`
             if (
@@ -331,10 +331,10 @@ class PersonNamePrefixAndCredentialComputeds
         }
 
         // Get the credential names from the credentials
-        /** @var list<string> $credentials */
+        /** @var array<array-key, mixed> $credentials */
         /** @var list<string> $credentialTitles */
         $credentialTitles = collect($credentials)
-            ->map(fn ($slug) => Term::find('credentials::'.$slug))
+            ->map(fn (mixed $slug): ?LocalizedTerm => \is_string($slug) || \is_int($slug) ? CredentialTerms::find($slug) : null)
             ->filter(fn ($term): bool => $term instanceof LocalizedTerm)
             ->map(fn (LocalizedTerm $term): string => $this->credentialDisplayText($term))
             ->filter(fn (string $text): bool => $text !== '')
@@ -437,10 +437,10 @@ class PersonNamePrefixAndCredentialComputeds
             }
 
             // Get the term from the credentials
-            $term = Term::find('credentials::'.$slug);
+            $term = CredentialTerms::find($slug);
 
             // Check if the term is null
-            if ($term === null) {
+            if (! $term instanceof LocalizedTerm) {
                 // Continue to the next credential
                 continue;
             }
