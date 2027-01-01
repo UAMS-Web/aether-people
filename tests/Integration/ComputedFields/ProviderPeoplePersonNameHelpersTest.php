@@ -173,6 +173,27 @@ it('returns the legal name parts as stored pairs, null where a part is not a pai
     ]);
 });
 
+it('prints a legal name part that is a lone initial with its period, and keeps its pronunciation', function (string $stored, string $printed): void {
+    $pairs = (new ProviderPeoplePersonNameComputedValues)->getLegalNamePairs(ppnEntry([
+        'person_name' => ppnPersonName([
+            'first_name' => ['text' => 'Q', 'phonetic_text' => 'kju'],
+            'no_middle_name' => false,
+            'middle_name' => ['text' => $stored, 'phonetic_text' => 'ɛl'],
+        ]),
+    ]));
+
+    expect($pairs)->toBe([
+        'first_name' => ['text' => 'Q.', 'phonetic_text' => 'kju'],
+        'middle_name' => ['text' => $printed, 'phonetic_text' => 'ɛl'],
+        'last_name' => ['text' => 'Doe', 'phonetic_text' => 'doʊ'],
+    ]);
+})->with([
+    'one letter' => ['L', 'L.'],
+    'one letter with its period' => ['L.', 'L.'],
+    'two letters' => ['A B', 'A. B.'],
+    'a name' => ['Lee', 'Lee'],
+]);
+
 it('returns a null pair for every legal part when the entry has no name', function (): void {
     expect((new ProviderPeoplePersonNameComputedValues)->getLegalNamePairs(ppnEntry([])))
         ->toBe(['first_name' => null, 'middle_name' => null, 'last_name' => null]);
