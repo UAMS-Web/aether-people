@@ -241,3 +241,12 @@ it('looks each credential term up once for all the names of a request, a missing
             ->and($names->getDisplayNameFullWithClinicalCredentials($person)['text'])->toBe('Jane Doe, M.D.');
     }
 });
+
+it('leaves a missing credential out of the pronunciation of the credentials', function (): void {
+    $term = clinicalNameTerm('M.D.', ['abbreviation_phonetic_text' => 'ɛmˈdi']);
+    clinicalNameServeTerms(['md' => $term]);
+    $computeds = new PersonNamePrefixAndCredentialComputeds(new PersonNameBaseComputeds);
+    $segments = new ReflectionMethod($computeds, 'credentialAbbreviationPhoneticSegments');
+
+    expect($segments->invoke($computeds, ['gone', 'md']))->toBe(['ɛmˈdi']);
+});
