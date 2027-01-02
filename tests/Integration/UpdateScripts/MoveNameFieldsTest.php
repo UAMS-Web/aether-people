@@ -175,6 +175,18 @@ it('leaves a person with no name alone, and reports it', function (): void {
         ->and(moveNamesData('nameless'))->toBe(['nickname' => ['text' => 'Vee']]);
 });
 
+it('goes on to the people after one it cannot move', function (): void {
+    $people = PeopleCollection::handle();
+    moveNamesPerson($people, 'a-none', ['person_name' => moveNamesName()]);
+    moveNamesPerson($people, 'b-nameless', ['nickname' => ['text' => 'Vee']]);
+    moveNamesPerson($people, 'c-all', $this->moveNamesFull);
+
+    $result = (new NameFieldMover)->move(false);
+
+    expect($result)->toBe(['moved' => ['c-all'], 'unmoved' => ['b-nameless']])
+        ->and(moveNamesData('c-all'))->not->toHaveKey('nickname');
+});
+
 it('leaves an entry in another collection as it is', function (): void {
     moveNamesPerson('organizations', 'unit', ['person_name' => moveNamesName(), 'nickname' => ['text' => 'Unit']]);
 
