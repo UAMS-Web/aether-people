@@ -108,6 +108,7 @@ function workdayFieldsPerson(string $id, array $data = [], bool $published = fal
         'uams_email' => 'uhura@uams.example.test',
         'gender' => 'female',
         'person_name' => ['first_name' => 'Nyota', 'last_name' => 'Uhura'],
+        'workday_name' => ['first_name' => 'Nyota', 'last_name' => 'Uhura'],
         ...$data,
     ]);
     $entry->saveQuietly();
@@ -136,6 +137,7 @@ function workdayFieldsChange(string $id): array
         'trainee_type' => 'resident',
         'gender' => 'male',
         'person_name' => ['first_name' => 'Changed', 'last_name' => 'Name'],
+        'workday_name' => ['first_name' => 'Rewritten', 'last_name' => 'InWorkday'],
         'nickname' => 'Bones',
     ];
 }
@@ -262,6 +264,10 @@ beforeEach(function (): void {
             ['handle' => 'first_name', 'field' => ['type' => 'text']],
             ['handle' => 'last_name', 'field' => ['type' => 'text']],
         ]],
+        'workday_name' => ['type' => 'group', 'fields' => [
+            ['handle' => 'first_name', 'field' => ['type' => 'text']],
+            ['handle' => 'last_name', 'field' => ['type' => 'text']],
+        ]],
         'service_line' => ['type' => 'entries', 'collections' => ['organizations']],
         'uams_worker_query' => $toggle,
         'uams_worker_subtype' => ['type' => 'radio', 'options' => ['employee' => 'Employee', 'contingent_worker' => 'Contingent Worker']],
@@ -285,7 +291,7 @@ afterEach(function (): void {
 it('locks the always-Workday fields and the trainee type only once Workday supplied it', function (): void {
     $fields = app(WorkdayManagedFields::class);
 
-    expect($fields->lockedHandles([]))->toBe(['person_name', 'uams_worker_query', 'uams_worker_subtype', 'uams_employee_subtype', 'uams_workday_id', 'uams_email', 'workday_gender'])
+    expect($fields->lockedHandles([]))->toBe(['workday_name', 'uams_worker_query', 'uams_worker_subtype', 'uams_employee_subtype', 'uams_workday_id', 'uams_email', 'workday_gender'])
         ->and($fields->isLocked('trainee_type', []))->toBeFalse()
         ->and($fields->isLocked('trainee_type', ['workday_supplied' => ['trainee_type']]))->toBeTrue()
         ->and($fields->isLocked('trainee_type', ['workday_supplied' => ['resident_query']]))->toBeFalse()
@@ -312,6 +318,7 @@ it('greys out the Workday fields for an editor and not for an administrator', fu
     }
 
     expect(workdayFieldsVisibility('nyota', 'trainee_type'))->toBe('visible')
+        ->and(workdayFieldsVisibility('nyota', 'person_name'))->toBe('visible')
         ->and(workdayFieldsVisibility('nyota', 'gender'))->toBe('visible')
         ->and(workdayFieldsVisibility('nyota', 'nickname'))->toBe('visible')
         ->and(workdayFieldsVisibility('nyota', 'bio'))->toBe('visible');
@@ -353,7 +360,8 @@ it('keeps the Workday fields of a draft when an editor saves it', function (): v
     expect($nyota->get('bio'))->toBe('Changed bio')
         ->and($nyota->get('gender'))->toBe('male')
         ->and($nyota->get('nickname'))->toBe('Bones')
-        ->and($nyota->get('person_name'))->toBe(['first_name' => 'Nyota', 'last_name' => 'Uhura'])
+        ->and($nyota->get('person_name'))->toBe(['first_name' => 'Changed', 'last_name' => 'Name'])
+        ->and($nyota->get('workday_name'))->toBe(['first_name' => 'Nyota', 'last_name' => 'Uhura'])
         ->and($nyota->get('uams_worker_query'))->toBeTrue()
         ->and($nyota->get('uams_worker_subtype'))->toBe('employee')
         ->and($nyota->get('uams_employee_subtype'))->toBe('regular')
@@ -376,7 +384,8 @@ it('keeps the Workday fields of a published entry in the working copy an editor 
 
     expect($copy->get('bio'))->toBe('Changed bio')
         ->and($copy->get('gender'))->toBe('male')
-        ->and($copy->get('person_name'))->toBe(['first_name' => 'Nyota', 'last_name' => 'Uhura'])
+        ->and($copy->get('person_name'))->toBe(['first_name' => 'Changed', 'last_name' => 'Name'])
+        ->and($copy->get('workday_name'))->toBe(['first_name' => 'Nyota', 'last_name' => 'Uhura'])
         ->and($copy->get('uams_worker_query'))->toBeTrue()
         ->and($copy->get('uams_email'))->toBe('uhura@uams.example.test')
         ->and($copy->get('uams_workday_id'))->toBe(['workday_universal_id' => 'WD-100', 'workday_employee_id' => 'E-100']);
@@ -440,7 +449,8 @@ it('keeps the Workday fields of an entry an editor creates empty', function (): 
         ->and($created->has('uams_workday_id'))->toBeFalse()
         ->and($created->has('uams_worker_query'))->toBeFalse()
         ->and($created->has('uams_email'))->toBeFalse()
-        ->and($created->has('person_name'))->toBeFalse()
+        ->and($created->has('workday_name'))->toBeFalse()
+        ->and($created->get('person_name'))->toBe(['first_name' => 'Changed', 'last_name' => 'Name'])
         ->and($created->get('trainee_type'))->toBe('resident');
 });
 
@@ -457,6 +467,7 @@ it('lets an administrator change the Workday fields', function (): void {
         ->and($nyota->get('uams_email'))->toBe('changed@uams.example.test')
         ->and($nyota->get('uams_workday_id'))->toBe(['workday_universal_id' => 'WD-999', 'workday_employee_id' => 'E-999'])
         ->and($nyota->get('person_name'))->toBe(['first_name' => 'Changed', 'last_name' => 'Name'])
+        ->and($nyota->get('workday_name'))->toBe(['first_name' => 'Rewritten', 'last_name' => 'InWorkday'])
         ->and($nyota->get('trainee_type'))->toBe('resident');
 });
 
@@ -679,6 +690,38 @@ function workdayFieldsShown(BlueprintItem $blueprint, string $handle): mixed
     return $field->visibility();
 }
 
+it('hides the Workday name while the entry holds none, and shows it read-only once it does', function (): void {
+    $blueprint = workdayFieldsRecordingBlueprint(['workday_name' => ['type' => 'text', 'visibility' => 'read_only']]);
+    $empty = workdayFieldsPerson('hikaru', ['workday_name' => ['first_name' => '', 'middle_name' => null, 'last_name' => ' ']]);
+    $named = workdayFieldsPerson('nyota');
+
+    // Hidden for an administrator too, and on a create form, where there is no entry yet
+    test()->actingAs(workdayFieldsAdministrator());
+
+    expect(workdayFieldsWritten($blueprint, $empty))->toBe(['workday_name'])
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('hidden')
+        ->and(workdayFieldsWritten($blueprint, $named))->toBe(['workday_name'])
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('read_only')
+        ->and(workdayFieldsWritten($blueprint, null, 'statamic.cp.collections.entries.create'))->toBe(['workday_name'])
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('hidden');
+
+    test()->actingAs(workdayFieldsEditor());
+
+    expect(workdayFieldsWritten($blueprint, $named))->toBe(['workday_name'])
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('read_only');
+});
+
+it('reads a Workday name as present only when a part has text', function (mixed $value, bool $expected): void {
+    expect(WorkdayManagedFields::nameHasText($value))->toBe($expected);
+})->with([
+    'nothing stored' => [null, false],
+    'text rather than parts' => ['Nyota Uhura', false],
+    'no parts' => [[], false],
+    'blank parts' => [['first_name' => '', 'middle_name' => null, 'last_name' => '  '], false],
+    'parts that are not text' => [['first_name' => 5, 'last_name' => ['Uhura']], false],
+    'one part with text' => [['first_name' => '', 'last_name' => 'Uhura'], true],
+]);
+
 it('writes to no field when nothing it shows would change', function (): void {
     $blueprint = workdayFieldsRecordingBlueprint([
         'person_name' => ['type' => 'text'],
@@ -695,7 +738,7 @@ it('writes to no field when nothing it shows would change', function (): void {
 
 it('writes only the fields an editor is locked out of, and only once', function (): void {
     $blueprint = workdayFieldsRecordingBlueprint([
-        'person_name' => ['type' => 'text'],
+        'workday_name' => ['type' => 'text'],
         'uams_workday_id' => ['type' => 'text', 'visibility' => 'read_only'],
         'trainee_type' => ['type' => 'text'],
         'workday_gender' => ['type' => 'text'],
@@ -705,14 +748,14 @@ it('writes only the fields an editor is locked out of, and only once', function 
 
     test()->actingAs(workdayFieldsEditor());
 
-    expect(workdayFieldsWritten($blueprint, $nyota))->toBe(['person_name', 'workday_gender', 'trainee_type'])
-        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only')
+    expect(workdayFieldsWritten($blueprint, $nyota))->toBe(['workday_name', 'workday_gender', 'trainee_type'])
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('read_only')
         ->and(workdayFieldsShown($blueprint, 'trainee_type'))->toBe('read_only')
         ->and(workdayFieldsWritten($blueprint, $nyota))->toBe([])
         // The next person on the shared blueprint gets the trainee type back
         ->and(workdayFieldsWritten($blueprint, $hikaru))->toBe(['trainee_type'])
         ->and(workdayFieldsShown($blueprint, 'trainee_type'))->toBe('visible')
-        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only');
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('read_only');
 });
 
 it('shows a field locked by the legacy `read_only` key to a user the locks do not hold', function (): void {
@@ -747,15 +790,15 @@ it('writes the override marker only for the entry that changes it', function ():
 
 it('shows its rules on the three Control Panel entry form routes', function (string $route): void {
     $blueprint = workdayFieldsRecordingBlueprint([
-        'person_name' => ['type' => 'text'],
+        'workday_name' => ['type' => 'text'],
         'workday_gender' => ['type' => 'text'],
     ]);
     $nyota = workdayFieldsPerson('nyota');
 
     test()->actingAs(workdayFieldsEditor());
 
-    expect(workdayFieldsWritten($blueprint, $nyota, $route))->toBe(['person_name', 'workday_gender'])
-        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only');
+    expect(workdayFieldsWritten($blueprint, $nyota, $route))->toBe(['workday_name', 'workday_gender'])
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('read_only');
 })->with([
     'create' => 'statamic.cp.collections.entries.create',
     'edit' => 'statamic.cp.collections.entries.edit',
@@ -764,20 +807,20 @@ it('shows its rules on the three Control Panel entry form routes', function (str
 
 it('shows the locks on a create form, where there is no entry yet', function (): void {
     $blueprint = workdayFieldsRecordingBlueprint([
-        'person_name' => ['type' => 'text'],
+        'uams_workday_id' => ['type' => 'text'],
         'trainee_type' => ['type' => 'text'],
     ]);
 
     test()->actingAs(workdayFieldsEditor());
 
-    expect(workdayFieldsWritten($blueprint, null, 'statamic.cp.collections.entries.create'))->toBe(['person_name'])
-        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('read_only')
+    expect(workdayFieldsWritten($blueprint, null, 'statamic.cp.collections.entries.create'))->toBe(['uams_workday_id'])
+        ->and(workdayFieldsShown($blueprint, 'uams_workday_id'))->toBe('read_only')
         ->and(workdayFieldsShown($blueprint, 'trainee_type'))->toBe('visible');
 });
 
 it('looks up no field and writes none off the entry form routes, even for a signed-in editor', function (?string $route): void {
     $blueprint = workdayFieldsRecordingBlueprint([
-        'person_name' => ['type' => 'text'],
+        'workday_name' => ['type' => 'text'],
         'workday_gender' => ['type' => 'text'],
         'trainee_type' => ['type' => 'text'],
     ]);
@@ -789,7 +832,7 @@ it('looks up no field and writes none off the entry form routes, even for a sign
 
     expect(workdayFieldsWritten($blueprint, $nyota, $route))->toBe([])
         ->and($blueprint->looked)->toBe([])
-        ->and(workdayFieldsShown($blueprint, 'person_name'))->toBe('visible');
+        ->and(workdayFieldsShown($blueprint, 'workday_name'))->toBe('visible');
 })->with([
     'a call with no route' => null,
     'a visitor page' => 'statamic.site.page',

@@ -4,8 +4,8 @@ fields:
     handle: person_name
     field:
       type: person_name
-      display: 'Legal Name'
-      instructions: 'The name Workday holds for this person. The nickname, pronunciation and display format are set in their own fields below.'
+      display: Name
+      instructions: 'The name the website shows for this person. When Workday holds a different name, it is kept in its own read-only field, and the nickname, pronunciation and display format are set in their own fields below.'
       include_display_format: false
       include_nickname: false
       include_phonetic: false
@@ -13,6 +13,40 @@ fields:
       validate:
         - required
       localizable: false
+  -
+    handle: workday_name
+    field:
+      type: group
+      display: 'Name in Workday'
+      instructions: 'The name Workday last sent for this person. Only the Workday sync changes it, and it is shown here only once there is one.'
+      visibility: read_only
+      replicator_preview: false
+      localizable: false
+      fields:
+        -
+          handle: first_name
+          field:
+            type: text
+            display: 'First Name'
+            visibility: read_only
+        -
+          handle: middle_name
+          field:
+            type: text
+            display: 'Middle Name'
+            visibility: read_only
+        -
+          handle: last_name
+          field:
+            type: text
+            display: 'Last Name'
+            visibility: read_only
+        -
+          handle: generational_suffix
+          field:
+            type: text
+            display: 'Generational Suffix'
+            visibility: read_only
   -
     handle: nickname
     field:

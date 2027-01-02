@@ -567,6 +567,19 @@ it('does not append a duplicate redirect for a source that already redirects', f
         ->and($second->redirectsCreated)->toBe(0);
 });
 
+it("keeps the survivor's Workday name, and takes the other person's only when the survivor has none", function (): void {
+    pmMakePerson('surv', 'survivor', ['workday_name' => ['first_name' => 'Nyota', 'last_name' => 'Uhura']]);
+    pmMakePerson('lose', 'loser', ['workday_name' => ['first_name' => 'Hikaru', 'last_name' => 'Sulu']]);
+    pmMakePerson('bare', 'bare-survivor', []);
+    pmMakePerson('also', 'also-named', ['workday_name' => ['first_name' => 'Montgomery', 'last_name' => 'Scott']]);
+
+    pmService()->merge(['surv', 'lose'], 'surv', []);
+    pmService()->merge(['bare', 'also'], 'bare', []);
+
+    expect(pmData('surv')['workday_name'])->toBe(['first_name' => 'Nyota', 'last_name' => 'Uhura'])
+        ->and(pmData('bare')['workday_name'])->toBe(['first_name' => 'Montgomery', 'last_name' => 'Scott']);
+});
+
 it('reports the applied fields taken from a non-survivor source', function (): void {
     pmMakePerson('surv', 'survivor', ['bio' => 'A', 'email' => 'keep@x.test']);
     pmMakePerson('lose', 'loser', ['bio' => 'B', 'nickname' => 'Nick']);

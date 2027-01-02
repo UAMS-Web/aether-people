@@ -139,10 +139,10 @@ A user group can limit its members to the people linked to certain organizations
 
 For users the editing scope applies to, these fields are read-only, and any attempt to change them is undone on save:
 
-- `person_name`, `uams_worker_query`, `uams_worker_subtype`, `uams_employee_subtype`, `uams_workday_id`, `uams_email` and `workday_gender`, always;
+- `workday_name`, `uams_worker_query`, `uams_worker_subtype`, `uams_employee_subtype`, `uams_workday_id`, `uams_email` and `workday_gender`, always;
 - `trainee_type`, only when the entry's `workday_supplied` list names it.
 
-The nickname, pronunciation and display format fields, and `gender`, stay editable. Locked fields are restored to their stored values in entries, working copies and restored revisions, so a locked field cannot be given a first value either.
+`workday_name` holds the name Workday sent (first, middle and last name and suffix). It is shown, read-only and labeled as coming from Workday, only once it holds a name, and no public page, card, feed or structured data prints it. `person_name` is the name the website shows and stays editable for anyone who may edit the person, as do the nickname, pronunciation and display format fields and `gender`. In Merge People the surviving person keeps their own `workday_name`, and takes the other person's only when the survivor has none. Locked fields are restored to their stored values in entries, working copies and restored revisions, so a locked field cannot be given a first value either.
 
 `uams_email` is the primary UAMS email address, for messages sent to the person. It is optional, and no page, block, contact card or search card of this add-on shows it. The public address is `email`, on the Contact Information tab.
 
