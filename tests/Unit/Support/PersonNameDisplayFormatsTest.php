@@ -1008,8 +1008,6 @@ it('keeps the higher-ranked pattern when two patterns render the same label', fu
     // A middle name equal to the first name makes the middle-only patterns collide with the
     // full-first-only ones, and the middle-only patterns are ranked higher
     expect(displayFormatLabelsByKey('J.', 'J.', 'J'))->toBe([
-        'full_first_middle_initial@ns' => 'J. J. Hoover',
-        'full_first_middle_initial_nickname@ns' => 'J. J. "J" Hoover',
         'middle_only@ns' => 'J. Hoover',
         'middle_only_nickname@ns' => 'J. "J" Hoover',
         'first_initial_middle_initial@ns' => 'J.J. Hoover',
@@ -1086,7 +1084,7 @@ it('prints every part of a stored value that is a lone initial, with no second p
 
     expect(PersonNameDisplayFormats::buildPartialDisplayText($n))->toBe('B. L. C.');
     expect(PersonNameDisplayFormats::buildOptions($n))->not->toBe([]);
-    expect(array_column(PersonNameDisplayFormats::buildOptions($n), 'label'))->toContain('B. L. C.');
+    expect(array_column(PersonNameDisplayFormats::buildOptions($n), 'label'))->toContain('B.L. C.');
 })->with(['stored without period' => 'L', 'stored with period' => 'L.']);
 
 it('runs the first and middle initials together in the initials format, with and without a suffix and nickname', function (): void {
@@ -1122,3 +1120,46 @@ it('runs every initial of a multi-word first and middle name together', function
 
     expect($labels['first_initial_middle_initial@ns'])->toBe('M.J.A.M. Vance');
 });
+
+it('runs two stored initials together in every format that prints both', function (string $first, string $middle): void {
+    $options = PersonNameDisplayFormats::buildOptions(PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => $first],
+        'middle_name' => ['text' => $middle],
+        'nickname' => ['text' => 'Sam'],
+        'last_name' => ['text' => 'Vance'],
+        'no_middle_name' => false,
+        'no_nickname' => false,
+        'no_generational_suffix' => true,
+    ]));
+
+    expect(array_column($options, 'label', 'key'))->toBe([
+        'middle_only@ns' => 'L. Vance',
+        'middle_only_nickname@ns' => 'L. "Sam" Vance',
+        'first_initial_middle_initial@ns' => 'J.L. Vance',
+        'first_initial_middle_initial_nickname@ns' => 'J.L. "Sam" Vance',
+        'full_first_only@ns' => 'J. Vance',
+        'full_first_only_nickname@ns' => 'J. "Sam" Vance',
+        'nickname_only@ns' => 'Sam Vance',
+    ]);
+})->with([
+    'stored without periods' => ['J', 'L'],
+    'stored with periods' => ['J.', 'L.'],
+]);
+
+it('keeps the space between a first or middle name that is not a single initial', function (string $first, string $middle, string $printed): void {
+    $labels = array_column(PersonNameDisplayFormats::buildOptions(PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => $first],
+        'middle_name' => ['text' => $middle],
+        'nickname' => ['text' => ''],
+        'last_name' => ['text' => 'Vance'],
+        'no_middle_name' => false,
+        'no_nickname' => true,
+        'no_generational_suffix' => true,
+    ])), 'label');
+
+    expect($labels)->toContain($printed);
+})->with([
+    'a first name and an initial' => ['James', 'L', 'James L. Vance'],
+    'an initial and a middle name' => ['J', 'Lee', 'J. Lee Vance'],
+    'two initials in one part' => ['J', 'L M', 'J. L. M. Vance'],
+]);

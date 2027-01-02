@@ -118,3 +118,36 @@ describe('first and middle initials together', () => {
 		expect(labels['first_initial_full_middle@ns']).toBe('J. David Vance');
 	});
 });
+
+describe('two stored initials', () => {
+	it('run together in every format that prints both', () => {
+		const labels = buildDisplayFormatOptions(
+			person({
+				first_name: { text: 'J' },
+				middle_name: { text: 'L.' },
+				nickname: { text: 'Sam' },
+				last_name: { text: 'Vance' },
+				no_middle_name: false,
+				no_nickname: false
+			})
+		).map((o) => o.label);
+
+		expect(labels).toEqual([
+			'L. Vance',
+			'L. "Sam" Vance',
+			'J.L. Vance',
+			'J.L. "Sam" Vance',
+			'J. Vance',
+			'J. "Sam" Vance',
+			'Sam Vance'
+		]);
+	});
+
+	it('keep the space when either name is longer than an initial', () => {
+		const labels = buildDisplayFormatOptions(
+			person({ first_name: { text: 'J' }, middle_name: { text: 'Lee' }, no_middle_name: false })
+		).map((o) => o.label);
+
+		expect(labels).toContain('J. Lee Lee');
+	});
+});

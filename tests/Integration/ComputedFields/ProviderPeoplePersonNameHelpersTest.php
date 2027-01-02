@@ -194,6 +194,18 @@ it('prints a legal name part that is a lone initial with its period, and keeps i
     'a name' => ['Lee', 'Lee'],
 ]);
 
+it('passes a legal name pair with no text through as it is', function (): void {
+    $pairs = (new ProviderPeoplePersonNameComputedValues)->getLegalNamePairs(ppnEntry([
+        'person_name' => ppnPersonName([
+            'middle_name' => ['phonetic_text' => 'ɛl'],
+            'last_name' => ['text' => 5, 'phonetic_text' => 'doʊ'],
+        ]),
+    ]));
+
+    expect($pairs['middle_name'])->toBe(['phonetic_text' => 'ɛl'])
+        ->and($pairs['last_name'])->toBe(['text' => 5, 'phonetic_text' => 'doʊ']);
+});
+
 it('returns a null pair for every legal part when the entry has no name', function (): void {
     expect((new ProviderPeoplePersonNameComputedValues)->getLegalNamePairs(ppnEntry([])))
         ->toBe(['first_name' => null, 'middle_name' => null, 'last_name' => null]);

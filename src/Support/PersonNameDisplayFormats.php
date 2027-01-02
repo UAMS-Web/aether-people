@@ -276,10 +276,16 @@ final class PersonNameDisplayFormats
         $mI = self::initials($middle);
         // The first and middle initials of one format run together, as in "J.D."
         $fmI = \str_replace(' ', '', $fI.$mI);
+        // Two stored initials run together in every format that prints both, as in "J.L."
+        $runTogether = self::isSingleInitial($first) && self::isSingleInitial($middle);
         // The parts that print in full carry the period a stored lone initial leaves off
         $first = self::displayPart($first);
         $middle = self::displayPart($middle);
         $last = self::displayPart($last);
+        $join = static fn (string $a, string $b): string => $runTogether ? $a.$b : self::joinParts($a, $b);
+        $fullFullMiddle = $join($first, $middle);
+        $fullInitialMiddle = $join($first, $mI);
+        $initialFullMiddle = $join($fI, $middle);
         $qNick = $hasNick ? '"'.$nick.'"' : null;
 
         $candidates = [];
@@ -297,9 +303,10 @@ final class PersonNameDisplayFormats
             $hasMiddle,
             $hasNick,
             $qNick,
-            $fI,
-            $mI,
             $fmI,
+            $fullFullMiddle,
+            $fullInitialMiddle,
+            $initialFullMiddle,
             $suffix,
             $nick
         ): void {
@@ -340,8 +347,7 @@ final class PersonNameDisplayFormats
                     'full_first_full_middle',
                     self::appendSuffix(
                         self::joinParts(
-                            $first,
-                            $middle,
+                            $fullFullMiddle,
                             $last
                         ),
                         $suffixPart
@@ -352,8 +358,7 @@ final class PersonNameDisplayFormats
                         'full_first_full_middle_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $first,
-                                $middle,
+                                $fullFullMiddle,
                                 $qNick,
                                 $last
                             ),
@@ -366,8 +371,7 @@ final class PersonNameDisplayFormats
                     'full_first_middle_initial',
                     self::appendSuffix(
                         self::joinParts(
-                            $first,
-                            $mI,
+                            $fullInitialMiddle,
                             $last
                         ),
                         $suffixPart
@@ -378,8 +382,7 @@ final class PersonNameDisplayFormats
                         'full_first_middle_initial_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $first,
-                                $mI,
+                                $fullInitialMiddle,
                                 $qNick,
                                 $last
                             ),
@@ -392,8 +395,7 @@ final class PersonNameDisplayFormats
                     'first_initial_full_middle',
                     self::appendSuffix(
                         self::joinParts(
-                            $fI,
-                            $middle,
+                            $initialFullMiddle,
                             $last
                         ),
                         $suffixPart
@@ -404,8 +406,7 @@ final class PersonNameDisplayFormats
                         'first_initial_full_middle_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $fI,
-                                $middle,
+                                $initialFullMiddle,
                                 $qNick,
                                 $last
                             ),
@@ -558,6 +559,14 @@ final class PersonNameDisplayFormats
         $flag = $withSuffix ? 'ws' : 'ns';
 
         return $patternId.'@'.$flag;
+    }
+
+    /**
+     * Whether a name part is a single stored initial: one letter, with or without its period.
+     */
+    private static function isSingleInitial(string $part): bool
+    {
+        return \preg_match('/^\p{L}\.?$/uD', $part) === 1;
     }
 
     /**
