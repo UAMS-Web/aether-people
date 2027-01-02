@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// cspell:ignore ɪɡˈzæmpəl
+
 use PHPUnit\Framework\Assert;
 use Statamic\Entries\Entry as EntryClass;
 use Statamic\Facades\Blueprint;
@@ -40,6 +42,7 @@ function mvfBoot(): void
     $blueprint = Blueprint::makeFromFields([
         'legal_name' => ['type' => 'person_name', 'display' => 'Legal Name'],
         'is_active' => ['type' => 'toggle', 'display' => 'Active'],
+        'name_pronunciation' => ['type' => 'person_name_pronunciation', 'display' => 'Name Pronunciation'],
         'credentials' => ['type' => 'select', 'display' => 'Credentials', 'multiple' => true, 'options' => ['md' => 'M.D.', 'mba' => 'M.B.A.']],
         'languages' => ['type' => 'select', 'display' => 'Languages', 'multiple' => true, 'options' => [['key' => 'es', 'value' => 'Spanish']]],
         'related' => ['type' => 'entries', 'display' => 'Related', 'collections' => [PeopleMergeService::peopleCollection()]],
@@ -175,6 +178,16 @@ it('shows a name as the whole name and its parts by label', function (): void {
     expect(mvfShown($fields, 'legal_name', 0))->toBe('Name: Ana Rivera | First name: Ana | Last name: Rivera (pronounced ree-VAIR-ah) | No middle name: Yes')
         ->and(mvfShown($fields, 'legal_name', 1))->toBe('Name: Ana M. Rivera | First name: Ana | Middle name: M | Last name: Rivera')
         ->and($fields['legal_name']['conflict'])->toBeTrue();
+});
+
+it('shows each name part that has a pronunciation under its label and leaves the others out', function (): void {
+    $fields = mvfFields(
+        ['name_pronunciation' => ['first_name' => 'ˈæ.nə', 'middle_name' => '', 'last_name' => 'ɪɡˈzæmpəl']],
+        ['name_pronunciation' => ['first_name' => '', 'middle_name' => '', 'last_name' => '']],
+    );
+
+    expect(mvfShown($fields, 'name_pronunciation', 0))->toBe('First Name (Phonetic Text): ˈæ.nə | Last Name (Phonetic Text): ɪɡˈzæmpəl')
+        ->and(mvfShown($fields, 'name_pronunciation', 1))->toBe('');
 });
 
 it('says the values differ only in how they are stored when they read the same', function (): void {

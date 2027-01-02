@@ -61,6 +61,7 @@ final class MergeValueFormatter
         'group',
         'partial_date',
         'person_name',
+        'person_name_pronunciation',
         'radio',
         'role_title',
         'replicator',
@@ -327,6 +328,7 @@ final class MergeValueFormatter
             'bard' => $this->text($this->bardText($raw)),
             'date', 'partial_date' => $this->date($raw),
             'person_name' => $this->personName($raw),
+            'person_name_pronunciation' => $this->personNamePronunciation($raw),
             'role_title' => $this->roleTitle($raw),
             'replicator', 'grid', 'group' => $this->nested($type, $config, $raw),
             default => $this->generic($raw),
@@ -629,6 +631,31 @@ final class MergeValueFormatter
         }
 
         return $this->generic($raw);
+    }
+
+    /**
+     * A name pronunciation: the phonetic text of each name part, read under the label the old group showed.
+     *
+     * @param  mixed  $raw  The stored map of `first_name`, `middle_name` and `last_name` to phonetic text
+     * @return array<string, mixed>
+     */
+    private function personNamePronunciation(mixed $raw): array
+    {
+        if (! \is_array($raw)) {
+            return $this->generic($raw);
+        }
+
+        $parts = [];
+
+        foreach (['first_name' => 'First Name (Phonetic Text)', 'middle_name' => 'Middle Name (Phonetic Text)', 'last_name' => 'Last Name (Phonetic Text)'] as $key => $label) {
+            $text = \is_string($raw[$key] ?? null) ? trim($raw[$key]) : '';
+
+            if ($text !== '') {
+                $parts[] = ['label' => $label, 'node' => $this->text($text)];
+            }
+        }
+
+        return $parts === [] ? self::EMPTY : ['kind' => 'parts', 'parts' => $parts];
     }
 
     /**
