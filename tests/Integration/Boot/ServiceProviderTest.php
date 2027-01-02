@@ -22,7 +22,7 @@ covers(ServiceProvider::class);
 /**
  * The add-on boots inside a minimal Statamic.
  *
- * @command  vendor/bin/pest tests/Integration/ServiceProviderTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/ServiceProviderTest.php
  */
 it('is discovered by Statamic as an add-on', function (): void {
     // Expect the add-on among those Statamic booted
@@ -34,7 +34,7 @@ it('publishes its config file under the tag the README names', function (): void
     $paths = ServiceProvider::pathsToPublish(null, 'aether-people-config');
 
     // Expect the package config to publish to the app's config directory
-    expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/aether-people.php')])
+    expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../../config/aether-people.php')])
         ->and(array_values($paths))->toBe([config_path('aether-people.php')]);
 });
 
@@ -76,7 +76,7 @@ it('fills a missing researcher profile config while it registers', function (str
     new ServiceProvider(app())->register();
 
     // Expect the add-on's own file to supply it again
-    $defaults = require __DIR__.'/../../config/'.$key.'.php';
+    $defaults = require __DIR__.'/../../../config/'.$key.'.php';
 
     expect(config($key))->toBe($defaults)
         ->and($defaults)->not->toBeEmpty();
@@ -102,9 +102,9 @@ it('adds the field views, search views and templates to the view finder', functi
     $realPaths = fn (array $paths): array => array_map(realpath(...), array_values(array_filter($paths, is_string(...))));
     $hints = $finder->getHints();
 
-    expect($realPaths($hints['statamic'] ?? []))->toContain(realpath(__DIR__.'/../../resources/field-views'))
-        ->and($realPaths($hints['aether-search'] ?? []))->toContain(realpath(__DIR__.'/../../resources/search-views'))
-        ->and($realPaths($finder->getPaths()))->toContain(realpath(__DIR__.'/../../resources/views'));
+    expect($realPaths($hints['statamic'] ?? []))->toContain(realpath(__DIR__.'/../../../resources/field-views'))
+        ->and($realPaths($hints['aether-search'] ?? []))->toContain(realpath(__DIR__.'/../../../resources/search-views'))
+        ->and($realPaths($finder->getPaths()))->toContain(realpath(__DIR__.'/../../../resources/views'));
 });
 
 it("limits the entry policy to the editor's organizations", function (): void {

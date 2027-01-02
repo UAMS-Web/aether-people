@@ -21,7 +21,7 @@ covers(LensPreviewTargets::class, LensPreviewAddress::class, LensSites::class);
  * The Live Preview targets of a person, one per lens (UAMS-Web/aether-people#552): what the target menu lists and
  * the full address each opens.
  *
- * @command vendor/bin/pest tests/Integration/Lenses/LensPreviewTargetsTest.php
+ * @command vendor/bin/pest tests/Integration/Boot/LensPreviewTargetsTest.php
  */
 beforeEach(function (): void {
     isolateStacheAndBlueprintsIn('lens-preview-targets');
