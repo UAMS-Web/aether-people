@@ -200,6 +200,15 @@ it('leaves out a name part whose stored pronunciation is not text', function ():
         ->and(mvfShown($fields, 'name_pronunciation', 1))->toBe('First Name (Phonetic Text): ˈæ.nə');
 });
 
+it('shows a pronunciation stored as plain text as that text', function (): void {
+    $fields = mvfFields(
+        ['name_pronunciation' => 'ˈæ.nə'],
+        ['name_pronunciation' => 'ˈæ.nə'],
+    );
+
+    expect(mvfShown($fields, 'name_pronunciation', 0))->toBe('ˈæ.nə');
+});
+
 it('says the values differ only in how they are stored when they read the same', function (): void {
     $fields = mvfFields(
         ['legal_name' => ['first_name' => ['text' => 'Ana', 'phonetic_text' => ''], 'last_name' => ['text' => 'Rivera', 'phonetic_text' => '']]],
