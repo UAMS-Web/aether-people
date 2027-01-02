@@ -22,6 +22,7 @@ use Statamic\Stache\Query\EntryQueryBuilder;
 use Statamic\Stache\Query\TermQueryBuilder;
 use Statamic\Taxonomies\LocalizedTerm;
 use Throwable;
+use UAMSWeb\Aether\People\Support\PersonNameDisplayFormats;
 use UAMSWeb\Aether\People\Support\RoleTitleSchemaOutputComputer;
 
 /**
@@ -650,7 +651,7 @@ final class MergeValueFormatter
         };
 
         $parts = [];
-        $whole = [];
+        $legal = [];
 
         foreach (['first_name' => 'First name', 'middle_name' => 'Middle name', 'nickname' => 'Nickname', 'last_name' => 'Last name', 'generational_suffix' => 'Suffix'] as $key => $label) {
             $text = $part($key);
@@ -660,7 +661,7 @@ final class MergeValueFormatter
             }
 
             if ($key !== 'nickname') {
-                $whole[] = $text;
+                $legal[$key] = $text;
             }
 
             $pronounced = \is_array($raw[$key] ?? null) && \is_string($raw[$key]['phonetic_text'] ?? null) ? trim($raw[$key]['phonetic_text']) : '';
@@ -681,6 +682,13 @@ final class MergeValueFormatter
         if ($parts === []) {
             return self::EMPTY;
         }
+
+        // Print the whole name the way the site does, with a lone initial's period
+        $whole = \array_values(\array_filter([
+            PersonNameDisplayFormats::firstAndMiddle($legal['first_name'] ?? '', $legal['middle_name'] ?? ''),
+            PersonNameDisplayFormats::displayPart($legal['last_name'] ?? ''),
+            $legal['generational_suffix'] ?? '',
+        ], static fn (string $segment): bool => $segment !== ''));
 
         return ['kind' => 'parts', 'parts' => $whole === [] ? $parts : [['label' => 'Name', 'node' => $this->text(implode(' ', $whole))], ...$parts]];
     }

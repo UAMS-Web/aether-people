@@ -173,7 +173,7 @@ it('shows a name as the whole name and its parts by label', function (): void {
     );
 
     expect(mvfShown($fields, 'legal_name', 0))->toBe('Name: Ana Rivera | First name: Ana | Last name: Rivera (pronounced ree-VAIR-ah) | No middle name: Yes')
-        ->and(mvfShown($fields, 'legal_name', 1))->toBe('Name: Ana M Rivera | First name: Ana | Middle name: M | Last name: Rivera')
+        ->and(mvfShown($fields, 'legal_name', 1))->toBe('Name: Ana M. Rivera | First name: Ana | Middle name: M | Last name: Rivera')
         ->and($fields['legal_name']['conflict'])->toBeTrue();
 });
 

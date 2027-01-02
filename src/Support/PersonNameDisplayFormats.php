@@ -562,6 +562,23 @@ final class PersonNameDisplayFormats
     }
 
     /**
+     * The first and middle name as printed together: each part with its periods, and with no space between
+     * them when both are one stored initial ("J.L."). Either part may be empty.
+     * Mirrors nothing in JavaScript; the Control Panel preview prints the formats only.
+     */
+    public static function firstAndMiddle(string $first, string $middle): string
+    {
+        $first = \trim($first);
+        $middle = \trim($middle);
+
+        if (self::isSingleInitial($first) && self::isSingleInitial($middle)) {
+            return self::displayPart($first).self::displayPart($middle);
+        }
+
+        return self::joinParts(self::displayPart($first), self::displayPart($middle));
+    }
+
+    /**
      * Whether a name part is a single stored initial: one letter, with or without its period.
      */
     private static function isSingleInitial(string $part): bool
@@ -989,18 +1006,17 @@ final class PersonNameDisplayFormats
         $n = $normalized;
         $segments = [];
 
-        $first = \trim(self::pairSubValue($n, 'first_name', 'text'));
-        if ($first !== '') {
-            $segments[] = self::displayPart($first);
-        }
+        $middle = '';
 
         // The flag is only read through !, which casts it to bool anyway
         // @pest-mutate-ignore: RemoveBooleanCast
         if (! (bool) ($n['no_middle_name'] ?? false)) {
-            $middle = \trim(self::pairSubValue($n, 'middle_name', 'text'));
-            if ($middle !== '') {
-                $segments[] = self::displayPart($middle);
-            }
+            $middle = self::pairSubValue($n, 'middle_name', 'text');
+        }
+
+        $firstAndMiddle = self::firstAndMiddle(self::pairSubValue($n, 'first_name', 'text'), $middle);
+        if ($firstAndMiddle !== '') {
+            $segments[] = $firstAndMiddle;
         }
 
         // The flag is only read through !, which casts it to bool anyway

@@ -1082,7 +1082,7 @@ it('prints every part of a stored value that is a lone initial, with no second p
         'display_format' => null,
     ]);
 
-    expect(PersonNameDisplayFormats::buildPartialDisplayText($n))->toBe('B. L. C.');
+    expect(PersonNameDisplayFormats::buildPartialDisplayText($n))->toBe('B.L. C.');
     expect(PersonNameDisplayFormats::buildOptions($n))->not->toBe([]);
     expect(array_column(PersonNameDisplayFormats::buildOptions($n), 'label'))->toContain('B.L. C.');
 })->with(['stored without period' => 'L', 'stored with period' => 'L.']);
@@ -1163,3 +1163,41 @@ it('keeps the space between a first or middle name that is not a single initial'
     'an initial and a middle name' => ['J', 'Lee', 'J. Lee Vance'],
     'two initials in one part' => ['J', 'L M', 'J. L. M. Vance'],
 ]);
+
+it('runs two stored initials together in the text built with no display format', function (string $first, string $middle, string $printed): void {
+    $n = PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => $first],
+        'middle_name' => ['text' => $middle],
+        'nickname' => ['text' => 'Sam'],
+        'last_name' => ['text' => 'Boyd'],
+        'no_middle_name' => false,
+        'no_nickname' => false,
+        'no_generational_suffix' => false,
+        'generational_suffix' => 'Jr.',
+    ]);
+
+    expect(PersonNameDisplayFormats::buildPartialDisplayText($n))->toBe($printed);
+})->with([
+    'two initials' => ['J', 'L', 'J.L. "Sam" Boyd Jr.'],
+    'two initials with periods' => ['J.', 'L.', 'J.L. "Sam" Boyd Jr.'],
+    'a name and an initial' => ['Jane', 'L', 'Jane L. "Sam" Boyd Jr.'],
+    'an initial and a name' => ['J', 'Lee', 'J. Lee "Sam" Boyd Jr.'],
+]);
+
+it('leaves the middle name out of the text when none is set, and prints the first and middle name together otherwise', function (): void {
+    expect(PersonNameDisplayFormats::firstAndMiddle('J', ''))->toBe('J.')
+        ->and(PersonNameDisplayFormats::firstAndMiddle('', 'L'))->toBe('L.')
+        ->and(PersonNameDisplayFormats::firstAndMiddle(' J ', ' L '))->toBe('J.L.')
+        ->and(PersonNameDisplayFormats::firstAndMiddle('', ''))->toBe('');
+
+    $n = PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => 'J'],
+        'middle_name' => ['text' => 'L'],
+        'last_name' => ['text' => 'Boyd'],
+        'no_middle_name' => true,
+        'no_nickname' => true,
+        'no_generational_suffix' => true,
+    ]);
+
+    expect(PersonNameDisplayFormats::buildPartialDisplayText($n))->toBe('J. Boyd');
+});
