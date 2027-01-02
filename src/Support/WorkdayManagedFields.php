@@ -14,11 +14,12 @@ use Statamic\Facades\YAML;
  * administrator may change (UAMS-Web/uams-statamic-archive#3186, decided on UAMS-Web/uams-statamic-archive#3130).
  *
  * The Workday IDs, `uams_worker_query`, the two subtypes, the primary UAMS
- * email address and the legal name parts in `person_name` are always
- * Workday's; the nickname, the pronunciation and the display format are kept in
- * fields of their own that stay editable (see `PersonNameComposite`), and
- * `gender` stays editable beside the read-only `workday_gender` (see
- * `WorkdayGender`). A trainee status field is Workday's only once the Workday
+ * email address and `workday_name`, the name Workday sent, are always
+ * Workday's. `person_name` is the name the website shows and stays editable
+ * (UAMS-Web/aether-people#598), as do the nickname, the pronunciation and the
+ * display format, which are kept in fields of their own (see
+ * `PersonNameComposite`); `gender` stays editable beside the read-only
+ * `workday_gender` (see `WorkdayGender`). A trainee status field is Workday's only once the Workday
  * sync has listed it in the entry's `workday_supplied` data, which only the sync writes;
  * until then it is an ordinary field an editor answers. The administrators the
  * people editing scope leaves unscoped (super users, and users who may configure
@@ -34,10 +35,15 @@ final class WorkdayManagedFields
     public const string PROVENANCE_KEY = 'workday_supplied';
 
     /**
+     * The field holding the name Workday sent: first, middle and last name and suffix.
+     */
+    public const string NAME_FIELD = 'workday_name';
+
+    /**
      * Fields that are always Workday's. `uams_workday_id` is the group holding
      * the four Workday IDs, so locking it locks each of them, `uams_email` is
-     * the primary UAMS address, which no public output shows, `person_name`
-     * holds only the legal name parts, and `workday_gender` holds what Workday
+     * the primary UAMS address, which no public output shows, `workday_name`
+     * holds the name Workday sent, and `workday_gender` holds what Workday
      * sent for `gender`, which itself stays editable (UAMS-Web/uams-statamic-archive#3187).
      *
      * @var list<string>
@@ -47,7 +53,7 @@ final class WorkdayManagedFields
     // list `lockedHandles()` returns, and hand-applying each removal fails that test.
     // @pest-mutate-ignore: RemoveArrayItem
     public const array ALWAYS_LOCKED = [
-        'person_name',
+        self::NAME_FIELD,
         'uams_worker_query',
         'uams_worker_subtype',
         'uams_employee_subtype',
@@ -168,6 +174,20 @@ final class WorkdayManagedFields
         }
 
         return $incomingData;
+    }
+
+    /**
+     * Whether a `workday_name` value holds a name: at least one of its parts has text.
+     *
+     * @param  mixed  $value  The stored `workday_name` value
+     */
+    public static function nameHasText(mixed $value): bool
+    {
+        if (! \is_array($value)) {
+            return false;
+        }
+
+        return array_any($value, fn ($part): bool => \is_string($part) && trim($part) !== '');
     }
 
     /**

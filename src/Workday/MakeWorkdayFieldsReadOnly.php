@@ -26,6 +26,9 @@ use UAMSWeb\Aether\People\Support\WorkdayManagedFields;
  * only the editing surface; `RestoreWorkdayManagedFields` is what keeps a
  * locked value unchanged on save.
  *
+ * It hides `workday_name` while the entry holds no Workday name, so an editor
+ * sees the field only once the Workday sync has filled it (UAMS-Web/aether-people#599).
+ *
  * It also marks `workday_gender` "Overridden" when the entry's `gender` differs
  * from it (UAMS-Web/uams-statamic-archive#3133), for every user, administrators included, since the marker
  * only describes the entry and locks nothing.
@@ -132,6 +135,11 @@ class MakeWorkdayFieldsReadOnly
 
             $visibility = $locked ? 'read_only' : $base;
 
+            // Show the Workday name only once there is one
+            if ($handle === WorkdayManagedFields::NAME_FIELD && ! $this->entryHoldsWorkdayName($entry)) {
+                $visibility = 'hidden';
+            }
+
             // Leave a field that already shows it alone: each write resolves every field again
             if ($field->visibility() === $visibility) {
                 continue;
@@ -144,6 +152,16 @@ class MakeWorkdayFieldsReadOnly
         }
 
         $this->markOverride($blueprint, $entry);
+    }
+
+    /**
+     * Whether the entry being edited holds a Workday name. A new entry holds none.
+     *
+     * @param  mixed  $entry  The entry being edited, or null when creating one
+     */
+    private function entryHoldsWorkdayName(mixed $entry): bool
+    {
+        return $entry instanceof Entry && WorkdayManagedFields::nameHasText($entry->get(WorkdayManagedFields::NAME_FIELD));
     }
 
     /**

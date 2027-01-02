@@ -78,11 +78,11 @@ The same scope produces "You cannot add or remove ...: they are not linked to an
 
 ## A field comes back to its old value after saving
 
-A change to the name, a worker type, a Workday id, `uams_email` or `workday_gender` does not stick.
+A change to the Workday name, a worker type, a Workday id, `uams_email` or `workday_gender` does not stick.
 
 **Cause:** these fields are managed by Workday. For a user limited by the editing scope they are read-only, and a save restores the stored value. `trainee_type` is locked only when the entry's `workday_supplied` list names it.
 
-**Fix:** change the value in Workday. The nickname, pronunciation and display format fields, and `gender`, stay editable. See [Workday-managed fields](Control-Panel-tools.md#workday-managed-fields).
+**Fix:** change the value in Workday. The name the website shows (`person_name`), the nickname, pronunciation and display format fields, and `gender`, stay editable. See [Workday-managed fields](Control-Panel-tools.md#workday-managed-fields).
 
 ## Fixed
 

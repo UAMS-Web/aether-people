@@ -202,3 +202,23 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Showing the email until someone answers no.
 
 **Companion.** `UAMS-Web/uams-statamic#272`, `UAMS-Web/aether-people#468`.
+
+## 2027-01-02: Workday's name is kept apart from the name the website shows (UAMS-Web/aether-people#598)
+
+**Decision.** Workday's name has its own read-only field, `workday_name` (first, middle and last name and suffix), which only the Workday sync writes. It shows on the entry only once it holds a name. The name the website shows, `person_name`, is editable by anyone who may edit the person. This replaces the `person_name` row of the decision on UAMS-Web/uams-statamic-archive#3130, which locked it.
+
+**Why.** A locked name left no way to correct how the website shows a person, and no way to hold a name for a person who is not in Workday.
+
+- `workday_name` is in the locked list, so a change to it is undone on save in entries, working copies and restored revisions.
+- No public page, card, feed or structured data prints it.
+- A merge of duplicate people keeps the survivor's `workday_name` and takes the other person's only when the survivor has none.
+- The other locked fields stay locked: the Workday IDs, the worker and employee fields, `uams_email`, and the trainee type when Workday supplied it.
+
+**Rejected.**
+
+- Keeping the lock with exceptions for people outside Workday: each exception is another case to decide and to explain to an editor.
+- A separate linked Workday record: it doubles every person and every merge.
+
+**Follow-ups.** `UAMS-Web/aether-people#600` (Workday's name joins the alternate names), `UAMS-Web/aether-people#601` (nickname, pronunciation and display format back in the name field), `UAMS-Web/aether-people#602` (a switch for a gender other than Workday's).
+
+**Companion.** `UAMS-Web/aether-people#598`, `UAMS-Web/aether-people#599`, `UAMS-Web/uams-statamic-archive#3130`.
