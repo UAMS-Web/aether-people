@@ -173,6 +173,39 @@ it('returns the legal name parts as stored pairs, null where a part is not a pai
     ]);
 });
 
+it('prints a legal name part that is a lone initial with its period, and keeps its pronunciation', function (string $stored, string $printed): void {
+    $pairs = (new ProviderPeoplePersonNameComputedValues)->getLegalNamePairs(ppnEntry([
+        'person_name' => ppnPersonName([
+            'first_name' => ['text' => 'Q', 'phonetic_text' => 'kju'],
+            'no_middle_name' => false,
+            'middle_name' => ['text' => $stored, 'phonetic_text' => 'ɛl'],
+        ]),
+    ]));
+
+    expect($pairs)->toBe([
+        'first_name' => ['text' => 'Q.', 'phonetic_text' => 'kju'],
+        'middle_name' => ['text' => $printed, 'phonetic_text' => 'ɛl'],
+        'last_name' => ['text' => 'Doe', 'phonetic_text' => 'doʊ'],
+    ]);
+})->with([
+    'one letter' => ['L', 'L.'],
+    'one letter with its period' => ['L.', 'L.'],
+    'two letters' => ['A B', 'A. B.'],
+    'a name' => ['Lee', 'Lee'],
+]);
+
+it('passes a legal name pair with no text through as it is', function (): void {
+    $pairs = (new ProviderPeoplePersonNameComputedValues)->getLegalNamePairs(ppnEntry([
+        'person_name' => ppnPersonName([
+            'middle_name' => ['phonetic_text' => 'ɛl'],
+            'last_name' => ['text' => 5, 'phonetic_text' => 'doʊ'],
+        ]),
+    ]));
+
+    expect($pairs['middle_name'])->toBe(['phonetic_text' => 'ɛl'])
+        ->and($pairs['last_name'])->toBe(['text' => 5, 'phonetic_text' => 'doʊ']);
+});
+
 it('returns a null pair for every legal part when the entry has no name', function (): void {
     expect((new ProviderPeoplePersonNameComputedValues)->getLegalNamePairs(ppnEntry([])))
         ->toBe(['first_name' => null, 'middle_name' => null, 'last_name' => null]);
@@ -759,8 +792,8 @@ it('merges the phonetics of the same first and middle text across the primary an
 
     $rows = (new ProviderPeoplePersonNameComputedValues)->getAlternateNameList($entry);
 
-    expect($rows)->toContain(['text' => 'Jane Q Doe', 'phonetic_text' => 'ʤeɪn kju doʊ'])
-        ->and($rows)->toContain(['text' => 'Jane Q Roe', 'phonetic_text' => 'ʤeɪn kju roʊ']);
+    expect($rows)->toContain(['text' => 'Jane Q. Doe', 'phonetic_text' => 'ʤeɪn kju doʊ'])
+        ->and($rows)->toContain(['text' => 'Jane Q. Roe', 'phonetic_text' => 'ʤeɪn kju roʊ']);
 });
 
 it('expands an alternate name that follows an incomplete one, with its middle name and suffix', function (): void {
@@ -782,7 +815,7 @@ it('expands an alternate name that follows an incomplete one, with its middle na
 
     $rows = (new ProviderPeoplePersonNameComputedValues)->getAlternateNameList($entry);
 
-    expect($rows)->toContain(['text' => 'Jane Q Smith III', 'phonetic_text' => 'ʤeɪn kju smɪθ ðə θɜrd'])
+    expect($rows)->toContain(['text' => 'Jane Q. Smith III', 'phonetic_text' => 'ʤeɪn kju smɪθ ðə θɜrd'])
         ->and($rows)->toContain(['text' => 'Jane Smith', 'phonetic_text' => 'ʤeɪn smɪθ']);
 });
 
@@ -869,13 +902,14 @@ it('tells rows apart by text and phonetic even when their concatenations match',
 
 it('keeps only the regulatory credentials that name a term, skipping unusable slugs without stopping', function (): void {
     // Every id resolves, so a slug is dropped only by the check on the slug itself
-    $term = ppnTerm('Any', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
-    Term::shouldReceive('find')->andReturn($term);
+    $doctor = ppnTerm('Doctor', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
+    $nurse = ppnTerm('Nurse', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
+    Term::shouldReceive('find')->andReturnUsing(fn (string $id): LocalizedTerm => $id === 'credentials::md' ? $doctor : $nurse);
 
     $names = new ProviderPeoplePersonNameComputedValues;
 
     expect($names->getDisplayNameFullWithClinicalCredentials(ppnEntry(['person_name' => ppnPersonName(), 'credentials' => ['', 'md', 1.5, 'rn']]))['text'])
-        ->toBe('Jane Doe, Any, Any');
+        ->toBe('Jane Doe, Doctor, Nurse');
 });
 
 it('reads no abbreviation phonetics from an empty string, even when every id resolves', function (): void {

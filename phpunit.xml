@@ -12,6 +12,10 @@
         `Unit` is pure PHP, and `Integration` boots a minimal Statamic through
         Orchestra Testbench. There is no `Feature` suite: the add-on has no host
         application of its own.
+
+        `tests/Integration/Boot/` holds the tests that assert what the service provider registers.
+        PHPUnit orders a directory by path, so they run before the rest of the suite, and a mutant
+        of the provider, which every booting test covers, fails early (UAMS-Web/aether-people#584).
     -->
     <testsuites>
         <testsuite name="Unit">

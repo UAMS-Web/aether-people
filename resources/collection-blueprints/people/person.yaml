@@ -1425,6 +1425,18 @@ tabs:
             config:
               localizable: false
       -
+        display: 'Public pages'
+        fields:
+          -
+            handle: public_pages
+            field:
+              type: public_pages
+              display: 'Public pages'
+              instructions: 'The addresses where this person appears on the public sites, or why a page does not exist. Read from the saved entry.'
+              visibility: computed
+              localizable: false
+              listable: false
+      -
         display: 'Sitemap'
         fields:
           -

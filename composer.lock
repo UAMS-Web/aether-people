@@ -9610,16 +9610,16 @@
         },
         {
             "name": "uams-web/aether-fieldtypes",
-            "version": "v0.9.3",
+            "version": "v0.10.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-fieldtypes.git",
-                "reference": "54cbdbd90722308934ddf891a29f9a7678806ade"
+                "reference": "bd96410f5422089366aa4b17abc1cb87f71ea30c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/54cbdbd90722308934ddf891a29f9a7678806ade",
-                "reference": "54cbdbd90722308934ddf891a29f9a7678806ade",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/bd96410f5422089366aa4b17abc1cb87f71ea30c",
+                "reference": "bd96410f5422089366aa4b17abc1cb87f71ea30c",
                 "shasum": ""
             },
             "require": {
@@ -9641,7 +9641,7 @@
                 "rector/rector": "^2.7",
                 "uams-web/aether-form-settings": ">=0.7.0 <1.0",
                 "uams-web/patches-orchestra-testbench-core": "1.3.0",
-                "uams-web/patches-pest-plugin-mutate": "1.7.0"
+                "uams-web/patches-pest-plugin-mutate": "1.7.1"
             },
             "suggest": {
                 "uams-web/aether-form-settings": "Evaluates the field conditions the Replicator rules read through FieldRequiredHelper",
@@ -9689,8 +9689,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-fieldtypes/issues",
                 "source": "https://github.com/UAMS-Web/aether-fieldtypes"
             },
-            "time": "2026-12-28T14:35:34+00:00",
-            "published-time": "2026-12-28T14:41:53+00:00"
+            "time": "2026-12-31T09:43:31+00:00",
+            "published-time": "2026-12-31T09:47:51+00:00"
         },
         {
             "name": "uams-web/aether-geography",
@@ -15074,16 +15074,16 @@
         },
         {
             "name": "uams-web/patches-pest-plugin-mutate",
-            "version": "v1.7.0",
+            "version": "v1.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/patches-pest-plugin-mutate.git",
-                "reference": "e9ace59dbf22549b9e98199e050eba8b6e900bc2"
+                "reference": "0d791ac8d08ddbe4704825f0762a777dcda8b175"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/patches-pest-plugin-mutate/zipball/e9ace59dbf22549b9e98199e050eba8b6e900bc2",
-                "reference": "e9ace59dbf22549b9e98199e050eba8b6e900bc2",
+                "url": "https://api.github.com/repos/UAMS-Web/patches-pest-plugin-mutate/zipball/0d791ac8d08ddbe4704825f0762a777dcda8b175",
+                "reference": "0d791ac8d08ddbe4704825f0762a777dcda8b175",
                 "shasum": ""
             },
             "require": {
@@ -15119,7 +15119,7 @@
                         },
                         {
                             "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-drop-parallel-runner-options.patch",
-                            "description": "Drop the parallel runner's options (--passthru-php, --processes and the rest) from each mutant child so a parallel run given one cannot score every mutant killed (temporary; see UAMS-Web/uams-statamic-archive#2926, UAMS-Web/uams-statamic-archive#2947)"
+                            "description": "Drop --shard, --update-shards and the parallel runner's options (--passthru-php, --processes and the rest) from each mutant child so a run given one cannot score every mutant killed, or write the shard timings of one mutant's tests (temporary; see UAMS-Web/uams-statamic-archive#2926, UAMS-Web/uams-statamic-archive#2947, UAMS-Web/patches-pest-plugin-mutate#249, UAMS-Web/patches-pest-plugin-mutate#257)"
                         },
                         {
                             "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-function-defaults.patch",
@@ -15183,8 +15183,8 @@
                 "issues": "https://github.com/UAMS-Web/patches-pest-plugin-mutate/issues",
                 "source": "https://github.com/UAMS-Web/patches-pest-plugin-mutate"
             },
-            "time": "2026-12-27T03:47:37+00:00",
-            "published-time": "2026-12-27T03:53:03+00:00"
+            "time": "2026-12-27T23:16:23+00:00",
+            "published-time": "2026-12-27T23:20:33+00:00"
         },
         {
             "name": "uams-web/patches-statamic-cms",

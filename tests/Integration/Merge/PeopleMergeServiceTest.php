@@ -11,6 +11,7 @@ use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Globals\Variables;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
+use UAMSWeb\Aether\People\Duplicates\NotDuplicateMarks;
 use UAMSWeb\Aether\People\Merge\PeopleMergeException;
 use UAMSWeb\Aether\People\Merge\PeopleMergeService;
 use UAMSWeb\Aether\People\Merge\RedirectsGlobalWriter;
@@ -361,6 +362,34 @@ it('keeps the answer that belongs to the merged contact email', function (array 
     'a no on the survivor' => [['email' => 'a@example.test', 'email_public_query' => false], ['email' => 'a@example.test', 'email_public_query' => true], false],
     'a no for another address' => [['email' => 'a@example.test'], ['email' => 'b@example.test', 'email_public_query' => false], false],
 ]);
+
+it('keeps the pairs marked as different people, naming the survivor where they named the retired entry', function (): void {
+    pmMakePerson('surv', 'survivor', ['bio' => 'A']);
+    pmMakePerson('lose', 'loser', ['bio' => 'B']);
+    pmMakePerson('other', 'other', ['bio' => 'C']);
+
+    (new NotDuplicateMarks)->mark('lose', 'other', 'user-1');
+
+    pmService()->merge(['surv', 'lose'], 'surv', []);
+
+    $pairs = array_map(static fn (array $pair): array => [$pair['a'], $pair['b'], $pair['by']], (new NotDuplicateMarks)->all());
+
+    expect($pairs)->toBe([['other', 'surv', 'user-1']]);
+});
+
+it('does not move marks when a merge is only previewed', function (): void {
+    pmMakePerson('surv', 'survivor', ['bio' => 'A']);
+    pmMakePerson('lose', 'loser', ['bio' => 'B']);
+    pmMakePerson('other', 'other', ['bio' => 'C']);
+
+    (new NotDuplicateMarks)->mark('lose', 'other', 'user-1');
+
+    pmService()->preview(['surv', 'lose'], 'surv', []);
+
+    $pairs = array_map(static fn (array $pair): array => [$pair['a'], $pair['b']], (new NotDuplicateMarks)->all());
+
+    expect($pairs)->toBe([['lose', 'other']]);
+});
 
 it('creates a redirect from the retired URL to the survivor URL', function (): void {
     pmMakePerson('surv', 'jane-smith', ['bio' => 'A']);

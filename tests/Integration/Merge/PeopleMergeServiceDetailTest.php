@@ -112,7 +112,7 @@ function pmdLocalize(Statamic\Entries\Entry $origin, string $site, string $slug)
 /**
  * The reconciliation's field rows keyed by handle.
  *
- * @return array<string, array{handle: string, display: string, type: string, conflict: bool, values: list<array{entry_id: string, value: mixed, display: string, has_value: bool}>, default_source: string}>
+ * @return array<string, array{handle: string, display: string, type: string, conflict: bool, empty_for_all?: bool, same_when_shown?: bool, values: list<array{entry_id: string, value: mixed, display: string, has_value: bool}>, views?: array<string, array{view: array<string, mixed>, shown: string}>, default_source: string}>
  */
 function pmdFields(MergeReconciliation $reconciliation): array
 {

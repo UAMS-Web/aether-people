@@ -93,6 +93,10 @@ jobs:
       # lower limit: the `role_title` move, about 15,000 added lines, hit 120 minutes (#127).
       # 360 is GitHub's longest job.
       mutate-timeout-minutes: 360
+      # Splits a change of several files under `mutate-paths` across up to 8 jobs, balanced by file size, as
+      # UAMS-Web/aether-wordpress-importer does. One file stays one job, so a change to one file is no faster,
+      # and each job is held to the limit above (#579).
+      mutate-shards: 8
       # The weekly full pass takes its own timeout, which the pull-request value above does not touch. The
       # first scheduled run was cancelled at the 180-minute default (#43); a full pass then took 224 minutes,
       # and 360 is GitHub's longest job (#106).

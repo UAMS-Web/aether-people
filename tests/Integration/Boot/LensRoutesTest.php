@@ -18,7 +18,7 @@ covers(ServiceProvider::class);
  * Each configured lens is routed under every site it is active on, ahead of Statamic's catch-all
  * (UAMS-Web/uams-statamic-archive#1635 and UAMS-Web/uams-statamic-archive#1636).
  *
- * @command vendor/bin/pest tests/Integration/Http/LensRoutesTest.php
+ * @command vendor/bin/pest tests/Integration/Boot/LensRoutesTest.php
  */
 
 /**

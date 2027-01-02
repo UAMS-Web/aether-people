@@ -274,6 +274,18 @@ final class PersonNameDisplayFormats
 
         $fI = self::initials($first);
         $mI = self::initials($middle);
+        // The first and middle initials of one format run together, as in "J.D."
+        $fmI = \str_replace(' ', '', $fI.$mI);
+        // Two stored initials run together in every format that prints both, as in "J.L."
+        $runTogether = self::isSingleInitial($first) && self::isSingleInitial($middle);
+        // The parts that print in full carry the period a stored lone initial leaves off
+        $first = self::displayPart($first);
+        $middle = self::displayPart($middle);
+        $last = self::displayPart($last);
+        $join = static fn (string $a, string $b): string => $runTogether ? $a.$b : self::joinParts($a, $b);
+        $fullFullMiddle = $join($first, $middle);
+        $fullInitialMiddle = $join($first, $mI);
+        $initialFullMiddle = $join($fI, $middle);
         $qNick = $hasNick ? '"'.$nick.'"' : null;
 
         $candidates = [];
@@ -291,8 +303,10 @@ final class PersonNameDisplayFormats
             $hasMiddle,
             $hasNick,
             $qNick,
-            $fI,
-            $mI,
+            $fmI,
+            $fullFullMiddle,
+            $fullInitialMiddle,
+            $initialFullMiddle,
             $suffix,
             $nick
         ): void {
@@ -333,8 +347,7 @@ final class PersonNameDisplayFormats
                     'full_first_full_middle',
                     self::appendSuffix(
                         self::joinParts(
-                            $first,
-                            $middle,
+                            $fullFullMiddle,
                             $last
                         ),
                         $suffixPart
@@ -345,8 +358,7 @@ final class PersonNameDisplayFormats
                         'full_first_full_middle_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $first,
-                                $middle,
+                                $fullFullMiddle,
                                 $qNick,
                                 $last
                             ),
@@ -359,8 +371,7 @@ final class PersonNameDisplayFormats
                     'full_first_middle_initial',
                     self::appendSuffix(
                         self::joinParts(
-                            $first,
-                            $mI,
+                            $fullInitialMiddle,
                             $last
                         ),
                         $suffixPart
@@ -371,8 +382,7 @@ final class PersonNameDisplayFormats
                         'full_first_middle_initial_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $first,
-                                $mI,
+                                $fullInitialMiddle,
                                 $qNick,
                                 $last
                             ),
@@ -385,8 +395,7 @@ final class PersonNameDisplayFormats
                     'first_initial_full_middle',
                     self::appendSuffix(
                         self::joinParts(
-                            $fI,
-                            $middle,
+                            $initialFullMiddle,
                             $last
                         ),
                         $suffixPart
@@ -397,8 +406,7 @@ final class PersonNameDisplayFormats
                         'first_initial_full_middle_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $fI,
-                                $middle,
+                                $initialFullMiddle,
                                 $qNick,
                                 $last
                             ),
@@ -435,8 +443,7 @@ final class PersonNameDisplayFormats
                     'first_initial_middle_initial',
                     self::appendSuffix(
                         self::joinParts(
-                            $fI,
-                            $mI,
+                            $fmI,
                             $last
                         ),
                         $suffixPart
@@ -447,8 +454,7 @@ final class PersonNameDisplayFormats
                         'first_initial_middle_initial_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $fI,
-                                $mI,
+                                $fmI,
                                 $qNick,
                                 $last
                             ),
@@ -553,6 +559,48 @@ final class PersonNameDisplayFormats
         $flag = $withSuffix ? 'ws' : 'ns';
 
         return $patternId.'@'.$flag;
+    }
+
+    /**
+     * The first and middle name as printed together: each part with its periods, and with no space between
+     * them when both are one stored initial ("J.L."). Either part may be empty.
+     * Mirrors nothing in JavaScript; the Control Panel preview prints the formats only.
+     */
+    public static function firstAndMiddle(string $first, string $middle): string
+    {
+        $first = \trim($first);
+        $middle = \trim($middle);
+
+        if (self::isSingleInitial($first) && self::isSingleInitial($middle)) {
+            return self::displayPart($first).self::displayPart($middle);
+        }
+
+        return self::joinParts(self::displayPart($first), self::displayPart($middle));
+    }
+
+    /**
+     * Whether a name part is a single stored initial: one letter, with or without its period.
+     */
+    private static function isSingleInitial(string $part): bool
+    {
+        return \preg_match('/^\p{L}\.?$/uD', $part) === 1;
+    }
+
+    /**
+     * A name part that is one letter, or several single letters, printed with a period after each
+     * ("L" as "L.", "A B" as "A. B."). The site stores a lone initial without its period, because the
+     * name rule refuses "L." on its own. A part that already has its periods prints them once, and any
+     * other part is returned as given. Mirrors `displayPart()` in personNameDisplayFormats.js.
+     */
+    public static function displayPart(string $part): string
+    {
+        if (\preg_match('/^\p{L}(?:[.\s]+\p{L})*\.?$/uD', $part) !== 1) {
+            return $part;
+        }
+
+        \preg_match_all('/\p{L}/u', $part, $letters);
+
+        return \implode(' ', \array_map(static fn (string $l): string => $l.'.', $letters[0]));
     }
 
     /**
@@ -958,18 +1006,17 @@ final class PersonNameDisplayFormats
         $n = $normalized;
         $segments = [];
 
-        $first = \trim(self::pairSubValue($n, 'first_name', 'text'));
-        if ($first !== '') {
-            $segments[] = $first;
-        }
+        $middle = '';
 
         // The flag is only read through !, which casts it to bool anyway
         // @pest-mutate-ignore: RemoveBooleanCast
         if (! (bool) ($n['no_middle_name'] ?? false)) {
-            $middle = \trim(self::pairSubValue($n, 'middle_name', 'text'));
-            if ($middle !== '') {
-                $segments[] = $middle;
-            }
+            $middle = self::pairSubValue($n, 'middle_name', 'text');
+        }
+
+        $firstAndMiddle = self::firstAndMiddle(self::pairSubValue($n, 'first_name', 'text'), $middle);
+        if ($firstAndMiddle !== '') {
+            $segments[] = $firstAndMiddle;
         }
 
         // The flag is only read through !, which casts it to bool anyway
@@ -983,7 +1030,7 @@ final class PersonNameDisplayFormats
 
         $last = \trim(self::pairSubValue($n, 'last_name', 'text'));
         if ($last !== '') {
-            $segments[] = $last;
+            $segments[] = self::displayPart($last);
         }
 
         // The flag is only read through !, which casts it to bool anyway

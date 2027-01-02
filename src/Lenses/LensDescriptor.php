@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\Lenses;
 
+use Illuminate\Support\Str;
+
 /**
  * An immutable description of a single people lens (UAMS-Web/uams-statamic-archive#1636).
  *
@@ -20,6 +22,7 @@ final readonly class LensDescriptor
      * @param  class-string<LensGate>|null  $gate  The gate class, or null for an ungated lens.
      * @param  string  $route  The URL pattern with a `{slug}` placeholder, relative to a site prefix.
      * @param  list<string>  $sites  Site handles the lens is active on; `['*']` means every site.
+     * @param  string|null  $label  The lens's name in the editor's words, or null to make one from the handle (UAMS-Web/aether-people#551).
      */
     public function __construct(
         public string $handle,
@@ -27,6 +30,7 @@ final readonly class LensDescriptor
         public ?string $gate,
         public string $route,
         public array $sites,
+        public ?string $label = null,
     ) {}
 
     /**
@@ -36,5 +40,13 @@ final readonly class LensDescriptor
     {
         return \in_array('*', $this->sites, true)
             || \in_array($site, $this->sites, true);
+    }
+
+    /**
+     * The lens's name for an editor: its `label`, or the handle made into words (`researcher` reads `Researcher`).
+     */
+    public function displayName(): string
+    {
+        return $this->label ?? Str::headline($this->handle);
     }
 }

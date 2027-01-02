@@ -200,7 +200,6 @@ fields:
                   field:
                     type: role_title
                     display: Title
-                    replicator_preview: false
                     localizable: false
                     enabled_configurations:
                       - faculty
@@ -248,7 +247,6 @@ fields:
                   field:
                     type: role_title
                     display: Title
-                    replicator_preview: false
                     enabled_configurations:
                       - academic_leadership
                     scope_unit_row_link: department
@@ -302,7 +300,6 @@ fields:
                   field:
                     type: role_title
                     display: Title
-                    replicator_preview: false
                     enabled_configurations:
                       - clinical_leadership
                     scope_unit_row_link: service_line
@@ -357,7 +354,6 @@ fields:
                   field:
                     type: role_title
                     display: Title
-                    replicator_preview: false
                     enabled_configurations:
                       - institutional_leadership
                     scope_unit_row_link: department
@@ -405,7 +401,6 @@ fields:
                   field:
                     type: role_title
                     display: Title
-                    replicator_preview: false
                     validate:
                       - required
                       - sometimes

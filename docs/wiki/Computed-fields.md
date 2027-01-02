@@ -9,8 +9,10 @@ The clinical computed fields (`clinical_title`, `appointment_context`, `regions`
 | `display_name_full`, `display_name_full_with_prefix`, `display_name_full_with_credentials`, `display_name_full_with_clinical_credentials`, `display_name_short_with_prefix` | The person's name in the display format they chose, with the prefix or credentials the handle names. |
 | `full_name`, `full_name_with_credentials`, `full_name_with_prefix` | The legal-order full name with the same variations. |
 | `nickname_list`, `alternate_name_list` | The nicknames and alternate names. |
-| `legal_name_pairs` | The legal name as text and phonetic pairs. |
+| `legal_name_pairs` | The legal name as text and phonetic pairs. A part that is one letter prints with its period, so `L` reads `L.`. |
 | `prefix` | The name prefix. |
+
+A credential shows as its term's **Abbreviation**, and as its **Title** only when the term has no abbreviation, so the two Ph.D. terms both read "Ph.D." after a name although their titles differ for editors. Credentials that end up with the same text show it once, in the order they were selected.
 
 ## Listing and publications
 

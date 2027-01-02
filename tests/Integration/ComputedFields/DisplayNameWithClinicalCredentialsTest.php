@@ -168,3 +168,85 @@ it('reads an integer slug as a string, as the full name does', function (): void
     expect($names->getDisplayNameFullWithClinicalCredentials(clinicalNamePerson([5]))['text'])->toBe('Jane Doe, Five')
         ->and($names->getDisplayNameFullWithCredentials(clinicalNamePerson([5]))['text'])->toBe('Jane Doe, Five');
 });
+
+it('shows the abbreviation of a credential rather than its editor title (UAMS-Web/aether-people#562)', function (): void {
+    $regulatory = ['clinical_query' => true, 'clinical_statutory_credential_query' => true];
+    clinicalNameServeTerms([
+        'phd_clinical' => clinicalNameTerm('Ph.D. (Clinical [Psychologists, et al.])', [...$regulatory, 'abbreviation' => 'Ph.D.']),
+        'm-a' => clinicalNameTerm('M.A. (Master of Arts)', [...$regulatory, 'abbreviation' => '  M.A.  ']),
+    ]);
+    $names = new ProviderPeoplePersonNameComputedValues;
+    $person = clinicalNamePerson(['phd_clinical', 'm-a']);
+
+    expect($names->getDisplayNameFullWithCredentials($person)['text'])->toBe('Jane Doe, Ph.D., M.A.')
+        ->and($names->getDisplayNameFullWithClinicalCredentials($person)['text'])->toBe('Jane Doe, Ph.D., M.A.')
+        ->and($names->getFullNameWithCredentials($person)['text'])->toContain(', Ph.D., M.A.')
+        ->and($names->getFullNameWithCredentials($person)['text'])->not->toContain('Clinical');
+});
+
+it('shows the title of a credential that has no usable abbreviation', function (mixed $abbreviation): void {
+    clinicalNameServeTerms(['x' => clinicalNameTerm('Titled Credential', ['abbreviation' => $abbreviation])]);
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['x']))['text'])->toBe('Jane Doe, Titled Credential');
+})->with([
+    'absent' => [null],
+    'empty' => [''],
+    'blank' => ['   '],
+    'not text' => [['Ph.D.']],
+]);
+
+it('shows a credential once when two credentials share an abbreviation', function (): void {
+    clinicalNameServeTerms([
+        'phd_clinical' => clinicalNameTerm('Ph.D. (Clinical [Psychologists, et al.])', ['abbreviation' => 'Ph.D.']),
+        'phd_nonclinical' => clinicalNameTerm('Ph.D. (Non-Clinical)', ['abbreviation' => 'Ph.D.']),
+        'md' => clinicalNameTerm('M.D.', ['abbreviation' => 'M.D.']),
+    ]);
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['phd_clinical', 'md', 'phd_nonclinical']))['text'])->toBe('Jane Doe, Ph.D., M.D.');
+});
+
+it('leaves out a credential that has neither an abbreviation nor a title', function (): void {
+    clinicalNameServeTerms([
+        'nameless' => clinicalNameTerm('', []),
+        'md' => clinicalNameTerm('M.D.', []),
+    ]);
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['nameless', 'md']))['text'])->toBe('Jane Doe, M.D.')
+        ->and($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['nameless']))['text'])->toBe('Jane Doe');
+});
+
+it('leaves out a credential whose title is not text', function (): void {
+    $term = Mockery::mock(LocalizedTerm::class);
+    $term->shouldReceive('get')->andReturn(null);
+    $term->shouldReceive('offsetGet')->with('title')->andReturn(null);
+    clinicalNameServeTerms(['odd' => mustBe(TermContract::class, $term, 'the term double'), 'md' => clinicalNameTerm('M.D.', [])]);
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['odd', 'md']))['text'])->toBe('Jane Doe, M.D.');
+});
+
+it('looks each credential term up once for all the names of a request, a missing one included', function (): void {
+    $terms = clinicalNameTerms();
+    Term::shouldReceive('find')->once()->with('credentials::md')->andReturn($terms['md']);
+    Term::shouldReceive('find')->once()->with('credentials::gone')->andReturnNull();
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    for ($pass = 1; $pass <= 3; $pass++) {
+        $person = clinicalNamePerson(['md', 'gone']);
+
+        expect($names->getDisplayNameFullWithCredentials($person)['text'])->toBe('Jane Doe, M.D.')
+            ->and($names->getDisplayNameFullWithClinicalCredentials($person)['text'])->toBe('Jane Doe, M.D.');
+    }
+});
+
+it('leaves a missing credential out of the pronunciation of the credentials', function (): void {
+    $term = clinicalNameTerm('M.D.', ['abbreviation_phonetic_text' => 'ɛmˈdi']);
+    clinicalNameServeTerms(['md' => $term]);
+    $computeds = new PersonNamePrefixAndCredentialComputeds(new PersonNameBaseComputeds);
+    $segments = new ReflectionMethod($computeds, 'credentialAbbreviationPhoneticSegments');
+
+    expect($segments->invoke($computeds, ['gone', 'md']))->toBe(['ɛmˈdi']);
+});

@@ -53,17 +53,26 @@ An action on one person, titled "Ask for missing information", emails them a lin
 
 | Widget | Needs | Config | Shows |
 | --- | --- | --- | --- |
-| `DuplicatePeople`, titled "Potential Duplicate People" | `merge people entries` | `title`, `cache_ttl` (default 300 seconds), `limit` (default 25) | Clusters of people who may be duplicates, each with a confidence and a link into the merge screen. |
+| `DuplicatePeople`, titled "Potential Duplicate People" | `merge people entries` | `title`, `limit` (default 25) | Clusters of people who may be duplicates, each with a confidence and a link into the merge screen. |
 | `WorkdayGenderOverrides`, titled "Gender Overrides to Review" | `edit people entries` | `title`, `limit` (default 25) | People whose gender was changed by an editor after Workday supplied another value. |
 | `FieldOfStudyReviews`, titled "Free-Text Fields of Study to Review" | a super admin user | `title` | The number of unreviewed free-text fields of study out of all uses, with a link to the review page. |
 
 A scoped editor sees only clusters whose members are all in their editable set, and only their own people in the gender list.
 
+### When the lists are made
+
+The duplicate search and the gender override list each read every person, which takes longer than a page may on a site with thousands of people. So neither widget searches while the dashboard loads. The `people:scan-dashboard-lists` command makes both lists and saves them with the time they were made, and the two widgets show the saved result and say how long ago it was made. Before the first scan they say "No scan has run yet."
+
+- **Schedule.** The add-on runs the command hourly through Laravel's scheduler, which the host's cron must call each minute, and does not start a second run while one is going.
+- **By hand.** Run `php artisan people:scan-dashboard-lists` to refresh both lists at once, for instance right after an import.
+- **Settings.** In `config/aether-people.php`, `dashboard_scans.schedule` set to `false` stops the schedule, and `dashboard_scans.cron` takes another cron expression.
+- **Between scans.** A widget reads each listed person again when it renders, so a person confirmed, changed, merged or deleted since the scan leaves the list at once. A person who becomes a duplicate or gets flagged appears at the next scan.
+
 ### How duplicates are detected
 
 Detection only suggests; it never changes an entry. Two people join a cluster when they share any of these:
 
-- an identifier: NPI, Epic SER id, Workday universal id or Workday employee id;
+- an identifier: NPI, Epic SER id, or a Workday universal, employee, contingent worker or student id;
 - an email address (trimmed, lowercased);
 - a normalized first and last name;
 - a phone number of at least seven digits, from `telephone` or `telephone_mobile`;
@@ -76,6 +85,42 @@ A cluster needs two or more people and at least one signal shared by two or more
 - **low**: a shared name alone, or a shared slug stem alone.
 
 Clusters sort by confidence, then by size.
+
+**Different identifiers rule a pair out.** Two people who both have a value for the NPI or for one of the four Workday ids, and whose values differ, are different people and are never joined, whatever else they share. Each kind of id is compared only with itself (an employee id is never compared with a contingent worker id), an empty value on either side says nothing, and values that differ only in spaces, case, a number saved as text or leading zeros count as the same. The Epic SER id is never used to rule a pair out.
+
+**A different suffix or middle name rules a pair out.** Two people with the same first and last name are different people when both have a generational suffix (Jr., III, IV) and the two differ, or when both have a middle name and the two do not fit each other. This holds whatever else they share, such as the slug, the phone number or the email address. An empty suffix or middle name on either side says nothing. An initial fits a middle name that starts with it, so `D`, `D.` and `Danielle` are the same, while `D` and `E`, or `D` and `Edward`, differ. Case, periods and extra spaces make no difference, so `Jr` and `Jr.` are the same suffix. A nickname in quotes inside a middle name is left out, so `E. "Chuck"` reads as `E.`. A first name that is itself an initial is compared like any other first name, so "G. Lawson Smith" and "G. Richard Smith" are not listed together. A degree or credential is not a suffix and is never compared.
+
+The rule decides about pairs, not whole groups. When one person matches two others who differ from each other, all three are listed, because either could be the match. "Matched on" and the confidence count only the pairs the rule allows. When two people share one id and differ in another, the pair stays listed with a note such as "Same NPI, but different Workday employee ID", because one of the two ids is wrong or the person has a new one. The same holds for a suffix or middle name: two people who share an NPI, a Workday id or an Epic SER id stay listed, with a note such as "Same NPI, but different suffix", because one of the two names is probably wrong.
+
+A saved scan made before this rule is not shown; the widget says "No scan has run yet" until the next scan.
+
+### Marking people as not duplicates
+
+Some people look alike and are different people. Mark them, and the list stops offering them.
+
+- **On the widget**, choose **Not duplicates** on a row. A confirmation names the people. Every pair in the row is marked.
+- **On the merge screen**, tick the pairs under **Not duplicates** and choose **Mark as not duplicates**. A group of three or more can have some pairs marked and others left.
+- **Many at once**, with a file of entry ids, one group per line (ids separated by commas or spaces; blank lines and lines starting with `#` are skipped): `php artisan people:mark-not-duplicates groups.txt`. Add `--dry-run` to see how many pairs would be marked, and `--by=<user id or email>` to record who marked them. An id that is not a person is reported and skipped, the rest of its group is still marked, and the command exits with a failure. A pair marked already is left alone.
+
+<img src="images/merge-people-not-duplicates.jpg" alt="The Not duplicates panel on the Merge People screen, with a ticked pair and the Mark as not duplicates button" width="800">
+
+A mark changes no content: nothing is merged, retired or edited, and the people stay as they were. The mark names the other person, who marked it and when, and is kept in the data of the person whose entry id sorts first. A save from the Control Panel keeps it. Marking needs the same permission as a merge, and a user limited by the people editing scope can mark only pairs whose two people are both in their scope.
+
+**A marked pair comes back only for a new reason.** When the two come to share an identifier they did not share when marked (for example an NPI added to one of them), the pair is listed again with a note such as "Marked as not duplicates before, but now share the NPI". A pair that already shared an identifier when it was marked stays out.
+
+<img src="images/not-duplicates-list.jpg" alt="The list of marked pairs, with who marked each, when, and the Put back and Review and merge actions" width="800">
+
+**Undo.** **Pairs marked as not duplicates**, under the widget, lists every marked pair with who marked it and when. **Put back** removes a mark, and the pair may be listed again at the next scan. A person who is deleted loses their marks, and when a merge retires a person, their marks move to the person who survives.
+
+The list reads the marks from the Stache's index of the `not_duplicates` key, so it does not load every person and costs about what another Control Panel page does. The first read after the Stache is cleared builds the index from every entry. Marks brought in as changed files are picked up when the Stache refreshes, as for any entry query.
+
+## Public pages
+
+The **Public pages** field, in the sidebar of a people entry, links to each page the person has on the public site, so an editor can open one without building its address by hand. It lists the general profile first, then one row per [lens](Lenses.md). A lens on more than one site has one link per site, named by site, and every link says it opens in a new tab.
+
+A page the person does not have shows the reason in place of a link: **Unpublished**, **Editors Only**, **Password protected**, **Public visibility is** followed by the level, or **Not eligible** when the lens's own gate refuses. The rows use the same test as the lens route, so a link is shown only when the page would be served. A lens that is active on no site is left out, and a lens another add-on registers appears with no other change.
+
+The rows are loaded after the editor opens, so the field adds no work to opening an entry, and they refresh after a save or a publish. An entry that is not saved yet has no rows. The field stores nothing, and an editor who may not view the entry gets no rows. The name shown for a lens is its `label` entry; see [Lenses](Lenses.md#adding-or-changing-a-lens).
 
 ## People editing scope
 

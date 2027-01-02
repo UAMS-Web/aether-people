@@ -82,6 +82,8 @@ function lensRequest(?string $lens = 'probe'): Request
         $route->defaults('lens', $lens);
     }
 
+    // Bound, as the router leaves a matched route: only a bound route takes parameters
+    $route->bind($request);
     $request->setRouteResolver(static fn (): Route => $route);
 
     return $request;
@@ -98,6 +100,25 @@ it('renders a gated, published person through the lens template with the lens UR
         ->and($response->getContent())->toBe('<html><p>Spock|http://localhost/probe/spock</p></html>');
 });
 
+it('puts the person on the route and names the lens for the view', function (): void {
+    config()->set('people_lenses.lenses.probe.template', 'people/probe/lens');
+    $person = lensPerson();
+    lensPersonFound($person);
+    lensGateAnswers(true);
+    $request = lensRequest();
+
+    // What the route holds at the moment the lens template renders
+    $duringRender = null;
+    app('view')->composer('people/probe/lens', static function () use ($request, &$duringRender): void {
+        $duringRender = mustBe(Route::class, $request->route(), 'the route')->parameter('data');
+    });
+
+    $response = mustBe(Response::class, app(PeopleLensController::class)($request, 'spock'), 'the lens response');
+
+    expect($response->getContent())->toContain('<p>probe</p>')
+        ->and($duringRender)->toBe($person);
+});
+
 it('hands the request to the front end, which answers 404, when the lens does not apply', function (string $case): void {
     $person = match ($case) {
         'no person' => null,
@@ -109,7 +130,9 @@ it('hands the request to the front end, which answers 404, when the lens does no
     lensGateAnswers($case !== 'gate refuses');
     $request = lensRequest($case === 'unknown lens' ? 'nope' : ($case === 'no lens handle' ? null : 'probe'));
 
-    expect(fn () => app(PeopleLensController::class)($request, 'spock'))->toThrow(NotFoundHttpException::class);
+    expect(fn () => app(PeopleLensController::class)($request, 'spock'))->toThrow(NotFoundHttpException::class)
+        // The page that answers instead must not find the person on the route
+        ->and(mustBe(Route::class, $request->route(), 'the route')->hasParameter('data'))->toBeFalse();
 })->with(['no person', 'draft person', 'editors only person', 'gate refuses', 'unknown lens', 'no lens handle']);
 
 it('treats a request with no matched route as no lens', function (): void {
