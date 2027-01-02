@@ -161,6 +161,12 @@ it('offers its blueprint settings in one section', function (): void {
                     'instructions' => 'When enabled, editors can enter a nickname and related phonetic text. When disabled, those controls are hidden and nickname data is cleared on save.',
                     'default' => true,
                 ],
+                'require_nickname' => [
+                    'type' => 'toggle',
+                    'display' => 'Require a nickname or "no nickname"',
+                    'instructions' => 'When enabled, a required name needs a nickname unless "no nickname" is ticked. When disabled, a person may have no nickname without ticking it.',
+                    'default' => true,
+                ],
                 'include_phonetic' => [
                     'type' => 'toggle',
                     'display' => 'Include phonetic text',
@@ -178,6 +184,7 @@ it('preloads its settings and the generational suffix options', function (): voi
         'require_phonetic' => false,
         'include_phonetic_instructions' => true,
         'include_display_format' => true,
+        'require_nickname' => true,
         'include_phonetic' => true,
         'type' => 'person_name',
         'include_nickname' => false,
@@ -279,6 +286,14 @@ it('requires each visible text part for a required field', function (array $conf
 
 it('reads only a validate list naming required as required', function (): void {
     expect(personNameContractRules(personNameContractFieldtype(['validate' => 'required'])->extraRules()))->toEqual(personNameContractOptionalRules());
+});
+
+it('leaves the nickname optional for a required name when the blueprint does not require it (UAMS-Web/aether-people#601)', function (): void {
+    $rules = personNameContractRules(personNameContractFieldtype(['required' => true, 'require_nickname' => false])->extraRules());
+
+    expect($rules['legal_name.nickname.text'])->toBe(['nullable', 'string', 'name'])
+        ->and($rules['legal_name.middle_name.text'])->toBe(['required_if:{this}.legal_name.no_middle_name,false', 'nullable', 'string', 'name'])
+        ->and($rules['legal_name.first_name.text'])->toBe(['required', 'nullable', 'string', 'name']);
 });
 
 it('requires each visible text part, but not a display format, when only the text is required', function (): void {

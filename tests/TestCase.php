@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\FieldsetRepository;
 use Statamic\Testing\AddonTestCase;
+use Statamic\View\Antlers\Language\Runtime\GlobalRuntimeState;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\People\Contracts\EntryReferenceRepointer;
 use UAMSWeb\Aether\People\Contracts\MergeRedirectWriter;
@@ -145,6 +146,10 @@ abstract class TestCase extends AddonTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Antlers keeps its render state in statics, so the values one test's templates assign would otherwise be
+        // merged into the next test's render and override the data it passes
+        GlobalRuntimeState::resetGlobalState();
 
         // Read the host fieldsets from the fixtures directory
         app(FieldsetRepository::class)->setDirectory(__DIR__.'/Fixtures/HostFieldsets');

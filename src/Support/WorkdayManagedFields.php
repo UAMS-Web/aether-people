@@ -16,9 +16,8 @@ use Statamic\Facades\YAML;
  * The Workday IDs, `uams_worker_query`, the two subtypes, the primary UAMS
  * email address and `workday_name`, the name Workday sent, are always
  * Workday's. `person_name` is the name the website shows and stays editable
- * (UAMS-Web/aether-people#598), as do the nickname, the pronunciation and the
- * display format, which are kept in fields of their own (see
- * `PersonNameComposite`); `gender` stays editable beside the read-only
+ * (UAMS-Web/aether-people#598), and holds the nickname, the pronunciation and the
+ * display format too (UAMS-Web/aether-people#601); `gender` stays editable beside the read-only
  * `workday_gender` (see `WorkdayGender`). A trainee status field is Workday's only once the Workday
  * sync has listed it in the entry's `workday_supplied` data, which only the sync writes;
  * until then it is an ordinary field an editor answers. The administrators the

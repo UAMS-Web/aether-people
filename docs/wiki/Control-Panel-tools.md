@@ -135,6 +135,10 @@ A user group can limit its members to the people linked to certain organizations
 - When a scoped editor saves an entry in `clinical_locations`, `clinical_expertise`, `clinical_conditions`, `clinical_services`, `clinical_resources` or `recognition_lists`, they cannot add or remove a person outside their scope in the entry's people field (`physician_locations`, `clinical_providers` or `members`): "You cannot add or remove ...: they are not linked to an organization you edit for. Ask an administrator to change them." People already listed and unchanged do not block the save.
 - Under revisions, both save rules above apply to a working copy as well, so a scoped user cannot store a change that publishing would carry out of scope.
 
+## Moving the name fields
+
+Until a person is moved, their nickname, name pronunciation and preferred display format can still be stored in the fields `nickname`, `name_pronunciation` and `name_display_format`, which the `person_name` field no longer shows. `php artisan people:move-name-fields` folds them into `person_name` and removes the three fields, and the same move runs as the `MoveNameFieldsIntoPersonName` update script with `php please updates:run`. Add `--dry-run` to list the people it would change and write nothing. A person with none of the three fields is left as stored, so the move can be run again. A person who holds one of them and has no `person_name` is listed and left as it is. Every name the website prints stays the same: the move stores what the readers already joined. Until a person is moved, a value in a separate field wins over the one in `person_name`.
+
 ## Workday-managed fields
 
 For users the editing scope applies to, these fields are read-only, and any attempt to change them is undone on save:
@@ -177,6 +181,8 @@ The index takes `filter` (`unreviewed`, the default, `approved`, `dismissed` or 
 ## Update scripts
 
 `CarryTraineeTypeOver` runs with `php please updates:run` (which `statamic:up` calls). It copies the old `resident_query` and `fellow_query` answers on every people entry into `trainee_type`, saving without firing events. It is safe to run again.
+
+`MoveNameFieldsIntoPersonName` runs after an update too. It is the move described under [Moving the name fields](#moving-the-name-fields), saves without firing events and is safe to run again.
 
 `MoveProfilePageQueryToVisibilityLevel` runs after an update too. It moves the old `profile_page_query` answer into `visibility_level` on every people entry that still holds it, without firing events, and is safe to run again. The mapping is on [Lenses](Lenses.md).
 

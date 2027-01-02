@@ -14,7 +14,7 @@ The add-on ships five fieldtypes. Statamic discovers them from `src/Fieldtypes/`
 
 ## person_name
 
-Captures a legal name. Config options, all toggles:
+Captures a person's name: the legal parts, the suffix, the nickname, the pronunciation of each part and the display format. Config options, all toggles:
 
 | Option | Default | Effect |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ Captures a legal name. Config options, all toggles:
 | `include_phonetic_instructions` | on | Shows the instructions for entering phonetic text. |
 | `include_display_format` | on | Includes the display format chooser. When off, the stored `display_format` is cleared. |
 | `include_nickname` | on | Includes the nickname part. |
+| `require_nickname` | on | Makes a required name need a nickname unless "no nickname" is ticked. The `people` blueprint turns it off, so a person may have none. |
 | `include_phonetic` | on | Includes phonetic text. When off, every stored `phonetic_text` is cleared. |
 
 Stored value: `first_name`, `middle_name`, `nickname` and `last_name`, each `{text, phonetic_text}`; the flags `no_middle_name`, `no_nickname` and `no_generational_suffix`; `generational_suffix`; and `display_format`.
@@ -91,4 +92,4 @@ Selects an International Standard Classification of Occupations (ISCO-08) code t
 
 ## Where the add-on uses them
 
-The `people` blueprint uses `person_name` (legal name and the alternate full name), `text_phonetic_pair` (nickname), `person_name_display_format` (preferred display format) and `role_title` (each job title row). `isco_08` backs the occupation rows of an unstructured role title.
+The `people` blueprint uses `person_name` (the name, its nickname, pronunciations and display format, and the alternate full name) and `role_title` (each job title row). `isco_08` backs the occupation rows of an unstructured role title.
