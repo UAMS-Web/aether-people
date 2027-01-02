@@ -213,6 +213,24 @@ it('drops a blank display format when splitting', function (): void {
     expect(PersonNameComposite::split($name)['name_display_format'])->toBeNull();
 });
 
+/**
+ * The name a fold left in `person_name`.
+ *
+ * @param  array<array-key, mixed>|null  $folded  The result of `PersonNameComposite::fold()`
+ * @return array<string, mixed>
+ */
+function compositeFoldedName(?array $folded): array
+{
+    $name = $folded['person_name'] ?? null;
+
+    if (! is_array($name)) {
+        throw new RuntimeException('The fold left no person_name.');
+    }
+
+    /** @var array<string, mixed> $name */
+    return $name;
+}
+
 it('folds the three separate fields into the name and removes them', function (): void {
     $split = PersonNameComposite::split(compositeWholeName());
     $stored = ['title' => 'Leonard McCoy', ...$split];
@@ -221,7 +239,7 @@ it('folds the three separate fields into the name and removes them', function ()
 
     expect($folded)->not->toBeNull()
         ->and(array_keys($folded ?? []))->toBe(['title', 'person_name'])
-        ->and(PersonNameDisplayFormats::normalizeValue($folded['person_name'] ?? null))
+        ->and(PersonNameDisplayFormats::normalizeValue(compositeFoldedName($folded)))
         ->toBe(PersonNameDisplayFormats::normalizeValue(compositeWholeName()));
 });
 
@@ -243,7 +261,7 @@ it('folds a person holding only one of the three fields', function (): void {
     $folded = PersonNameComposite::fold(['person_name' => $name, 'name_display_format' => 'full_first_only@ns']);
 
     expect($folded)->not->toBeNull()
-        ->and($folded['person_name']['display_format'] ?? null)->toBe('full_first_only@ns')
+        ->and(compositeFoldedName($folded)['display_format'] ?? null)->toBe('full_first_only@ns')
         ->and($folded)->not->toHaveKey('name_display_format');
 });
 
@@ -253,7 +271,7 @@ it('skips a separate field stored as null, as the reader does, and still removes
     $folded = PersonNameComposite::fold(['person_name' => $name, 'nickname' => null]);
 
     expect($folded)->not->toBeNull()
-        ->and($folded['person_name']['nickname'] ?? null)->toBe($name['nickname'])
+        ->and(compositeFoldedName($folded)['nickname'] ?? null)->toBe($name['nickname'])
         ->and($folded)->not->toHaveKey('nickname');
 });
 
