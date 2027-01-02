@@ -533,20 +533,11 @@ final class PersonNameDisplayFormats
 
         unset($candidates, $c, $label, $prev);
 
-        // usort() below renumbers the list anyway
-        // @pest-mutate-ignore: UnwrapArrayValues
-        $survivors = \array_values($byLabel);
-
-        unset($byLabel);
-
-        \usort(
-            $survivors,
-            static fn (array $a, array $b): int => $a['seq'] <=> $b['seq']
-        );
-
+        // A row keeps the place of the first candidate with its label, and a replacement keeps that
+        // row's seq, so the rows are already in seq order
         $out = [];
 
-        foreach ($survivors as $row) {
+        foreach ($byLabel as $row) {
             $out[] = [
                 'key' => $row['key'],
                 'label' => $row['label'],
@@ -554,7 +545,7 @@ final class PersonNameDisplayFormats
             ];
         }
 
-        unset($survivors, $row);
+        unset($byLabel, $row);
 
         return $out;
     }
