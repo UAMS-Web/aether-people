@@ -10,7 +10,8 @@ declare(strict_types=1);
  * `UAMSWeb\Aether\People\Fieldtypes\PersonName::extraValidationAttributes()`, as
  * `aether-people::fieldtypes.text_phonetic_pair.*` by
  * `UAMSWeb\Aether\People\Fieldtypes\TextPhoneticPair`, as
- * `aether-people::fieldtypes.role_title.*` and `aether-people::fieldtypes.isco_08.*` by the
+ * `aether-people::fieldtypes.person_name_pronunciation.*` by the `PersonNamePronunciation` fieldtype,
+ * as `aether-people::fieldtypes.role_title.*` and `aether-people::fieldtypes.isco_08.*` by the
  * `RoleTitle` and `Isco_08` fieldtypes and their support classes, and by the fieldtypes' Vue
  * components. The IPA help shared by both, `phonetic_instructions.*`, is read by the
  * `PhoneticTextInstructions` Vue partial (UAMS-Web/aether-people#123). A host
@@ -214,5 +215,16 @@ return [
     'isco_08.option.none' => 'None: No finer group applies; keep the selection at the previous level',
     'isco_08.validation.not_array' => 'The ISCO-08 field must be an object.',
     'isco_08.validation.required_major' => 'Select a major group.',
+    'person_name_pronunciation.first_name' => 'First name',
+    'person_name_pronunciation.middle_name' => 'Middle name',
+    'person_name_pronunciation.last_name' => 'Last name',
+    'person_name_pronunciation.legal' => ':part (legal name, read only)',
+    'person_name_pronunciation.phonetic' => ':part (phonetic text)',
+    'person_name_pronunciation.summary' => ':part, legal name: :legal',
+    'person_name_pronunciation.no_middle_name' => 'No middle name',
+    'person_name_pronunciation.suffix' => 'Generational suffix (legal name, read only): :suffix',
+    'person_name_pronunciation.attribute.first_name' => 'First Name (Phonetic Text)',
+    'person_name_pronunciation.attribute.middle_name' => 'Middle Name (Phonetic Text)',
+    'person_name_pronunciation.attribute.last_name' => 'Last Name (Phonetic Text)',
 
 ];

@@ -1,9 +1,10 @@
-The add-on ships five fieldtypes. Statamic discovers them from `src/Fieldtypes/`, and each one's handle is its component name.
+The add-on ships six fieldtypes. Statamic discovers them from `src/Fieldtypes/`, and each one's handle is its component name.
 
 | Handle | Offered in the blueprint editor | Stores |
 | --- | --- | --- |
 | `person_name` | collections and forms | first, middle, nickname, last and suffix parts, each with phonetic text |
 | `person_name_display_format` | no | a display format key |
+| `person_name_pronunciation` | no | the phonetic text of the first, middle and last name |
 | `text_phonetic_pair` | collections and forms | `text` and `phonetic_text` |
 | `role_title` | collections only | a structured or free-text role title |
 | `isco_08` | collections | an ISCO-08 occupation chain |
@@ -34,6 +35,14 @@ On a public form the fieldtype renders through `resources/field-views/forms/fiel
 ## person_name_display_format
 
 Holds the chosen display format key beside a `person_name`. It is not offered in the blueprint editor. Its one option, `require_when_available` (default on), requires a format to be chosen once every name part the formats depend on is filled. The stored value is a string or `null`.
+
+## person_name_pronunciation
+
+Holds how each part of the legal name is said, beside a `person_name`. It is not offered in the blueprint editor and has no options. The Control Panel shows one row for each of the first, middle and last name: the legal text, read only, beside an editable phonetic input for it. The legal text is read live from the form, so a change to the legal name that is not saved yet shows in its row, and a generational suffix shows as a line under the rows. A screen reader announces each phonetic input with its name part and the legal text it belongs to, and a message about an invalid value shows under that input.
+
+The stored value is the same as when the field was a group of three text fields: a map of `first_name`, `middle_name` and `last_name` to IPA symbols, with a part left out when it has none. Each part must hold IPA symbols only, or nothing. The legal text is never stored here.
+
+A user who may not edit the Workday fields sees the rows in place of the legal name, which is hidden for them on an existing person so that no part shows twice. A user who may edit them sees the legal name as before, with the rows below it.
 
 ## text_phonetic_pair
 
@@ -91,4 +100,4 @@ Selects an International Standard Classification of Occupations (ISCO-08) code t
 
 ## Where the add-on uses them
 
-The `people` blueprint uses `person_name` (legal name and the alternate full name), `text_phonetic_pair` (nickname), `person_name_display_format` (preferred display format) and `role_title` (each job title row). `isco_08` backs the occupation rows of an unstructured role title.
+The `people` blueprint uses `person_name` (legal name and the alternate full name), `text_phonetic_pair` (nickname), `person_name_display_format` (preferred display format), `person_name_pronunciation` (name pronunciation) and `role_title` (each job title row). `isco_08` backs the occupation rows of an unstructured role title.

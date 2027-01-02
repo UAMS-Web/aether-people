@@ -28,36 +28,10 @@ fields:
   -
     handle: name_pronunciation
     field:
-      type: group
+      type: person_name_pronunciation
       display: 'Name Pronunciation'
       instructions: 'How each part of the legal name is said, in International Phonetic Alphabet (IPA) symbols only, without slashes or brackets. Leave a part empty when it is unknown or the person has no middle name.'
-      replicator_preview: false
       localizable: false
-      fields:
-        -
-          handle: first_name
-          field:
-            type: text
-            display: 'First Name (Phonetic Text)'
-            validate:
-              - nullable
-              - international_phonetic_alphabet
-        -
-          handle: middle_name
-          field:
-            type: text
-            display: 'Middle Name (Phonetic Text)'
-            validate:
-              - nullable
-              - international_phonetic_alphabet
-        -
-          handle: last_name
-          field:
-            type: text
-            display: 'Last Name (Phonetic Text)'
-            validate:
-              - nullable
-              - international_phonetic_alphabet
   -
     handle: name_display_format
     field:

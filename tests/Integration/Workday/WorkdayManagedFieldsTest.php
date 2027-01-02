@@ -797,3 +797,58 @@ it('looks up no field and writes none off the entry form routes, even for a sign
     'a save' => 'statamic.cp.collections.entries.update',
     'a preview' => 'statamic.cp.collections.entries.preview.edit',
 ]);
+
+it('hides the legal name from an editor where the pronunciation rows show it, and nowhere else', function (): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'name_pronunciation' => ['type' => 'person_name_pronunciation'],
+        'uams_workday_id' => ['type' => 'text'],
+    ]);
+    $plain = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'name_pronunciation' => ['type' => 'group'],
+    ]);
+    $nyota = workdayFieldsPerson('nyota');
+
+    test()->actingAs(workdayFieldsEditor());
+
+    // The rows show each legal part beside its phonetic input, so the field is not shown twice
+    workdayFieldsWritten($blueprint, $nyota);
+    expect(workdayFieldsShown($blueprint, 'person_name'))->toBe('hidden')
+        ->and(workdayFieldsShown($blueprint, 'uams_workday_id'))->toBe('read_only');
+
+    // Blueprint fields are cached by handle and namespace, so each blueprint here starts from a clean cache
+    Blink::flush();
+
+    // The create screen is as it was, with the legal name read only
+    $created = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'name_pronunciation' => ['type' => 'person_name_pronunciation'],
+    ]);
+    workdayFieldsWritten($created, null);
+    expect(workdayFieldsShown($created, 'person_name'))->toBe('read_only');
+
+    // A blueprint without the rows keeps the read-only legal name
+    Blink::flush();
+    workdayFieldsWritten($plain, $nyota);
+    expect(workdayFieldsShown($plain, 'person_name'))->toBe('read_only');
+});
+
+it('shows the legal name to an administrator beside the pronunciation rows, and gives it back after an editor', function (): void {
+    $blueprint = workdayFieldsRecordingBlueprint([
+        'person_name' => ['type' => 'text'],
+        'name_pronunciation' => ['type' => 'person_name_pronunciation'],
+    ]);
+    $nyota = workdayFieldsPerson('nyota');
+
+    test()->actingAs(workdayFieldsEditor());
+    workdayFieldsWritten($blueprint, $nyota);
+
+    expect(workdayFieldsShown($blueprint, 'person_name'))->toBe('hidden');
+
+    // The next user of the shared blueprint may edit the name, so it is shown again
+    test()->actingAs(workdayFieldsAdministrator());
+    workdayFieldsWritten($blueprint, $nyota);
+
+    expect(workdayFieldsShown($blueprint, 'person_name'))->toBe('visible');
+});

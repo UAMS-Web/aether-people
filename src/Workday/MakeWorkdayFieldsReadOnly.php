@@ -67,6 +67,16 @@ class MakeWorkdayFieldsReadOnly
     private const string PEOPLE_NAMESPACE = 'collections.'.PeopleEditingScope::COLLECTION;
 
     /**
+     * The legal name field.
+     */
+    private const string LEGAL_NAME_FIELD = 'person_name';
+
+    /**
+     * The fieldtype that shows each legal name part beside its phonetic input.
+     */
+    private const string PRONUNCIATION_ROWS_TYPE = 'person_name_pronunciation';
+
+    /**
      * The config key holding `workday_gender`'s instructions before the
      * "Overridden" marker was added to them.
      */
@@ -130,7 +140,7 @@ class MakeWorkdayFieldsReadOnly
             // Lock the field for a user held to it, otherwise give back its own visibility
             $locked = $applies && $this->fields->isLocked($handle, $storedData);
 
-            $visibility = $locked ? 'read_only' : $base;
+            $visibility = $locked ? $this->lockedVisibility($blueprint, $handle, $entry) : $base;
 
             // Leave a field that already shows it alone: each write resolves every field again
             if ($field->visibility() === $visibility) {
@@ -144,6 +154,28 @@ class MakeWorkdayFieldsReadOnly
         }
 
         $this->markOverride($blueprint, $entry);
+    }
+
+    /**
+     * How a locked field shows: read only, except the legal name on an existing person whose
+     * blueprint has the pronunciation rows, which show each legal name part beside its phonetic
+     * input (UAMS-Web/aether-people#590), so the legal name is hidden rather than shown twice.
+     *
+     * @param  Blueprint  $blueprint  The `people` blueprint
+     * @param  string  $handle  The locked field's handle
+     * @param  mixed  $entry  The entry being edited, or null when creating one
+     */
+    private function lockedVisibility(Blueprint $blueprint, string $handle, mixed $entry): string
+    {
+        if ($handle !== self::LEGAL_NAME_FIELD || ! $entry instanceof Entry) {
+            return 'read_only';
+        }
+
+        $hasRows = $blueprint->fields()->all()->contains(
+            static fn (Field $field): bool => $field->type() === self::PRONUNCIATION_ROWS_TYPE
+        );
+
+        return $hasRows ? 'hidden' : 'read_only';
     }
 
     /**

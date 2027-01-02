@@ -4,7 +4,7 @@ A Statamic add-on (`uams-web/aether-people`) for the `people` collection and its
 
 - the `people` and `people_groups` collections, with their blueprints and fieldsets;
 - four lenses that give a person a public page (`academic`, `institutional`, `researcher`, `general`), and a registry other add-ons use to add one;
-- five fieldtypes, computed fields, a `people_lens_url` tag and a recognition list query scope;
+- six fieldtypes, computed fields, a `people_lens_url` tag and a recognition list query scope;
 - a merge screen for duplicate people, two dashboard widgets, an editing scope for user groups, and Workday field locks.
 
 Every area has a page in [the wiki](https://github.com/UAMS-Web/aether-people/wiki); its source is [`docs/wiki/`](docs/wiki/Home.md).
