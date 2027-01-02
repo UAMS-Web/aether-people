@@ -684,11 +684,11 @@ final class MergeValueFormatter
         }
 
         // Print the whole name the way the site does, with a lone initial's period
-        $whole = \array_values(\array_filter([
+        $whole = \array_filter([
             PersonNameDisplayFormats::firstAndMiddle($legal['first_name'] ?? '', $legal['middle_name'] ?? ''),
             PersonNameDisplayFormats::displayPart($legal['last_name'] ?? ''),
             $legal['generational_suffix'] ?? '',
-        ], static fn (string $segment): bool => $segment !== ''));
+        ], static fn (string $segment): bool => $segment !== '');
 
         return ['kind' => 'parts', 'parts' => $whole === [] ? $parts : [['label' => 'Name', 'node' => $this->text(implode(' ', $whole))], ...$parts]];
     }
