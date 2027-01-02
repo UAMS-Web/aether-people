@@ -208,14 +208,16 @@ it('saves without events, so no listener refreshes anything', function (): void 
 
 it('lists what it would move under --dry-run and writes nothing', function (): void {
     moveNamesPerson(PeopleCollection::handle(), 'all', $this->moveNamesFull);
+    moveNamesPerson(PeopleCollection::handle(), 'also', $this->moveNamesFull);
     moveNamesPerson(PeopleCollection::handle(), 'none', ['person_name' => moveNamesName()]);
     moveNamesPerson(PeopleCollection::handle(), 'nameless', ['nickname' => ['text' => 'Vee']]);
     $before = moveNamesData('all');
 
     moveNamesCommand(['--dry-run' => true])
         ->expectsOutputToContain('Would move: all')
+        ->expectsOutputToContain('Would move: also')
         ->expectsOutputToContain('Has no name to move its fields into, left as it is: nameless')
-        ->expectsOutputToContain('Would move 1 person; 1 left as they are.')
+        ->expectsOutputToContain('Would move 2 people; 1 left as they are.')
         ->assertSuccessful();
 
     expect(moveNamesData('all'))->toBe($before);
