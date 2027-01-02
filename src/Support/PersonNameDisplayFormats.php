@@ -290,13 +290,8 @@ final class PersonNameDisplayFormats
 
         $candidates = [];
 
-        // Only the order of the seq values matters
-        // @pest-mutate-ignore: DecrementInteger, IncrementInteger
-        $seq = 0;
-
         $addGroup = static function (bool $withSuffix) use (
             &$candidates,
-            &$seq,
             $first,
             $middle,
             $last,
@@ -318,7 +313,6 @@ final class PersonNameDisplayFormats
                 ?string $label
             ) use (
                 &$candidates,
-                &$seq,
                 $group,
                 $withSuffix
             ): void {
@@ -338,7 +332,6 @@ final class PersonNameDisplayFormats
                     'label' => $label,
                     'group' => $group,
                     'rank' => $rank,
-                    'seq' => $seq++,
                 ];
             };
 
@@ -510,36 +503,30 @@ final class PersonNameDisplayFormats
 
         $byLabel = [];
 
-        // Candidates arrive in ascending seq order, so on an equal rank the row
-        // already kept has the lower seq and stays: no seq tie-break is needed
+        // Candidates arrive in display order, so on an equal rank the row already kept stays
         foreach ($candidates as $c) {
             $label = $c['label'];
             $prev = $byLabel[$label] ?? null;
 
-            if (
-                $prev === null
-                || $c['rank'] > $prev['rank']
-            ) {
+            if ($prev === null) {
+                $byLabel[$label] = $c;
+
+                continue;
+            }
+
+            // A higher rank replaces the row in place, so the first option stays first when a first
+            // initial makes two patterns print the same text (UAMS-Web/aether-people#591)
+            if ($c['rank'] > $prev['rank']) {
                 $byLabel[$label] = $c;
             }
         }
 
         unset($candidates, $c, $label, $prev);
 
-        // usort() below renumbers the list anyway
-        // @pest-mutate-ignore: UnwrapArrayValues
-        $survivors = \array_values($byLabel);
-
-        unset($byLabel);
-
-        \usort(
-            $survivors,
-            static fn (array $a, array $b): int => $a['seq'] <=> $b['seq']
-        );
-
+        // A label keeps the place of its first candidate, which is the display order
         $out = [];
 
-        foreach ($survivors as $row) {
+        foreach ($byLabel as $row) {
             $out[] = [
                 'key' => $row['key'],
                 'label' => $row['label'],
@@ -547,7 +534,7 @@ final class PersonNameDisplayFormats
             ];
         }
 
-        unset($survivors, $row);
+        unset($byLabel, $row);
 
         return $out;
     }

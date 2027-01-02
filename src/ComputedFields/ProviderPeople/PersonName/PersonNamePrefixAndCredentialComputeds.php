@@ -129,10 +129,14 @@ class PersonNamePrefixAndCredentialComputeds
     }
 
     /**
-     * Display name with only the regulatory-designation credential titles, for the
-     * clinical (provider) lens and the Find-a-Doc card (UAMS-Web/uams-statamic#344).
+     * Display name for the clinical (provider) lens and the Find-a-Doc card.
      *
-     * A credential term is kept when it answers yes to both "Is this a clinical
+     * By default it carries every credential, as `display_name_full_with_credentials` does, so the name
+     * matches the WordPress site until launch (UAMS-Web/aether-people#591). With the
+     * `aether-people.clinical_name.regulatory_credentials_only` setting on, only the regulatory-designation
+     * credential titles are kept (UAMS-Web/uams-statamic#344).
+     *
+     * With the setting on, a credential term is kept when it answers yes to both "Is this a clinical
      * credential?" (`clinical_query`) and "Is this a regulatory designation?"
      * (`clinical_statutory_credential_query`). The Control Panel shows the second
      * question only when the first is answered yes, so requiring both stops a
@@ -145,10 +149,15 @@ class PersonNamePrefixAndCredentialComputeds
     public function getDisplayNameFullWithClinicalCredentials(
         Entry $entry
     ): array {
-        // Build the pair from the regulatory-designation credentials only
+        // Read every credential, unless the setting limits the name to the regulatory designations
+        $credentials = $entry->get('credentials');
+
+        // Build the pair from the regulatory-designation credentials only when the setting is on
         return $this->displayNameFullPairWithCredentials(
             $entry,
-            $this->regulatoryCredentialSlugs($entry->get('credentials'))
+            config('aether-people.clinical_name.regulatory_credentials_only', false) === true
+                ? $this->regulatoryCredentialSlugs($credentials)
+                : $credentials
         );
     }
 
@@ -365,6 +374,11 @@ class PersonNamePrefixAndCredentialComputeds
     ): string {
         // Read the abbreviation, which is the text a visitor should see
         $abbreviation = $term->get('abbreviation');
+
+        // Read a stored pair (`text` and `phonetic_text`) as its text
+        if (\is_array($abbreviation)) {
+            $abbreviation = $abbreviation['text'] ?? null;
+        }
 
         if (\is_string($abbreviation) && \trim($abbreviation) !== '') {
             return \trim($abbreviation);

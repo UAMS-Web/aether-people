@@ -313,8 +313,14 @@ export function buildDisplayFormatOptions(normalized, options = {}) {
 	const byLabel = {};
 	for (const c of candidates) {
 		const prev = byLabel[c.label];
-		if (!prev || c.rank > prev.rank) {
+		if (!prev) {
 			byLabel[c.label] = c;
+			continue;
+		}
+		// A higher rank replaces the row and takes the place of the row it replaces, so the first
+		// option stays first when a first initial makes two patterns print the same text
+		if (c.rank > prev.rank) {
+			byLabel[c.label] = { ...c, seq: prev.seq };
 		}
 	}
 

@@ -901,6 +901,8 @@ it('tells rows apart by text and phonetic even when their concatenations match',
 });
 
 it('keeps only the regulatory credentials that name a term, skipping unusable slugs without stopping', function (): void {
+    config(['aether-people.clinical_name.regulatory_credentials_only' => true]);
+
     // Every id resolves, so a slug is dropped only by the check on the slug itself
     $doctor = ppnTerm('Doctor', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
     $nurse = ppnTerm('Nurse', ['clinical_query' => true, 'clinical_statutory_credential_query' => true]);
