@@ -557,6 +557,122 @@
             ]
         },
         {
+            "label": "first name is an initial and the middle name is written out",
+            "include_nickname": true,
+            "value": {
+                "first_name": {
+                    "text": "G."
+                },
+                "last_name": {
+                    "text": "Frazier"
+                },
+                "no_middle_name": false,
+                "no_nickname": true,
+                "no_generational_suffix": true,
+                "middle_name": {
+                    "text": "Thomas"
+                }
+            },
+            "options": [
+                {
+                    "key": "first_initial_full_middle@ns",
+                    "label": "G. Thomas Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "full_first_middle_initial@ns",
+                    "label": "G. T. Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "middle_only@ns",
+                    "label": "Thomas Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "first_initial_middle_initial@ns",
+                    "label": "G.T. Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "full_first_only@ns",
+                    "label": "G. Frazier",
+                    "group": "without_suffix"
+                }
+            ]
+        },
+        {
+            "label": "first name is an initial, middle name written out, with a suffix",
+            "include_nickname": true,
+            "value": {
+                "first_name": {
+                    "text": "G."
+                },
+                "last_name": {
+                    "text": "Frazier"
+                },
+                "no_middle_name": false,
+                "no_nickname": true,
+                "no_generational_suffix": false,
+                "middle_name": {
+                    "text": "Thomas"
+                },
+                "generational_suffix": "Jr."
+            },
+            "options": [
+                {
+                    "key": "first_initial_full_middle@ws",
+                    "label": "G. Thomas Frazier Jr.",
+                    "group": "with_suffix"
+                },
+                {
+                    "key": "full_first_middle_initial@ws",
+                    "label": "G. T. Frazier Jr.",
+                    "group": "with_suffix"
+                },
+                {
+                    "key": "middle_only@ws",
+                    "label": "Thomas Frazier Jr.",
+                    "group": "with_suffix"
+                },
+                {
+                    "key": "first_initial_middle_initial@ws",
+                    "label": "G.T. Frazier Jr.",
+                    "group": "with_suffix"
+                },
+                {
+                    "key": "full_first_only@ws",
+                    "label": "G. Frazier Jr.",
+                    "group": "with_suffix"
+                },
+                {
+                    "key": "first_initial_full_middle@ns",
+                    "label": "G. Thomas Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "full_first_middle_initial@ns",
+                    "label": "G. T. Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "middle_only@ns",
+                    "label": "Thomas Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "first_initial_middle_initial@ns",
+                    "label": "G.T. Frazier",
+                    "group": "without_suffix"
+                },
+                {
+                    "key": "full_first_only@ns",
+                    "label": "G. Frazier",
+                    "group": "without_suffix"
+                }
+            ]
+        },
+        {
             "label": "nickname repeats the first name",
             "include_nickname": true,
             "value": {

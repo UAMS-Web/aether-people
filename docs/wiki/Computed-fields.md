@@ -6,7 +6,7 @@ The clinical computed fields (`clinical_title`, `appointment_context`, `regions`
 
 | Handle | Value |
 | --- | --- |
-| `display_name_full`, `display_name_full_with_prefix`, `display_name_full_with_credentials`, `display_name_full_with_clinical_credentials`, `display_name_short_with_prefix` | The person's name in the display format they chose, with the prefix or credentials the handle names. |
+| `display_name_full`, `display_name_full_with_prefix`, `display_name_full_with_credentials`, `display_name_full_with_clinical_credentials`, `display_name_short_with_prefix` | The person's name in the display format they chose, with the prefix or credentials the handle names. `display_name_full_with_clinical_credentials` shows every credential unless `aether-people.clinical_name.regulatory_credentials_only` is on ([Configuration](Configuration.md#aether-people)). |
 | `full_name`, `full_name_with_credentials`, `full_name_with_prefix` | The legal-order full name with the same variations. |
 | `nickname_list`, `alternate_name_list` | The nicknames and alternate names. |
 | `legal_name_pairs` | The legal name as text and phonetic pairs. A part that is one letter prints with its period, so `L` reads `L.`. |
