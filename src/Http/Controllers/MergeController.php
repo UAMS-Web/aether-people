@@ -53,6 +53,8 @@ class MergeController extends CpController
             'error' => $error,
             'previewUrl' => cp_route('people-merge.preview'),
             'commitUrl' => cp_route('people-merge.commit'),
+            'notDuplicatesUrl' => cp_route('people-merge.not-duplicates.store'),
+            'dashboardUrl' => cp_route('index'),
         ]);
     }
 

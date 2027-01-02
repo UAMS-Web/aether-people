@@ -128,8 +128,7 @@ final class PeopleLensUrl extends Tags
     {
         $path = \str_replace('{slug}', \rawurlencode($slug), $descriptor->route);
 
-        $prefix = \rtrim(URL::makeRelative($siteUrl), '/');
-
-        return $prefix.'/'.\ltrim($path, '/');
+        // Tidy applies the host's trailing-slash setting, which a hand-joined address would miss, and collapses a doubled slash
+        return URL::tidy(URL::makeRelative($siteUrl).'/'.$path);
     }
 }

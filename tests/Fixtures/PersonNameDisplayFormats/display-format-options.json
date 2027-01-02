@@ -64,7 +64,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "A. M. Lee",
+                    "label": "A.M. Lee",
                     "group": "without_suffix"
                 },
                 {
@@ -201,12 +201,12 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ws",
-                    "label": "A. M. Lee III",
+                    "label": "A.M. Lee III",
                     "group": "with_suffix"
                 },
                 {
                     "key": "first_initial_middle_initial_nickname@ws",
-                    "label": "A. M. \"Annie\" Lee III",
+                    "label": "A.M. \"Annie\" Lee III",
                     "group": "with_suffix"
                 },
                 {
@@ -266,12 +266,12 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "A. M. Lee",
+                    "label": "A.M. Lee",
                     "group": "without_suffix"
                 },
                 {
                     "key": "first_initial_middle_initial_nickname@ns",
-                    "label": "A. M. \"Annie\" Lee",
+                    "label": "A.M. \"Annie\" Lee",
                     "group": "without_suffix"
                 },
                 {
@@ -354,12 +354,12 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "R. J. Smith",
+                    "label": "R.J. Smith",
                     "group": "without_suffix"
                 },
                 {
                     "key": "first_initial_middle_initial_nickname@ns",
-                    "label": "R. J. \"Bob\" Smith",
+                    "label": "R.J. \"Bob\" Smith",
                     "group": "without_suffix"
                 },
                 {
@@ -420,7 +420,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ws",
-                    "label": "R. J. Smith Sr.",
+                    "label": "R.J. Smith Sr.",
                     "group": "with_suffix"
                 },
                 {
@@ -450,7 +450,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "R. J. Smith",
+                    "label": "R.J. Smith",
                     "group": "without_suffix"
                 },
                 {
@@ -551,7 +551,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "A. A. Lee",
+                    "label": "A.A. Lee",
                     "group": "without_suffix"
                 }
             ]
@@ -690,12 +690,12 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "A. M. Lee",
+                    "label": "A.M. Lee",
                     "group": "without_suffix"
                 },
                 {
                     "key": "first_initial_middle_initial_nickname@ns",
-                    "label": "A. M. \"Marie\" Lee",
+                    "label": "A.M. \"Marie\" Lee",
                     "group": "without_suffix"
                 },
                 {
@@ -750,7 +750,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "M. A. L. Van Buren",
+                    "label": "M.A.L. Van Buren",
                     "group": "without_suffix"
                 },
                 {
@@ -800,7 +800,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "J. L. M. C. Picard",
+                    "label": "J.L.M.C. Picard",
                     "group": "without_suffix"
                 },
                 {
@@ -873,12 +873,12 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "J. Á. Núñez",
+                    "label": "J.Á. Núñez",
                     "group": "without_suffix"
                 },
                 {
                     "key": "first_initial_middle_initial_nickname@ns",
-                    "label": "J. Á. \"Pepe\" Núñez",
+                    "label": "J.Á. \"Pepe\" Núñez",
                     "group": "without_suffix"
                 },
                 {
@@ -939,7 +939,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ws",
-                    "label": "A. M. Lee IV",
+                    "label": "A.M. Lee IV",
                     "group": "with_suffix"
                 },
                 {
@@ -969,7 +969,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "A. M. Lee",
+                    "label": "A.M. Lee",
                     "group": "without_suffix"
                 },
                 {
@@ -1022,7 +1022,7 @@
                 },
                 {
                     "key": "first_initial_middle_initial@ns",
-                    "label": "A. M. Lee",
+                    "label": "A.M. Lee",
                     "group": "without_suffix"
                 },
                 {

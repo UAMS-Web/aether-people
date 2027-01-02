@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People\Widgets;
 
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Statamic\Auth\User;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\User as UserFacade;
 use Statamic\Widgets\Widget;
-use UAMSWeb\Aether\People\Duplicates\PeopleDuplicateDetector;
+use UAMSWeb\Aether\People\Dashboard\DashboardScans;
+use UAMSWeb\Aether\People\Duplicates\PeopleIdentifierComparison;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
 
 /**
  * CP dashboard widget surfacing clusters of likely-duplicate `people` entries (UAMS-Web/uams-statamic-archive#839).
  *
- * It runs {@see PeopleDuplicateDetector} and lists each candidate cluster with its
- * confidence so a reviewer can launch the UAMS-Web/uams-statamic-archive#838 merge tool against it. The widget
+ * It lists the clusters the scheduled `people:scan-dashboard-lists` command last found, each with its
+ * confidence so a reviewer can launch the UAMS-Web/uams-statamic-archive#838 merge tool against it. It never
+ * scans while it renders (UAMS-Web/aether-people#543): it reads the saved result and each member by id,
+ * so a cluster whose members were merged or deleted since the scan drops out at once. The widget
  * only suggests, it never merges or mutates, and is shown only to users who hold
  * the `merge people entries` permission, since launching the merge requires it.
  *
@@ -38,20 +40,6 @@ class DuplicatePeople extends Widget
      * The permission required to see and act on flagged duplicates.
      */
     private const string PERMISSION = 'merge people entries';
-
-    /**
-     * Cache key for the (user-agnostic) detected cluster rows. Versioned so rows
-     * cached before each row carried its member ids are never read.
-     */
-    public const string CACHE_KEY = 'duplicate_people_clusters.v2';
-
-    /**
-     * Default seconds to cache the detection scan.
-     */
-    // PCOV attributes no coverage to a constant's initializer, so its mutants report untested. The cache test pins the
-    // fallback for a value that is not a number, and no test waits one second either side of it.
-    // @pest-mutate-ignore: IncrementInteger, DecrementInteger
-    private const int DEFAULT_CACHE_TTL = 300;
 
     /**
      * Default maximum clusters to display.
@@ -76,148 +64,111 @@ class DuplicatePeople extends Widget
             return '';
         }
 
+        $saved = app(DashboardScans::class)->duplicates();
+
         // Render the cluster listing with a launch link per cluster
         return view(self::VIEW, [
             'title' => $this->config('title', __('Potential Duplicate People')),
-            'clusters' => $this->clusters($user),
+            'scanned_at' => $saved['scanned_at'] ?? null,
+            'clusters' => $saved === null ? [] : $this->clusters($saved['items'], $user),
+            'not_duplicates_list_url' => cp_route('people-merge.not-duplicates'),
         ]);
     }
 
     /**
-     * The detected clusters the viewer may merge, as display rows, up to the limit.
+     * The saved clusters the viewer may merge, as display rows, up to the limit.
      *
+     * @param  list<array{confidence: string, signals: list<string>, ids: list<string>, notes: list<string>}>  $saved  The saved clusters
      * @param  User  $user  The viewer
-     * @return list<array{confidence: string, signals: string, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}>
+     * @return list<array{confidence: string, signals: string, notes: list<string>, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, not_duplicates_url: string, merge_url: string, count: int}>
      */
-    private function clusters(User $user): array
+    private function clusters(array $saved, User $user): array
     {
-        // Resolve cache TTL from config (Widget::config()'s declared return type is
-        // inaccurate, it returns the raw config value, numeric here).
-        $ttlValue = $this->config('cache_ttl', self::DEFAULT_CACHE_TTL);
-        // The cache takes a numeric string as seconds as it takes an integer, so the cast is not observable.
-        // @pest-mutate-ignore: RemoveIntegerCast
-        $ttl = \is_scalar($ttlValue) ? (int) $ttlValue : self::DEFAULT_CACHE_TTL;
-
         // Resolve display limit from config
         $limitValue = $this->config('limit', self::DEFAULT_LIMIT);
+        // The limit is only compared with a count, and a numeric string compares as its number, so the cast is not observable.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveIntegerCast
         $limit = \is_scalar($limitValue) ? (int) $limitValue : self::DEFAULT_LIMIT;
         $limit = $limit < 1 ? self::DEFAULT_LIMIT : $limit;
 
-        // Cache the user-agnostic rows so the scan does not run on every dashboard load
-        /** @var list<array{confidence: string, signals: string, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}> $rows */
-        $rows = Cache::remember(self::CACHE_KEY, $ttl, fn (): array => $this->buildRows());
-
-        // Keep only the clusters the viewer may merge, then cap the number displayed
-        return \array_slice($this->rowsInScope($rows, $user), 0, $limit);
-    }
-
-    /**
-     * The rows whose every live member a scoped viewer may act on; every row for
-     * a viewer the scope does not cover.
-     *
-     * @param  list<array{confidence: string, signals: string, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}>  $rows
-     * @param  User  $user  The viewer
-     * @return list<array{confidence: string, signals: string, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}>
-     */
-    private function rowsInScope(array $rows, User $user): array
-    {
         $scope = app(PeopleEditingScope::class);
-
-        // Administrators see every cluster
-        if (! $scope->appliesTo($user)) {
-            return $rows;
-        }
-
-        $editable = array_flip($scope->editableEntryIds($user));
-
-        // The rows are read in order and never by key, so the renumbering is not observable.
-        // @pest-mutate-ignore: UnwrapArrayValues
-        return array_values(array_filter(
-            $rows,
-            static function (array $row) use ($editable): bool {
-                foreach ($row['member_ids'] as $id) {
-                    if (! isset($editable[$id])) {
-                        return false;
-                    }
-                }
-
-                return true;
-            },
-        ));
-    }
-
-    /**
-     * Detect every cluster and hydrate it into a display row.
-     *
-     * @return list<array{confidence: string, signals: string, members: list<array{title: string, edit_url: string}>, member_ids: list<string>, merge_url: string, count: int}>
-     */
-    private function buildRows(): array
-    {
-        // Run the detector; the display limit is applied per viewer after scoping
-        $clusters = (new PeopleDuplicateDetector)->detect();
+        $scoped = $scope->appliesTo($user);
 
         $rows = [];
 
-        foreach ($clusters as $cluster) {
-            // Hydrate each member to a display row, dropping ids that no longer resolve
+        foreach ($saved as $cluster) {
+            // Read the members again, since a merge or a deletion since the scan removes them
             $members = [];
             $memberIds = [];
-            foreach ($cluster->entryIds as $id) {
+            $memberEntries = [];
+            $inScope = true;
+
+            foreach ($cluster['ids'] as $id) {
                 $entry = EntryFacade::find($id);
+
                 if (! $entry instanceof Entry) {
                     continue;
                 }
 
+                // A scoped viewer sees only a cluster whose every live member they may edit
+                if ($scoped && ! $scope->allows($user, $entry)) {
+                    $inScope = false;
+
+                    // Reading on after the first member out of scope changes nothing, since the cluster is already dropped.
+                    // owner: @joshdaugherty, review: 2027-01-30
+                    // @pest-mutate-ignore: BreakToContinue
+                    break;
+                }
+
                 $members[] = [
-                    'title' => $this->displayTitle($entry, $id),
+                    'title' => DashboardScans::displayTitle($entry),
                     // An entry in a routed collection always has an edit URL, so the fallback is a type narrowing no test reaches.
                     // @pest-mutate-ignore: EmptyStringToNotEmpty
                     'edit_url' => $this->stringOr($entry->editUrl(), ''),
                 ];
                 $memberIds[] = $id;
+                $memberEntries[] = $entry;
             }
 
-            // A cluster still needs ≥2 live members to be worth merging
-            if (\count($members) < 2) {
+            // A cluster still needs two live members to be worth merging
+            // A cluster with no member has no allowed pair, so the check below skips it too.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: DecrementInteger
+            if (! $inScope || \count($members) < 2) {
+                continue;
+            }
+
+            // An editor may have marked the members as different people since the scan (UAMS-Web/aether-people#548)
+            if (! PeopleIdentifierComparison::forEntries($memberEntries)->hasAllowedPair($memberIds)) {
                 continue;
             }
 
             // Build the launch URL for the UAMS-Web/uams-statamic-archive#838 merge reconciliation screen
-            $mergeUrl = cp_route('people-merge.show', ['ids' => implode(',', $cluster->entryIds)]);
+            $mergeUrl = cp_route('people-merge.show', ['ids' => implode(',', $memberIds)]);
 
             $rows[] = [
-                'confidence' => $cluster->confidence,
-                'signals' => implode(', ', $cluster->matchedSignals),
+                'confidence' => $cluster['confidence'],
+                'signals' => implode(', ', $cluster['signals']),
+                'notes' => $cluster['notes'],
                 'members' => $members,
                 'member_ids' => $memberIds,
                 // cp_route() returns a string, so the fallback is a type narrowing no test reaches.
+                // owner: @joshdaugherty, review: 2027-01-30
+                // @pest-mutate-ignore: EmptyStringToNotEmpty
+                'not_duplicates_url' => $this->stringOr(cp_route('people-merge.not-duplicates.store'), ''),
+                // cp_route() returns a string, so the fallback is a type narrowing no test reaches.
                 // @pest-mutate-ignore: EmptyStringToNotEmpty
                 'merge_url' => \is_string($mergeUrl) ? $mergeUrl : '',
-                'count' => \count($cluster->entryIds),
+                'count' => \count($memberIds),
             ];
+
+            if (\count($rows) >= $limit) {
+                break;
+            }
         }
 
         return $rows;
-    }
-
-    /**
-     * Resolve a human-readable title for a person entry, falling back to slug then id.
-     */
-    private function displayTitle(Entry $entry, string $id): string
-    {
-        // Prefer the (possibly computed) display title
-        $title = $entry->value('title');
-        if (\is_string($title) && $title !== '') {
-            return $title;
-        }
-
-        // Fall back to the slug, then the raw id
-        $slug = $entry->slug();
-
-        // The repository gives every entry a slug (an empty one becomes the id), so the id fallback and the empty check are
-        // guards no test reaches.
-        // @pest-mutate-ignore: BooleanAndToBooleanOr, EmptyStringToNotEmpty
-        return \is_string($slug) && $slug !== '' ? $slug : $id;
     }
 
     /**

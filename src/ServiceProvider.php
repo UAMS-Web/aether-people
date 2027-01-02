@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\People;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Support\Facades\Event;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Events\EntryDeleted;
+use Statamic\Events\TermDeleted;
+use Statamic\Events\TermSaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\URL as StatamicUrl;
 use Statamic\Facades\User;
@@ -33,6 +36,7 @@ use UAMSWeb\Aether\People\Contracts\DepartmentHubRoster;
 use UAMSWeb\Aether\People\Contracts\OrganizationDisplayName;
 use UAMSWeb\Aether\People\Contracts\PublicationCitations;
 use UAMSWeb\Aether\People\Contracts\PublishingReadiness;
+use UAMSWeb\Aether\People\Duplicates\ForgetNotDuplicateMarks;
 use UAMSWeb\Aether\People\EditingScope\EditingScopeRegistry;
 use UAMSWeb\Aether\People\EditingScope\PeopleEditingScopeRegistrar;
 use UAMSWeb\Aether\People\Entries\PersonEntry;
@@ -48,9 +52,13 @@ use UAMSWeb\Aether\People\Organizations\OrganizationPublicLabelService;
 use UAMSWeb\Aether\People\Policies\ScopedCollectionPolicy;
 use UAMSWeb\Aether\People\Policies\ScopedEntryPolicy;
 use UAMSWeb\Aether\People\Rules\ResidentAcademicUnitRule;
+use UAMSWeb\Aether\People\Support\CredentialTerms;
 use UAMSWeb\Aether\People\Support\FieldOfStudyReviewRegistrar;
+use UAMSWeb\Aether\People\Support\LensPreviewTargets;
 use UAMSWeb\Aether\People\Support\PeopleCollection;
 use UAMSWeb\Aether\People\Support\PeopleEditingScope;
+use UAMSWeb\Aether\People\Support\PublicPagesRegistrar;
+use UAMSWeb\Aether\People\Support\RoleTitlePreviewRegistrar;
 use UAMSWeb\Aether\People\Support\UnboundPublicationCitations;
 use UAMSWeb\Aether\People\Support\UnboundPublishingReadiness;
 use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
@@ -257,6 +265,9 @@ class ServiceProvider extends AddonServiceProvider
                 ->name('aether-people.contact-card');
 
             $this->registerLensRoutes();
+
+            // Offer each lens as a Live Preview target of a person, from the same registry as the routes (UAMS-Web/aether-people#552)
+            $this->app->make(LensPreviewTargets::class)->register();
         });
 
         // Scope `people` editing to the editor's organizations; not part of the provider layer, so no flag turns it off
@@ -271,8 +282,23 @@ class ServiceProvider extends AddonServiceProvider
         // Serve the free-text field of study review page and its endpoint; the widget that links to it is found by Statamic
         $this->app->make(FieldOfStudyReviewRegistrar::class)->register();
 
+        // List a person's public pages in the entry editor, read on request so the editor opens as fast as before (UAMS-Web/aether-people#551)
+        $this->app->make(PublicPagesRegistrar::class)->register();
+
+        // Scan for the two people dashboard widgets on a schedule, so a page never reads every person (UAMS-Web/aether-people#543)
+        $this->scheduleDashboardScans();
+
+        // Compose the title a collapsed Role/Title set shows in the entry editor (UAMS-Web/aether-people#550)
+        $this->app->make(RoleTitlePreviewRegistrar::class)->register();
+
         // Drop the requests sent to a person once their entry is deleted (UAMS-Web/aether-people#486)
         Event::listen(EntryDeleted::class, ForgetInformationRequests::class);
+
+        // Drop the not-duplicate marks that name a person once their entry is deleted (UAMS-Web/aether-people#548)
+        Event::listen(EntryDeleted::class, ForgetNotDuplicateMarks::class);
+
+        // Read a credential term again once it is saved or deleted (UAMS-Web/aether-people#573)
+        Event::listen([TermSaved::class, TermDeleted::class], fn () => CredentialTerms::forget());
 
         // Label the recognition list series terms; moved in with the `recognition_lists` collection (UAMS-Web/aether-people#183)
         $this->app->make(RecognitionListTaxonomyAugmentedRegistrar::class)->register();
@@ -419,5 +445,24 @@ class ServiceProvider extends AddonServiceProvider
     private static function resolveViewPath(string $path): string
     {
         return realpath($path) ?: $path;
+    }
+
+    /**
+     * Schedule the `people:scan-dashboard-lists` command, unless the `dashboard_scans.schedule` setting is off.
+     */
+    private function scheduleDashboardScans(): void
+    {
+        // The setting is read when the scheduler is built, so a host's config is in place by then
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            if (config('aether-people.dashboard_scans.schedule', true) !== true) {
+                return;
+            }
+
+            $cron = config('aether-people.dashboard_scans.cron', '0 * * * *');
+
+            $schedule->command('people:scan-dashboard-lists')
+                ->cron(\is_string($cron) && $cron !== '' ? $cron : '0 * * * *')
+                ->withoutOverlapping();
+        });
     }
 }

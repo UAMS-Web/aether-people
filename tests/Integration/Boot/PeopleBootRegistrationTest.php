@@ -20,7 +20,7 @@ use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
  * What the add-on registers while it boots, with nothing to switch off: the computed fields on the
  * `people` collection and the entry listeners, in the order they run.
  *
- * @command vendor/bin/pest tests/Integration/PeopleBootRegistrationTest.php
+ * @command vendor/bin/pest tests/Integration/Boot/PeopleBootRegistrationTest.php
  */
 covers(ServiceProvider::class, PeopleEditingScopeRegistrar::class, WorkdayToolingRegistrar::class);
 
@@ -92,4 +92,9 @@ it('subscribes the Workday listeners after the editing scope ones', function ():
         ->and(bootListenerCount(EntrySaving::class, $save))->toBe(1)
         ->and(bootListenerCount(RevisionSaving::class, RestoreWorkdayManagedFields::class.'@handleRevisionSaving'))->toBe(1)
         ->and(array_flip($classes)[EnforcePeopleScopeOnProviderSync::class])->toBeLessThan(array_flip($classes)[$save]);
+});
+
+it('offers the lenses as Live Preview targets and serves the Public pages rows while it boots', function (): void {
+    expect(Collection::getComputedCallbacks('people')->has('lens_preview_url_academic'))->toBeTrue()
+        ->and(cp_route('people-public-pages', ['person' => 'abc']))->toEndWith('/people/abc/public-pages');
 });

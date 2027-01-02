@@ -3,11 +3,16 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Collection;
+use PHPUnit\Framework\Assert;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Site;
 use UAMSWeb\Aether\People\Duplicates\DuplicatePersonCluster;
 use UAMSWeb\Aether\People\Duplicates\PeopleDuplicateDetector;
+use UAMSWeb\Aether\People\Duplicates\PeopleIdentifierComparison;
+use UAMSWeb\Aether\People\Duplicates\PeopleNameComparison;
+
+covers(PeopleDuplicateDetector::class, PeopleIdentifierComparison::class, PeopleNameComparison::class, DuplicatePersonCluster::class);
 
 /**
  * Detection coverage for {@see PeopleDuplicateDetector} (UAMS-Web/uams-statamic-archive#839): multi-signal
@@ -104,6 +109,7 @@ it('flags a shared NPI as a high-confidence cluster', function (): void {
         ->and($cluster->entryIds)->toEqualCanonicalizing(['a', 'b'])
         ->and($cluster->confidence)->toBe(DuplicatePersonCluster::CONFIDENCE_HIGH)
         ->and($cluster->matchedSignals)->toContain('identifier')
+        ->and($cluster->notes)->toBe([])
         // Bob (a unique NPI) is not clustered.
         ->and(dupClusterWith($clusters, 'c'))->toBeNull();
 });
@@ -519,4 +525,280 @@ it('groups slugs that differ only by a trailing number', function (): void {
     /** @var DuplicatePersonCluster $cluster */
     expect($cluster->matchedSignals)->toBe(['slug'])
         ->and($cluster->confidence)->toBe(DuplicatePersonCluster::CONFIDENCE_LOW);
+});
+
+/**
+ * The cluster that holds the given entry, asserting there is one.
+ */
+function dupClusterOf(string $id): DuplicatePersonCluster
+{
+    $cluster = dupClusterWith((new PeopleDuplicateDetector)->detect(), $id);
+    Assert::assertInstanceOf(DuplicatePersonCluster::class, $cluster);
+
+    return $cluster;
+}
+
+/**
+ * The entry data that holds a value under a field handle, or under `uams_workday_id` for a dotted path.
+ *
+ * @return array<string, mixed>
+ */
+function dupIdentifierData(string $path, mixed $value): array
+{
+    if (! str_contains($path, '.')) {
+        return [$path => $value];
+    }
+
+    return ['uams_workday_id' => [explode('.', $path)[1] => $value]];
+}
+
+/**
+ * The data of a person with an NPI and the given shared values.
+ *
+ * @param  array<string, mixed>  $shared
+ * @return array<string, mixed>
+ */
+function dupWithNpi(string $npi, array $shared): array
+{
+    return ['npi' => $npi, ...$shared];
+}
+
+/**
+ * Delete the people with these ids.
+ */
+function dupRemovePeople(string ...$ids): void
+{
+    foreach ($ids as $id) {
+        $entry = Entry::find($id);
+        Assert::assertInstanceOf(Statamic\Entries\Entry::class, $entry);
+        $entry->deleteQuietly();
+    }
+}
+
+/**
+ * Two people of one name, each holding the given data, so that only their identifiers decide whether they are listed.
+ *
+ * @param  array<string, mixed>  $first
+ * @param  array<string, mixed>  $second
+ * @return list<string>|null The ids of the cluster that holds the first one
+ */
+function dupSameName(array $first, array $second): ?array
+{
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupName('Ana', 'Rivera'), ...$first]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupName('Ana', 'Rivera'), ...$second]);
+
+    return dupClusterIds('p1');
+}
+
+it('does not list two people of one name whose values differ in an identifier, and lists them when one is empty', function (string $path, mixed $one, mixed $two): void {
+    expect(dupSameName(dupIdentifierData($path, $one), dupIdentifierData($path, $two)))->toBeNull();
+
+    dupRemovePeople('p1', 'p2');
+
+    expect(dupSameName(dupIdentifierData($path, $one), dupIdentifierData($path, '')))->toBe(['p1', 'p2']);
+})->with([
+    'npi' => ['npi', '1000000001', '1000000002'],
+    'universal id' => ['uams_workday_id.workday_universal_id', 'U100', 'U200'],
+    'employee id' => ['uams_workday_id.workday_employee_id', '100', '200'],
+    'contingent worker id' => ['uams_workday_id.workday_contingent_worker_id', 'C100', 'C200'],
+    'student id' => ['uams_workday_id.workday_student_id', 'S100', 'S200'],
+]);
+
+it('does not list two people who share an email or a phone number when their identifiers differ', function (string $kind): void {
+    $shared = $kind === 'email'
+        ? ['email' => 'ana@example.org']
+        : ['telephone' => '501-555-0100', 'person_name' => dupName('Ana', 'R')];
+
+    expect(dupSameName(dupWithNpi('1000000001', $shared), dupWithNpi('1000000002', $shared)))->toBeNull();
+})->with(['email', 'phone']);
+
+it('lists two people who share a contingent worker or student id with high confidence', function (string $handle): void {
+    dupMakePerson('p1', 'one', ['person_name' => dupName('Ana', 'Rivera'), 'uams_workday_id' => [$handle => '7000']]);
+    dupMakePerson('p2', 'two', ['person_name' => dupName('Bo', 'Smith'), 'uams_workday_id' => [$handle => '7000']]);
+
+    $cluster = dupClusterOf('p1');
+
+    expect($cluster->entryIds)->toEqualCanonicalizing(['p1', 'p2'])
+        ->and($cluster->confidence)->toBe(DuplicatePersonCluster::CONFIDENCE_HIGH)
+        ->and($cluster->matchedSignals)->toContain('identifier');
+})->with(['workday_contingent_worker_id', 'workday_student_id']);
+
+it('lists two people who share one identifier and differ in another, with a note naming both', function (): void {
+    dupMakePerson('p1', 'one', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000001', 'uams_workday_id' => ['workday_employee_id' => '100']]);
+    dupMakePerson('p2', 'two', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000001', 'uams_workday_id' => ['workday_employee_id' => '200']]);
+
+    $cluster = dupClusterOf('p1');
+
+    expect($cluster->entryIds)->toEqualCanonicalizing(['p1', 'p2'])
+        ->and($cluster->notes)->toBe(['Same NPI, but different Workday employee ID']);
+});
+
+it('shows a person who matches two others that differ from each other with both, and drops a group that falls apart', function (): void {
+    dupMakePerson('a', 'a', ['person_name' => dupName('Ana', 'Rivera')]);
+    dupMakePerson('b', 'b', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000001']);
+    dupMakePerson('c', 'c', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000002']);
+    dupMakePerson('x', 'x', ['person_name' => dupName('Bo', 'Smith'), 'npi' => '1000000003']);
+    dupMakePerson('y', 'y', ['person_name' => dupName('Bo', 'Smith'), 'npi' => '1000000004']);
+
+    expect(dupClusterIds('a'))->toBe(['a', 'b', 'c'])
+        ->and(dupClusterIds('x'))->toBeNull();
+});
+
+it('counts only the pairs the rule allows when it names the matched signals and the confidence', function (): void {
+    // b and c differ in NPI, so their shared email is no evidence, while a shares only a name with each
+    dupMakePerson('a', 'a', ['person_name' => dupName('Ana', 'Rivera')]);
+    dupMakePerson('b', 'b', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000001', 'email' => 'ana@example.org']);
+    dupMakePerson('c', 'c', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000002', 'email' => 'ana@example.org']);
+
+    $cluster = dupClusterOf('a');
+
+    expect($cluster->entryIds)->toEqualCanonicalizing(['a', 'b', 'c'])
+        ->and($cluster->matchedSignals)->toBe(['name'])
+        ->and($cluster->confidence)->toBe(DuplicatePersonCluster::CONFIDENCE_LOW);
+});
+
+it('never compares one kind of identifier with another', function (): void {
+    expect(dupSameName(
+        ['uams_workday_id' => ['workday_employee_id' => '100']],
+        ['uams_workday_id' => ['workday_contingent_worker_id' => '200']],
+    ))->toBe(['p1', 'p2']);
+});
+
+it('does not use the Epic SER ID to show two people differ, and lists a shared one with a differing NPI', function (): void {
+    expect(dupSameName(['epic_ser_id' => '10'], ['epic_ser_id' => '20']))->toBe(['p1', 'p2']);
+
+    dupRemovePeople('p1', 'p2');
+
+    dupSameName(['epic_ser_id' => '10', 'npi' => '1000000001'], ['epic_ser_id' => '10', 'npi' => '1000000002']);
+    $cluster = dupClusterOf('p1');
+
+    expect($cluster->notes)->toBe(['Same Epic SER ID, but different NPI']);
+});
+
+it('counts values that differ only in form as the same', function (mixed $one, mixed $two): void {
+    expect(dupSameName(['npi' => $one], ['npi' => $two]))->toBe(['p1', 'p2']);
+})->with([
+    'spaces' => ['1000 0000 01', '1000000001'],
+    'case' => ['ab12', 'AB12'],
+    'number and text' => [1000000001, '1000000001'],
+]);
+
+it('counts values that differ only in leading zeros as the same when comparing, and lists the pair by name', function (): void {
+    expect(dupSameName(
+        ['uams_workday_id' => ['workday_employee_id' => '000123']],
+        ['uams_workday_id' => ['workday_employee_id' => '123']],
+    ))->toBe(['p1', 'p2']);
+});
+
+it('keeps a value of zeros distinct from nothing when comparing', function (): void {
+    expect(dupSameName(
+        ['uams_workday_id' => ['workday_employee_id' => '000']],
+        ['uams_workday_id' => ['workday_employee_id' => '1']],
+    ))->toBeNull();
+});
+
+it('reads an identifier that holds a colon whole', function (): void {
+    expect(dupSameName(['npi' => 'ab:1'], ['npi' => 'ab:2']))->toBeNull()
+        ->and(dupClusterIds('p1'))->toBeNull();
+});
+
+it('gives no note to two people who differ in an identifier and share nothing else of the kind', function (): void {
+    dupMakePerson('p1', 'one', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000001', 'epic_ser_id' => '5']);
+    dupMakePerson('p2', 'two', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000001', 'epic_ser_id' => '9']);
+
+    $cluster = dupClusterOf('p1');
+
+    expect($cluster->entryIds)->toEqualCanonicalizing(['p1', 'p2'])
+        ->and($cluster->notes)->toBe([]);
+});
+
+it('does not join two groups through a pair whose identifiers differ', function (): void {
+    // b and c share an email but differ in NPI, so the Ana pair and the Bo pair stay two groups
+    dupMakePerson('a', 'a', ['person_name' => dupName('Ana', 'Rivera')]);
+    dupMakePerson('b', 'b', ['person_name' => dupName('Ana', 'Rivera'), 'npi' => '1000000001', 'email' => 'shared@example.org']);
+    dupMakePerson('c', 'c', ['person_name' => dupName('Bo', 'Smith'), 'npi' => '1000000002', 'email' => 'shared@example.org']);
+    dupMakePerson('d', 'd', ['person_name' => dupName('Bo', 'Smith')]);
+
+    expect(dupClusterIds('a'))->toBe(['a', 'b'])
+        ->and(dupClusterIds('c'))->toBe(['c', 'd']);
+});
+
+/**
+ * A person_name with a middle name and a generational suffix.
+ *
+ * @return array<string, mixed>
+ */
+function dupFullName(string $middle, string $suffix, string $first = 'Ana', string $last = 'Rivera'): array
+{
+    return [
+        ...dupName($first, $last),
+        'middle_name' => ['text' => $middle],
+        'generational_suffix' => $suffix,
+    ];
+}
+
+it('does not list two people of one name whose suffixes differ, even when they share a slug stem, phone and email', function (): void {
+    $shared = ['telephone' => '5015550100', 'email' => 'ana@example.org'];
+    dupMakePerson('p1', 'ana-rivera', [...$shared, 'person_name' => dupFullName('', 'III')]);
+    dupMakePerson('p2', 'ana-rivera-2', [...$shared, 'person_name' => dupFullName('', 'IV')]);
+
+    expect(dupClusterWith((new PeopleDuplicateDetector)->detect(), 'p1'))->toBeNull();
+});
+
+it('does not list two people of one name whose middle names differ', function (): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName('Danielle', '')]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName('Edward', '')]);
+
+    expect(dupClusterWith((new PeopleDuplicateDetector)->detect(), 'p1'))->toBeNull();
+});
+
+it('lists two people of one name when a suffix or middle name is empty, equal or an initial that fits', function (string $leftMiddle, string $leftSuffix, string $rightMiddle, string $rightSuffix): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName($leftMiddle, $leftSuffix)]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName($rightMiddle, $rightSuffix)]);
+
+    expect(dupClusterOf('p1')->entryIds)->toEqualCanonicalizing(['p1', 'p2']);
+})->with([
+    'no suffix or middle name' => ['', '', '', ''],
+    'a suffix on one side' => ['', 'Jr', '', ''],
+    'a middle name on one side' => ['Danielle', '', '', ''],
+    'Jr and Jr.' => ['', 'Jr', '', 'Jr.'],
+    'D and Danielle' => ['D', '', 'Danielle', ''],
+    'D. and Danielle' => ['D.', '', 'Danielle', ''],
+    'D and D.' => ['D', '', 'D.', ''],
+]);
+
+it('does not list two people whose middle initials do not fit', function (string $left, string $right): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName($left, '')]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName($right, '')]);
+
+    expect(dupClusterWith((new PeopleDuplicateDetector)->detect(), 'p1'))->toBeNull();
+})->with([
+    'D and E' => ['D', 'E'],
+    'D and Edward' => ['D', 'Edward'],
+]);
+
+it('lists two people who share an identifier and differ in suffix or middle name, with a note naming the difference', function (): void {
+    dupMakePerson('p1', 'one', ['person_name' => dupFullName('Danielle', 'III'), 'npi' => '1000000001']);
+    dupMakePerson('p2', 'two', ['person_name' => dupFullName('Edward', 'IV'), 'npi' => '1000000001']);
+
+    $cluster = dupClusterOf('p1');
+
+    expect($cluster->entryIds)->toEqualCanonicalizing(['p1', 'p2'])
+        ->and($cluster->notes)->toBe(['Same NPI, but different suffix and middle name']);
+});
+
+it('keeps a person who matches two others that differ from each other listed with both', function (): void {
+    dupMakePerson('p1', 'ana-rivera', ['person_name' => dupFullName('', '')]);
+    dupMakePerson('p2', 'ana-rivera-2', ['person_name' => dupFullName('', 'III')]);
+    dupMakePerson('p3', 'ana-rivera-3', ['person_name' => dupFullName('', 'IV')]);
+
+    expect(dupClusterOf('p1')->entryIds)->toEqualCanonicalizing(['p1', 'p2', 'p3']);
+});
+
+it('compares the suffix and the middle name only for people with the same first and last name', function (): void {
+    dupMakePerson('p1', 'one', ['person_name' => dupFullName('Danielle', 'III'), 'npi' => '1000000001']);
+    dupMakePerson('p2', 'two', ['person_name' => dupFullName('Edward', 'IV', first: 'Bea'), 'email' => 'x@example.org', 'telephone' => '5015550100']);
+    dupMakePerson('p3', 'three', ['person_name' => dupFullName('Edward', 'IV', first: 'Bea'), 'email' => 'x@example.org', 'telephone' => '5015550100']);
+
+    expect(dupClusterOf('p2')->entryIds)->toEqualCanonicalizing(['p2', 'p3']);
 });

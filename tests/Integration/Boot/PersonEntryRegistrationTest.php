@@ -12,7 +12,7 @@ covers(ServiceProvider::class);
  * The add-on registers its own entry class for `people` through `aether-shared`'s registry, which a host
  * reads to build each collection's entries (UAMS-Web/uams-statamic#1653).
  *
- * @command  vendor/bin/pest tests/Integration/Entries/PersonEntryRegistrationTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/PersonEntryRegistrationTest.php
  */
 it('registers the person entry class for the people collection', function (): void {
     expect(app(EntryClassRegistry::class)->classFor('people'))->toBe(PersonEntry::class);

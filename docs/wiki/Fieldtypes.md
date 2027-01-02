@@ -27,6 +27,8 @@ Captures a legal name. Config options, all toggles:
 
 Stored value: `first_name`, `middle_name`, `nickname` and `last_name`, each `{text, phonetic_text}`; the flags `no_middle_name`, `no_nickname` and `no_generational_suffix`; `generational_suffix`; and `display_format`.
 
+An initial is stored without its period, because the `name` rule refuses `L.` on its own, and printed with one: a part that is one letter, or several single letters, prints each letter followed by a period (`L` as `L.`, `A B` as `A. B.`). The display formats, the display name computeds (`display_name_full`, `full_name` and their variations) and the preview in the display format field all do this. A stored value that still has its period prints one period, and longer parts and nicknames are unchanged. The display format made of the first and the middle initial prints both with periods and no space between them (`J.D. Vance`); the formats with one initial keep their space (`James D. Vance`, `J. David Vance`). When the first and the middle name are each one stored initial, every format that prints both prints them without a space (`J.L. "Sam" Vance`). The `full_name` texts, which a person with no display format chosen shows, the contact card and the merge screen's name print a name the same way. `legal_name_pairs` prints a part the same way in its `text`, which the Person structured data reads, while the stored field is unchanged.
+
 On a public form the fieldtype renders through `resources/field-views/forms/fields/person_name.antlers.html`; a host copy of that view wins.
 
 ## person_name_display_format
@@ -80,6 +82,8 @@ Validation refuses:
 - an O*Net-SOC code in an unstructured title's occupation rows that does not match the pattern `NN-NNNN.NN`: "The value must be a valid O*Net-SOC Occupation Code beginning with two digits, followed by a hyphen, four digits, a period and two digits (e.g., '11-1011.00', '13-2011.01')." An empty value passes.
 
 The fieldtype cannot be rendered on a public form.
+
+**Collapsed sets show the title.** A collapsed set in the `job_title` replicator reads as the title that visitors see (for example `vice chancellor for human resources`), followed by the department where the set has one. The words are composed on the server by the same code that composes the saved title, so the two cannot differ. After the editor changes a choice, the preview follows within a moment, before the entry is saved. A free-text title shows as typed, markup included as plain text, and an empty title shows nothing.
 
 ## isco_08
 

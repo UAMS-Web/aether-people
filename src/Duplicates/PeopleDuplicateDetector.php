@@ -30,6 +30,9 @@ use UAMSWeb\Aether\People\Support\PeopleCollection;
  *   - name + slug stem, or phone alone → medium
  *   - name alone, or slug stem alone → low
  *
+ * Two entries that both hold a value for the NPI or a Workday ID and differ in it are never joined (see
+ * {@see PeopleIdentifierComparison}), and the signals and the confidence of a cluster count only pairs that are allowed.
+ *
  * The matching strategy is intentionally tunable (see UAMS-Web/uams-statamic-archive#839); confidence keeps
  * false positives from drowning real matches rather than dropping them.
  */
@@ -46,7 +49,8 @@ class PeopleDuplicateDetector
     /**
      * Exact-identifier handles read from the entry (kind => dot-path into entry data).
      *
-     * Any shared identifier is near-certain evidence of the same person.
+     * Any shared identifier is near-certain evidence of the same person, unless the two entries also hold a different
+     * value for the NPI or a Workday ID, which {@see PeopleIdentifierComparison} decides.
      *
      * @var array<string, string>
      */
@@ -58,7 +62,19 @@ class PeopleDuplicateDetector
         'epic_ser_id' => 'epic_ser_id',
         'workday_universal_id' => 'uams_workday_id.workday_universal_id',
         'workday_employee_id' => 'uams_workday_id.workday_employee_id',
+        'workday_contingent_worker_id' => 'uams_workday_id.workday_contingent_worker_id',
+        'workday_student_id' => 'uams_workday_id.workday_student_id',
     ];
+
+    /**
+     * The identifiers of one person as they are compared: kind => value.
+     *
+     * @return array<string, string>
+     */
+    public static function identitiesOf(Entry $entry): array
+    {
+        return PeopleIdentifierComparison::identityOf((new self)->signalsFor($entry)['identifier']);
+    }
 
     /**
      * Detect candidate duplicate clusters across the `people` collection.
@@ -74,6 +90,18 @@ class PeopleDuplicateDetector
         // Buckets keyed by "slot|value" → entry ids sharing that exact signal value
         /** @var array<string, list<string>> $buckets */
         $buckets = [];
+
+        // The identifiers of each entry as they are compared: id => kind => value
+        /** @var array<string, array<string, string>> $identities */
+        $identities = [];
+
+        // The pairs an editor marked as different people: lower id => higher id => what they shared then
+        /** @var array<string, array<string, array<string, string>>> $marks */
+        $marks = [];
+
+        // The parts of each name that decide whether two people with the same first and last name differ: id => parts
+        /** @var array<string, array{first: string, last: string, middle: string, suffix: string}|null> $names */
+        $names = [];
 
         // Build the per-entry signals and the shared-value buckets in one pass
         foreach ($this->peopleEntries() as $entry) {
@@ -93,6 +121,13 @@ class PeopleDuplicateDetector
 
             $signals = $this->signalsFor($entry);
             $entrySignals[$id] = $signals;
+            $identities[$id] = PeopleIdentifierComparison::identityOf($signals['identifier']);
+            $names[$id] = PeopleNameComparison::partsOf($entry->get('person_name'));
+
+            foreach (NotDuplicateMarks::fromData($entry->get(NotDuplicateMarks::KEY)) as $mark) {
+                [$low, $high] = NotDuplicateMarks::ordered($id, $mark['with']);
+                $marks[$low][$high] = $mark['shared'];
+            }
 
             // Index each non-empty signal value so entries sharing it can be merged
             foreach ($signals as $slot => $values) {
@@ -109,27 +144,26 @@ class PeopleDuplicateDetector
             }
         }
 
-        // Union every pair of entries that share at least one signal value
+        // Union every pair of entries that share at least one signal value, unless their identifiers show they differ
         $unionFind = new PeopleDuplicateUnionFind(array_keys($entrySignals));
+        $comparison = new PeopleIdentifierComparison($identities, $marks, $names);
 
         foreach ($buckets as $ids) {
-            // A bucket with a single entry links nothing
-            // A bucket of one unions the entry with itself, which changes nothing, so skipping it is only a saving.
-            // @pest-mutate-ignore: DecrementInteger
-            if (\count($ids) < 2) {
-                continue;
-            }
-
-            // Union each member to the first so the whole bucket joins one set
-            // Any member of the bucket joins the same set, so the choice of the first is not observable.
-            // @pest-mutate-ignore: IncrementInteger
-            $first = $ids[0];
-            foreach ($ids as $id) {
-                $unionFind->union($first, $id);
+            // Each pair is decided on its own, so a person who matches two others that differ from each other joins both
+            foreach ($ids as $position => $id) {
+                // The comparison reads a pair the same in either order, and an entry never differs from itself, so a slice
+                // that also holds earlier ids or the entry itself unions the same groups.
+                // owner: @joshdaugherty, review: 2027-01-30
+                // @pest-mutate-ignore: PlusToMinus, UnwrapArraySlice, DecrementInteger
+                foreach (\array_slice($ids, $position + 1) as $other) {
+                    if ($comparison->allows($id, $other)) {
+                        $unionFind->union($id, $other);
+                    }
+                }
             }
         }
 
-        return $this->buildClusters($unionFind->groups(), $entrySignals);
+        return $this->buildClusters($unionFind->groups(), $entrySignals, $comparison);
     }
 
     /**
@@ -137,9 +171,10 @@ class PeopleDuplicateDetector
      *
      * @param  array<string, list<string>>  $groups  Root id => member ids.
      * @param  array<string, array<string, list<string>>>  $entrySignals  Per-entry signal values.
+     * @param  PeopleIdentifierComparison  $comparison  Which pairs the identifiers allow.
      * @return list<DuplicatePersonCluster>
      */
-    private function buildClusters(array $groups, array $entrySignals): array
+    private function buildClusters(array $groups, array $entrySignals, PeopleIdentifierComparison $comparison): array
     {
         $clusters = [];
 
@@ -152,7 +187,7 @@ class PeopleDuplicateDetector
             }
 
             // Determine which signal types are actually shared by ≥2 members
-            $sharedSignals = $this->sharedSignals($members, $entrySignals);
+            $sharedSignals = $this->sharedSignals($members, $entrySignals, $comparison);
 
             // A transitive group can end up with no signal shared by ≥2 members
             // (linked only through a now-pruned value); skip those non-clusters.
@@ -166,6 +201,7 @@ class PeopleDuplicateDetector
                 $members,
                 $this->confidenceFor($sharedSignals),
                 $sharedSignals,
+                $this->notesFor($members, $comparison),
             );
         }
 
@@ -180,32 +216,30 @@ class PeopleDuplicateDetector
     }
 
     /**
-     * Signal types shared by at least two members of the cluster.
+     * Signal types shared by at least two members of the cluster whose identifiers allow them to be listed together.
      *
      * @param  list<string>  $members  Cluster entry ids.
      * @param  array<string, array<string, list<string>>>  $entrySignals  Per-entry signal values.
+     * @param  PeopleIdentifierComparison  $comparison  Which pairs the identifiers allow.
      * @return list<string> Shared slot names (`identifier`, `email`, `name`, `phone`, `slug`).
      */
-    private function sharedSignals(array $members, array $entrySignals): array
+    private function sharedSignals(array $members, array $entrySignals, PeopleIdentifierComparison $comparison): array
     {
         $shared = [];
 
         foreach (['identifier', 'email', 'name', 'phone', 'slug'] as $slot) {
-            // Count how many members carry each distinct value for this slot
-            $valueCounts = [];
+            // The members that carry each distinct value for this slot
+            $holders = [];
 
             foreach ($members as $id) {
-                // De-duplicate within an entry so one entry never self-satisfies a share
-                // signalsFor() already lists each slot's values once, so the de-duplication here is a guard that nothing reaches.
-                // @pest-mutate-ignore: UnwrapArrayUnique
-                foreach (array_unique($entrySignals[$id][$slot] ?? []) as $value) {
-                    $valueCounts[$value] = ($valueCounts[$value] ?? 0) + 1;
+                foreach ($entrySignals[$id][$slot] ?? [] as $value) {
+                    $holders[$value][$id] = $id;
                 }
             }
 
-            // The slot is shared when any single value occurs in ≥2 members
-            foreach ($valueCounts as $count) {
-                if ($count >= 2) {
+            // The slot is shared when two members that hold the same value are allowed together
+            foreach ($holders as $ids) {
+                if ($comparison->hasAllowedPair(array_values($ids))) {
                     $shared[] = $slot;
 
                     break;
@@ -214,6 +248,33 @@ class PeopleDuplicateDetector
         }
 
         return $shared;
+    }
+
+    /**
+     * The notes on the pairs of a cluster that share one identifier and differ in another, once each.
+     *
+     * @param  list<string>  $members  Cluster entry ids.
+     * @return list<string>
+     */
+    private function notesFor(array $members, PeopleIdentifierComparison $comparison): array
+    {
+        $notes = [];
+
+        foreach ($members as $position => $id) {
+            // The note is the same for a pair in either order and absent for an entry against itself, and the notes are
+            // keyed by their text, so a wider slice collects the same notes.
+            // owner: @joshdaugherty, review: 2027-01-30
+            // @pest-mutate-ignore: PlusToMinus, UnwrapArraySlice, DecrementInteger
+            foreach (\array_slice($members, $position + 1) as $other) {
+                $note = $comparison->noteFor($id, $other);
+
+                if ($note !== null) {
+                    $notes[$note] = $note;
+                }
+            }
+        }
+
+        return array_values($notes);
     }
 
     /**

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Statamic\Facades\Permission;
 use Statamic\Statamic;
 use UAMSWeb\Aether\People\Http\Controllers\MergeController;
+use UAMSWeb\Aether\People\Http\Controllers\NotDuplicatesController;
 
 /**
  * Registers the people merge: the `merge people entries` permission and the Control Panel routes behind
@@ -35,6 +36,11 @@ class PeopleMergeRegistrar
                 Route::get('/', [MergeController::class, 'show'])->name('show');
                 Route::post('preview', [MergeController::class, 'preview'])->name('preview');
                 Route::post('commit', [MergeController::class, 'commit'])->name('commit');
+
+                // Marking people as different people, and the list that puts a pair back (UAMS-Web/aether-people#548)
+                Route::get('not-duplicates', [NotDuplicatesController::class, 'index'])->name('not-duplicates');
+                Route::post('not-duplicates', [NotDuplicatesController::class, 'store'])->name('not-duplicates.store');
+                Route::post('not-duplicates/undo', [NotDuplicatesController::class, 'undo'])->name('not-duplicates.undo');
             });
         });
     }

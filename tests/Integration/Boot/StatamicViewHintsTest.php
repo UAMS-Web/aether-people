@@ -14,7 +14,7 @@ use UAMSWeb\Aether\People\ServiceProvider;
  * Testbench's skeleton has no `resources/views/vendor/statamic`, so Laravel adds no
  * override hint at boot. These set the namespace by hand and call the helper again.
  *
- * @command  vendor/bin/pest tests/Integration/Views/StatamicViewHintsTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/StatamicViewHintsTest.php
  */
 
 /**
