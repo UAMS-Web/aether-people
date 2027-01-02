@@ -274,6 +274,8 @@ final class PersonNameDisplayFormats
 
         $fI = self::initials($first);
         $mI = self::initials($middle);
+        // The first and middle initials of one format run together, as in "J.D."
+        $fmI = \str_replace(' ', '', $fI.$mI);
         // The parts that print in full carry the period a stored lone initial leaves off
         $first = self::displayPart($first);
         $middle = self::displayPart($middle);
@@ -297,6 +299,7 @@ final class PersonNameDisplayFormats
             $qNick,
             $fI,
             $mI,
+            $fmI,
             $suffix,
             $nick
         ): void {
@@ -439,8 +442,7 @@ final class PersonNameDisplayFormats
                     'first_initial_middle_initial',
                     self::appendSuffix(
                         self::joinParts(
-                            $fI,
-                            $mI,
+                            $fmI,
                             $last
                         ),
                         $suffixPart
@@ -451,8 +453,7 @@ final class PersonNameDisplayFormats
                         'first_initial_middle_initial_nickname',
                         self::appendSuffix(
                             self::joinParts(
-                                $fI,
-                                $mI,
+                                $fmI,
                                 $qNick,
                                 $last
                             ),

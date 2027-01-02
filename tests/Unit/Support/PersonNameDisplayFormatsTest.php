@@ -320,12 +320,12 @@ it('builds every display option for a full name, with and without the suffix', f
         ],
         [
             'key' => 'first_initial_middle_initial@ws',
-            'label' => 'A. M. Lee Jr.',
+            'label' => 'A.M. Lee Jr.',
             'group' => 'with_suffix',
         ],
         [
             'key' => 'first_initial_middle_initial_nickname@ws',
-            'label' => 'A. M. "Annie" Lee Jr.',
+            'label' => 'A.M. "Annie" Lee Jr.',
             'group' => 'with_suffix',
         ],
         [
@@ -385,12 +385,12 @@ it('builds every display option for a full name, with and without the suffix', f
         ],
         [
             'key' => 'first_initial_middle_initial@ns',
-            'label' => 'A. M. Lee',
+            'label' => 'A.M. Lee',
             'group' => 'without_suffix',
         ],
         [
             'key' => 'first_initial_middle_initial_nickname@ns',
-            'label' => 'A. M. "Annie" Lee',
+            'label' => 'A.M. "Annie" Lee',
             'group' => 'without_suffix',
         ],
         [
@@ -428,13 +428,18 @@ it('keeps the higher-ranked pattern when two patterns produce the same label', f
             'group' => 'without_suffix',
         ],
         [
+            'key' => 'first_initial_full_middle@ns',
+            'label' => 'A. B. Lee',
+            'group' => 'without_suffix',
+        ],
+        [
             'key' => 'middle_only@ns',
             'label' => 'B. Lee',
             'group' => 'without_suffix',
         ],
         [
             'key' => 'first_initial_middle_initial@ns',
-            'label' => 'A. B. Lee',
+            'label' => 'A.B. Lee',
             'group' => 'without_suffix',
         ],
         [
@@ -542,11 +547,11 @@ it('expands every display option but the skipped one into alternate name rows', 
             'phonetic_text' => 'məˈɹiː | ˈæni | liː ˈʤunjər',
         ],
         [
-            'text' => 'A. M. Lee Jr.',
+            'text' => 'A.M. Lee Jr.',
             'phonetic_text' => 'eɪ ɛm liː ˈʤunjər',
         ],
         [
-            'text' => 'A. M. "Annie" Lee Jr.',
+            'text' => 'A.M. "Annie" Lee Jr.',
             'phonetic_text' => 'eɪ ɛm | ˈæni | liː ˈʤunjər',
         ],
         [
@@ -594,11 +599,11 @@ it('expands every display option but the skipped one into alternate name rows', 
             'phonetic_text' => 'məˈɹiː | ˈæni | liː',
         ],
         [
-            'text' => 'A. M. Lee',
+            'text' => 'A.M. Lee',
             'phonetic_text' => 'eɪ ɛm liː',
         ],
         [
-            'text' => 'A. M. "Annie" Lee',
+            'text' => 'A.M. "Annie" Lee',
             'phonetic_text' => 'eɪ ɛm | ˈæni | liː',
         ],
         [
@@ -987,12 +992,14 @@ it('keeps the higher-ranked pattern when two patterns render the same label', fu
     // A first name that is already an initial makes the full-first patterns render the same
     // labels as the first-initial ones, so the pattern rank decides which key is kept
     expect(displayFormatLabelsByKey('J.', 'Earl', 'J'))->toBe([
+        'full_first_middle_initial@ns' => 'J. E. Hoover',
+        'full_first_middle_initial_nickname@ns' => 'J. E. "J" Hoover',
         'first_initial_full_middle@ns' => 'J. Earl Hoover',
         'first_initial_full_middle_nickname@ns' => 'J. Earl "J" Hoover',
         'middle_only@ns' => 'Earl Hoover',
         'middle_only_nickname@ns' => 'Earl "J" Hoover',
-        'first_initial_middle_initial@ns' => 'J. E. Hoover',
-        'first_initial_middle_initial_nickname@ns' => 'J. E. "J" Hoover',
+        'first_initial_middle_initial@ns' => 'J.E. Hoover',
+        'first_initial_middle_initial_nickname@ns' => 'J.E. "J" Hoover',
         'full_first_only@ns' => 'J. Hoover',
         'full_first_only_nickname@ns' => 'J. "J" Hoover',
         'nickname_only@ns' => 'J Hoover',
@@ -1001,10 +1008,12 @@ it('keeps the higher-ranked pattern when two patterns render the same label', fu
     // A middle name equal to the first name makes the middle-only patterns collide with the
     // full-first-only ones, and the middle-only patterns are ranked higher
     expect(displayFormatLabelsByKey('J.', 'J.', 'J'))->toBe([
+        'full_first_middle_initial@ns' => 'J. J. Hoover',
+        'full_first_middle_initial_nickname@ns' => 'J. J. "J" Hoover',
         'middle_only@ns' => 'J. Hoover',
         'middle_only_nickname@ns' => 'J. "J" Hoover',
-        'first_initial_middle_initial@ns' => 'J. J. Hoover',
-        'first_initial_middle_initial_nickname@ns' => 'J. J. "J" Hoover',
+        'first_initial_middle_initial@ns' => 'J.J. Hoover',
+        'first_initial_middle_initial_nickname@ns' => 'J.J. "J" Hoover',
         'nickname_only@ns' => 'J Hoover',
     ]);
 });
@@ -1079,3 +1088,37 @@ it('prints every part of a stored value that is a lone initial, with no second p
     expect(PersonNameDisplayFormats::buildOptions($n))->not->toBe([]);
     expect(array_column(PersonNameDisplayFormats::buildOptions($n), 'label'))->toContain('B. L. C.');
 })->with(['stored without period' => 'L', 'stored with period' => 'L.']);
+
+it('runs the first and middle initials together in the initials format, with and without a suffix and nickname', function (): void {
+    $labels = array_column(PersonNameDisplayFormats::buildOptions(PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => 'James'],
+        'middle_name' => ['text' => 'David'],
+        'nickname' => ['text' => 'Sam'],
+        'last_name' => ['text' => 'Vance'],
+        'no_middle_name' => false,
+        'no_nickname' => false,
+        'no_generational_suffix' => false,
+        'generational_suffix' => 'Jr.',
+    ])), 'label', 'key');
+
+    expect($labels['first_initial_middle_initial@ws'])->toBe('J.D. Vance Jr.')
+        ->and($labels['first_initial_middle_initial_nickname@ws'])->toBe('J.D. "Sam" Vance Jr.')
+        ->and($labels['first_initial_middle_initial@ns'])->toBe('J.D. Vance')
+        ->and($labels['first_initial_middle_initial_nickname@ns'])->toBe('J.D. "Sam" Vance')
+        // The formats with one initial keep their space
+        ->and($labels['full_first_middle_initial@ns'])->toBe('James D. Vance')
+        ->and($labels['first_initial_full_middle@ns'])->toBe('J. David Vance');
+});
+
+it('runs every initial of a multi-word first and middle name together', function (): void {
+    $labels = array_column(PersonNameDisplayFormats::buildOptions(PersonNameDisplayFormats::normalizeValue([
+        'first_name' => ['text' => 'Mary Jane'],
+        'middle_name' => ['text' => 'Ann Marie'],
+        'last_name' => ['text' => 'Vance'],
+        'no_middle_name' => false,
+        'no_nickname' => true,
+        'no_generational_suffix' => true,
+    ])), 'label', 'key');
+
+    expect($labels['first_initial_middle_initial@ns'])->toBe('M.J.A.M. Vance');
+});

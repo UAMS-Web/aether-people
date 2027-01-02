@@ -190,6 +190,8 @@ export function buildDisplayFormatOptions(normalized, options = {}) {
 
 	const fI = initials(first);
 	const mI = initials(middle);
+	// The first and middle initials of one format run together, as in "J.D."
+	const fmI = (fI + mI).replace(/ /g, '');
 	const firstShown = displayPart(first);
 	const middleShown = displayPart(middle);
 	const lastShown = displayPart(last);
@@ -263,12 +265,12 @@ export function buildDisplayFormatOptions(normalized, options = {}) {
 			}
 			push(
 				'first_initial_middle_initial',
-				appendSuffix(joinParts(fI, mI, lastShown), suffixPart)
+				appendSuffix(joinParts(fmI, lastShown), suffixPart)
 			);
 			if (hasNick && qNick) {
 				push(
 					'first_initial_middle_initial_nickname',
-					appendSuffix(joinParts(fI, mI, qNick, lastShown), suffixPart)
+					appendSuffix(joinParts(fmI, qNick, lastShown), suffixPart)
 				);
 			}
 		}

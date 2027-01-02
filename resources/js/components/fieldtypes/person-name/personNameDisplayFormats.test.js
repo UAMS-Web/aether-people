@@ -34,7 +34,7 @@ describe('buildDisplayFormatOptions equal-rank collisions', () => {
 			{ key: 'full_first_middle_initial@ns', label: 'Ann A. Lee', group: 'without_suffix' },
 			{ key: 'first_initial_full_middle@ns', label: 'A. Ann Lee', group: 'without_suffix' },
 			{ key: 'middle_only@ns', label: 'Ann Lee', group: 'without_suffix' },
-			{ key: 'first_initial_middle_initial@ns', label: 'A. A. Lee', group: 'without_suffix' }
+			{ key: 'first_initial_middle_initial@ns', label: 'A.A. Lee', group: 'without_suffix' }
 		]);
 	});
 
@@ -92,5 +92,29 @@ describe('displayPart', () => {
 		expect(labels).toContain('A. L. Lee');
 		expect(labels).toContain('L. Lee');
 		expect(labels).not.toContain('Ann L Lee');
+	});
+});
+
+describe('first and middle initials together', () => {
+	it('runs the two initials together with periods, with and without a nickname', () => {
+		const labels = Object.fromEntries(
+			buildDisplayFormatOptions(
+				person({
+					first_name: { text: 'James' },
+					middle_name: { text: 'David' },
+					nickname: { text: 'Sam' },
+					last_name: { text: 'Vance' },
+					no_middle_name: false,
+					no_nickname: false,
+					no_generational_suffix: false,
+					generational_suffix: 'Jr.'
+				})
+			).map((o) => [o.key, o.label])
+		);
+
+		expect(labels['first_initial_middle_initial@ws']).toBe('J.D. Vance Jr.');
+		expect(labels['first_initial_middle_initial_nickname@ns']).toBe('J.D. "Sam" Vance');
+		expect(labels['full_first_middle_initial@ns']).toBe('James D. Vance');
+		expect(labels['first_initial_full_middle@ns']).toBe('J. David Vance');
 	});
 });
