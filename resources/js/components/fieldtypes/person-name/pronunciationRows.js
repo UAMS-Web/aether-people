@@ -86,3 +86,34 @@ export function withPhoneticText(pronunciation, part, text) {
 
 	return next;
 }
+
+/**
+ * The validation messages of the legal name, which a user held to the Workday locks cannot
+ * otherwise see, because `person_name` is hidden for them where these rows show it. Messages
+ * for one part are returned by part; any other message about `person_name` (the suffix, a
+ * missing name) is returned as `general`.
+ *
+ * @param {object|null|undefined} errors The publish container's errors, as a plain object or a ref
+ * @returns {{first_name: string[], middle_name: string[], last_name: string[], general: string[]}}
+ */
+export function legalNameErrors(errors) {
+	const byPath = errors && typeof errors === 'object' && 'value' in errors ? errors.value : errors;
+	const found = { first_name: [], middle_name: [], last_name: [], general: [] };
+
+	if (!isPlainObject(byPath)) {
+		return found;
+	}
+
+	for (const [path, messages] of Object.entries(byPath)) {
+		if (path !== PERSON_NAME && !path.startsWith(`${PERSON_NAME}.`)) {
+			continue;
+		}
+
+		const list = Array.isArray(messages) ? messages.filter((m) => typeof m === 'string') : [];
+		const part = PRONOUNCED_PARTS.find((known) => path === `${PERSON_NAME}.${known}` || path.startsWith(`${PERSON_NAME}.${known}.`));
+
+		found[part ?? 'general'].push(...list);
+	}
+
+	return found;
+}

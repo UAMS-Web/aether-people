@@ -1,6 +1,6 @@
 // cspell:ignore ˈeɪvə ɪɡˈzæmpəl lɪn
 import { describe, expect, it } from 'vitest';
-import { legalSuffix, legalText, phoneticText, PRONOUNCED_PARTS, withPhoneticText } from './pronunciationRows.js';
+import { legalNameErrors, legalSuffix, legalText, phoneticText, PRONOUNCED_PARTS, withPhoneticText } from './pronunciationRows.js';
 
 const values = {
 	person_name: {
@@ -69,5 +69,33 @@ describe('pronunciationRows', () => {
 			last_name: null
 		});
 		expect(withPhoneticText(null, 'last_name', 5)).toEqual({ first_name: null, middle_name: null, last_name: null });
+	});
+
+	it('collects the messages about the legal name by part, and the rest as general', () => {
+		const errors = {
+			'person_name.first_name.text': ['The first name is invalid.'],
+			'person_name.last_name.text': ['The last name is invalid.', 'It is too long.'],
+			'person_name.generational_suffix': ['The suffix is invalid.'],
+			person_name: ['The name is required.'],
+			'name_pronunciation.first_name': ['Not IPA.'],
+			person_name_other: ['Not about the name.'],
+			'person_name.middle_name': 'not a list'
+		};
+
+		expect(legalNameErrors(errors)).toEqual({
+			first_name: ['The first name is invalid.'],
+			middle_name: [],
+			last_name: ['The last name is invalid.', 'It is too long.'],
+			general: ['The suffix is invalid.', 'The name is required.']
+		});
+		expect(legalNameErrors({ value: errors })).toEqual(legalNameErrors(errors));
+	});
+
+	it('collects nothing from no errors', () => {
+		const none = { first_name: [], middle_name: [], last_name: [], general: [] };
+
+		expect(legalNameErrors(null)).toEqual(none);
+		expect(legalNameErrors(undefined)).toEqual(none);
+		expect(legalNameErrors([])).toEqual(none);
 	});
 });

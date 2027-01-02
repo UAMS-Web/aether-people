@@ -2,7 +2,8 @@
  * How each part of a person's legal name is said (UAMS-Web/aether-people#590). Each row
  * shows the legal text, read only, beside the editable phonetic input for it. The
  * legal text is read live from the `person_name` field in the publish form, so a
- * change to it that is not saved yet shows here too; the value stays in this
+ * change to it that is not saved yet shows here too, and so does a validation message about it, which a user
+ * who may not edit it could not otherwise see, because it is hidden for them; the value stays in this
  * field, apart from `person_name`, which Workday supplies and the editor may not change.
  -->
 <template>
@@ -22,6 +23,13 @@
 					:model-value="row.legal"
 					:placeholder="row.legalPlaceholder"
 					read-only
+				/>
+				<ErrorMessage
+					v-for="(err, i) in row.legalErrors"
+					:key="row.part + 'l' + i"
+					class="mt-1"
+					:text="err"
+					data-test="legal-error"
 				/>
 			</Field>
 			<Field
@@ -49,6 +57,12 @@
 				/>
 			</Field>
 		</div>
+		<ErrorMessage
+			v-for="(err, i) in legalErrors.general"
+			:key="'g' + i"
+			:text="err"
+			data-test="legal-error"
+		/>
 		<p
 			v-if="suffix !== ''"
 			class="text-sm text-gray-700 dark:text-gray-400"
@@ -63,7 +77,7 @@
 import { inject } from 'vue';
 import { FieldtypeMixin as Fieldtype } from '@statamic/cms';
 import { ErrorMessage, Field, Input, publishContextKey } from '@statamic/cms/ui';
-import { legalSuffix, legalText, phoneticText, PRONOUNCED_PARTS, withPhoneticText } from './person-name/pronunciationRows.js';
+import { legalNameErrors, legalSuffix, legalText, phoneticText, PRONOUNCED_PARTS, withPhoneticText } from './person-name/pronunciationRows.js';
 import { subfieldErrors } from './partials/subfieldErrors.js';
 import { subfieldId } from './partials/subfieldId.js';
 
@@ -83,6 +97,9 @@ export default {
 		formValues() {
 			return this.publishContainer?.values ?? {};
 		},
+		legalErrors() {
+			return legalNameErrors(this.publishContext?.errors);
+		},
 		suffix() {
 			return legalSuffix(this.formValues);
 		},
@@ -99,6 +116,7 @@ export default {
 						legal === '' && part === 'middle_name'
 							? this.__('aether-people::fieldtypes.person_name_pronunciation.no_middle_name')
 							: '',
+					legalErrors: this.legalErrors[part],
 					legalId: subfieldId(this.id, this.handle, `${part}_legal`),
 					phonetic: phoneticText(this.value, part),
 					phoneticLabel: this.__('aether-people::fieldtypes.person_name_pronunciation.phonetic', { part: partLabel }),
