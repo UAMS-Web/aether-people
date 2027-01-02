@@ -37,4 +37,17 @@ return [
         'cron' => '0 * * * *',
     ],
 
+    /*
+    | The credentials the clinical name shows: the `display_name_full_with_clinical_credentials` computed,
+    | which the provider lens header, the Find-a-Doc card and the clinical-resources filter notice print.
+    |
+    | `regulatory_credentials_only`: true keeps only the credentials whose term answers yes to both "Is this
+    |   a clinical credential?" and "Is this a regulatory designation?" (UAMS-Web/uams-statamic#344). False,
+    |   the default, shows every credential the person holds, in the order selected, so the name matches the
+    |   WordPress site until launch (UAMS-Web/aether-people#591). Switch it on after launch.
+    */
+    'clinical_name' => [
+        'regulatory_credentials_only' => false,
+    ],
+
 ];

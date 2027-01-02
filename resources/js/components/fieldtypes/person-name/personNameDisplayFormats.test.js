@@ -132,11 +132,12 @@ describe('two stored initials', () => {
 			})
 		).map((o) => o.label);
 
+		// The name with both initials stays first, where the first option is the default
 		expect(labels).toEqual([
-			'L. Vance',
-			'L. "Sam" Vance',
 			'J.L. Vance',
 			'J.L. "Sam" Vance',
+			'L. Vance',
+			'L. "Sam" Vance',
 			'J. Vance',
 			'J. "Sam" Vance',
 			'Sam Vance'

@@ -115,7 +115,7 @@ it('answers each public method as the class it delegates to does', function (str
     ]],
     'getDisplayNameFullWithPrefix' => ['getDisplayNameFullWithPrefix', ['text' => 'Dr. Jane Doe', 'phonetic_text' => 'ˈdɑktər ʤeɪn doʊ']],
     'getDisplayNameFullWithCredentials' => ['getDisplayNameFullWithCredentials', ['text' => 'Jane Doe, M.D., RN', 'phonetic_text' => 'ʤeɪn doʊ.ɛm diː.ɑr ɛn']],
-    'getDisplayNameFullWithClinicalCredentials' => ['getDisplayNameFullWithClinicalCredentials', ['text' => 'Jane Doe, M.D.', 'phonetic_text' => 'ʤeɪn doʊ.ɛm diː']],
+    'getDisplayNameFullWithClinicalCredentials' => ['getDisplayNameFullWithClinicalCredentials', ['text' => 'Jane Doe, M.D., RN', 'phonetic_text' => 'ʤeɪn doʊ.ɛm diː.ɑr ɛn']],
     'getDisplayNameShortWithPrefix' => ['getDisplayNameShortWithPrefix', ['text' => 'Dr. Doe', 'phonetic_text' => 'ˈdɑktər doʊ']],
     'getFullNameWithPrefix' => ['getFullNameWithPrefix', ['text' => 'Dr. Jane "Janie" Doe', 'phonetic_text' => 'ˈdɑktər ʤeɪn | ʤeɪni | doʊ']],
     'getFullNameWithCredentials' => ['getFullNameWithCredentials', ['text' => 'Jane "Janie" Doe, M.D., RN', 'phonetic_text' => 'ʤeɪn | ʤeɪni | doʊ.ɛm diː.ɑr ɛn']],

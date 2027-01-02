@@ -13,15 +13,21 @@ use UAMSWeb\Aether\People\ComputedFields\ProviderPeople\ProviderPeoplePersonName
 covers(ProviderPeoplePersonNameComputedValues::class, PersonNameBaseComputeds::class, PersonNamePrefixAndCredentialComputeds::class);
 
 /**
- * `display_name_full_with_clinical_credentials` keeps only the credentials whose
- * term answers yes to both "Is this a clinical credential?" and "Is this a
- * regulatory designation?" (UAMS-Web/uams-statamic#344), while
- * `display_name_full_with_credentials` keeps every selected credential.
+ * `display_name_full_with_clinical_credentials` keeps every selected credential by default
+ * (UAMS-Web/aether-people#591). With `aether-people.clinical_name.regulatory_credentials_only`
+ * on, it keeps only the credentials whose term answers yes to both "Is this a clinical
+ * credential?" and "Is this a regulatory designation?" (UAMS-Web/uams-statamic#344), and
+ * every case below except the ones that name the default runs with it on.
  *
  * Terms are served by a mocked `Term::find`, so no content/ or Stache is read.
  *
  * @command vendor/bin/pest tests/Integration/ComputedFields/DisplayNameWithClinicalCredentialsTest.php
  */
+
+// Run the regulatory rule on, except where a case turns it off
+beforeEach(function (): void {
+    config(['aether-people.clinical_name.regulatory_credentials_only' => true]);
+});
 
 /**
  * A mocked credentials term: `title` for the name text, `get()` for its fields.
@@ -249,4 +255,50 @@ it('leaves a missing credential out of the pronunciation of the credentials', fu
     $segments = new ReflectionMethod($computeds, 'credentialAbbreviationPhoneticSegments');
 
     expect($segments->invoke($computeds, ['gone', 'md']))->toBe(['ɛmˈdi']);
+});
+
+it('shows every credential in the clinical name by default, in the selected order', function (): void {
+    config(['aether-people.clinical_name.regulatory_credentials_only' => false]);
+    clinicalNameServeTerms(clinicalNameTerms());
+    $names = new ProviderPeoplePersonNameComputedValues;
+    $person = clinicalNamePerson(['ma', 'md', 'phd_nonclinical', 'stale', 'missing', 'rn']);
+
+    $clinical = $names->getDisplayNameFullWithClinicalCredentials($person);
+
+    expect($clinical['text'])->toBe('Jane Doe, MA (medical assistant), M.D., Ph.D. (Non-Clinical), Stale, RN')
+        ->and($clinical['text'])->toBe($names->getDisplayNameFullWithCredentials($person)['text'])
+        ->and($clinical['phonetic_text'])->toContain('ɛm eɪ')
+        ->and($clinical['phonetic_text'])->toContain('ɛs tiː');
+});
+
+it('shows every credential when the setting is not set at all', function (): void {
+    config(['aether-people.clinical_name' => null]);
+    clinicalNameServeTerms(clinicalNameTerms());
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithClinicalCredentials(clinicalNamePerson(['ma', 'md']))['text'])->toBe('Jane Doe, MA (medical assistant), M.D.');
+});
+
+it('limits the clinical name only for a setting that is exactly true', function (mixed $value): void {
+    config(['aether-people.clinical_name.regulatory_credentials_only' => $value]);
+    clinicalNameServeTerms(clinicalNameTerms());
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithClinicalCredentials(clinicalNamePerson(['ma', 'md']))['text'])->toBe('Jane Doe, MA (medical assistant), M.D.');
+})->with([
+    'the string true' => ['true'],
+    'one' => [1],
+]);
+
+it('reads the text of an abbreviation stored as a text and pronunciation pair', function (): void {
+    $regulatory = ['clinical_query' => true, 'clinical_statutory_credential_query' => true];
+    clinicalNameServeTerms([
+        'phd_clinical' => clinicalNameTerm('Ph.D. (Clinical [Psychologists, et al.])', [...$regulatory, 'abbreviation' => ['text' => ' Ph.D. ', 'phonetic_text' => 'piː eɪʧ diː']]),
+        'blank_pair' => clinicalNameTerm('Titled Pair', ['abbreviation' => ['text' => '  ', 'phonetic_text' => 'x']]),
+    ]);
+    $names = new ProviderPeoplePersonNameComputedValues;
+
+    expect($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['phd_clinical']))['text'])->toBe('Jane Doe, Ph.D.')
+        ->and($names->getDisplayNameFullWithClinicalCredentials(clinicalNamePerson(['phd_clinical']))['text'])->toBe('Jane Doe, Ph.D.')
+        ->and($names->getDisplayNameFullWithCredentials(clinicalNamePerson(['blank_pair']))['text'])->toBe('Jane Doe, Titled Pair');
 });

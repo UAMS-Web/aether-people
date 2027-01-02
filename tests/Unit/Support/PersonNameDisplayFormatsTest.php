@@ -991,11 +991,13 @@ function displayFormatLabelsByKey(string $first, string $middle, string $nicknam
 it('keeps the higher-ranked pattern when two patterns render the same label', function (): void {
     // A first name that is already an initial makes the full-first patterns render the same
     // labels as the first-initial ones, so the pattern rank decides which key is kept
+    // The kept row takes the place of the one it replaces, so the first option, which is the default, prints
+    // the first initial with the middle name written out, as the WordPress site does (UAMS-Web/aether-people#591)
     expect(displayFormatLabelsByKey('J.', 'Earl', 'J'))->toBe([
-        'full_first_middle_initial@ns' => 'J. E. Hoover',
-        'full_first_middle_initial_nickname@ns' => 'J. E. "J" Hoover',
         'first_initial_full_middle@ns' => 'J. Earl Hoover',
         'first_initial_full_middle_nickname@ns' => 'J. Earl "J" Hoover',
+        'full_first_middle_initial@ns' => 'J. E. Hoover',
+        'full_first_middle_initial_nickname@ns' => 'J. E. "J" Hoover',
         'middle_only@ns' => 'Earl Hoover',
         'middle_only_nickname@ns' => 'Earl "J" Hoover',
         'first_initial_middle_initial@ns' => 'J.E. Hoover',
@@ -1007,11 +1009,12 @@ it('keeps the higher-ranked pattern when two patterns render the same label', fu
 
     // A middle name equal to the first name makes the middle-only patterns collide with the
     // full-first-only ones, and the middle-only patterns are ranked higher
+    // The two initials stay first, where the first option is the default, rather than the middle initial alone
     expect(displayFormatLabelsByKey('J.', 'J.', 'J'))->toBe([
-        'middle_only@ns' => 'J. Hoover',
-        'middle_only_nickname@ns' => 'J. "J" Hoover',
         'first_initial_middle_initial@ns' => 'J.J. Hoover',
         'first_initial_middle_initial_nickname@ns' => 'J.J. "J" Hoover',
+        'middle_only@ns' => 'J. Hoover',
+        'middle_only_nickname@ns' => 'J. "J" Hoover',
         'nickname_only@ns' => 'J Hoover',
     ]);
 });
@@ -1133,10 +1136,10 @@ it('runs two stored initials together in every format that prints both', functio
     ]));
 
     expect(array_column($options, 'label', 'key'))->toBe([
-        'middle_only@ns' => 'L. Vance',
-        'middle_only_nickname@ns' => 'L. "Sam" Vance',
         'first_initial_middle_initial@ns' => 'J.L. Vance',
         'first_initial_middle_initial_nickname@ns' => 'J.L. "Sam" Vance',
+        'middle_only@ns' => 'L. Vance',
+        'middle_only_nickname@ns' => 'L. "Sam" Vance',
         'full_first_only@ns' => 'J. Vance',
         'full_first_only_nickname@ns' => 'J. "Sam" Vance',
         'nickname_only@ns' => 'Sam Vance',
