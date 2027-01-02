@@ -19,7 +19,7 @@ covers(ScanDashboardLists::class, DashboardScans::class, ServiceProvider::class)
  * The scan behind the two people dashboard widgets (UAMS-Web/aether-people#543): the command that makes the saved
  * results, and the schedule that runs it. The widgets' own tests cover what they show.
  *
- * @command  vendor/bin/pest tests/Integration/Boot/sTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/ScanDashboardListsTest.php
  */
 
 /**

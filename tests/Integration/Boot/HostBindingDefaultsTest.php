@@ -15,7 +15,7 @@ covers(ServiceProvider::class, UnboundPublicationCitations::class, MissingHostBi
  * The add-on reads one host-bound contract for its own features. A host that does not bind it still boots,
  * and the missing contract is refused by name at first use (UAMS-Web/aether-people#144).
  *
- * @command  vendor/bin/pest tests/Integration/Boot/sTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/HostBindingDefaultsTest.php
  */
 
 /**

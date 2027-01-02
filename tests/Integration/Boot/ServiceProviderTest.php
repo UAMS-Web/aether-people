@@ -22,7 +22,7 @@ covers(ServiceProvider::class);
 /**
  * The add-on boots inside a minimal Statamic.
  *
- * @command  vendor/bin/pest tests/Integration/Boot/rTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/ServiceProviderTest.php
  */
 it('is discovered by Statamic as an add-on', function (): void {
     // Expect the add-on among those Statamic booted
