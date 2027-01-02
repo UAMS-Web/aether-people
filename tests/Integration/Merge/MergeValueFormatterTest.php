@@ -182,12 +182,22 @@ it('shows a name as the whole name and its parts by label', function (): void {
 
 it('shows each name part that has a pronunciation under its label and leaves the others out', function (): void {
     $fields = mvfFields(
-        ['name_pronunciation' => ['first_name' => 'ˈæ.nə', 'middle_name' => '', 'last_name' => 'ɪɡˈzæmpəl']],
+        ['name_pronunciation' => ['first_name' => 'ˈæ.nə', 'middle_name' => ' ɪɡˈzæmpəl ', 'last_name' => 'ɪɡˈzæmpəl']],
         ['name_pronunciation' => ['first_name' => '', 'middle_name' => '', 'last_name' => '']],
     );
 
-    expect(mvfShown($fields, 'name_pronunciation', 0))->toBe('First Name (Phonetic Text): ˈæ.nə | Last Name (Phonetic Text): ɪɡˈzæmpəl')
+    expect(mvfShown($fields, 'name_pronunciation', 0))->toBe('First Name (Phonetic Text): ˈæ.nə | Middle Name (Phonetic Text): ɪɡˈzæmpəl | Last Name (Phonetic Text): ɪɡˈzæmpəl')
         ->and(mvfShown($fields, 'name_pronunciation', 1))->toBe('');
+});
+
+it('leaves out a name part whose stored pronunciation is not text', function (): void {
+    $fields = mvfFields(
+        ['name_pronunciation' => ['first_name' => 'ˈæ.nə', 'middle_name' => null, 'last_name' => ['text' => 'ɪɡˈzæmpəl']]],
+        ['name_pronunciation' => ['first_name' => 'ˈæ.nə']],
+    );
+
+    expect(mvfShown($fields, 'name_pronunciation', 0))->toBe('First Name (Phonetic Text): ˈæ.nə')
+        ->and(mvfShown($fields, 'name_pronunciation', 1))->toBe('First Name (Phonetic Text): ˈæ.nə');
 });
 
 it('says the values differ only in how they are stored when they read the same', function (): void {

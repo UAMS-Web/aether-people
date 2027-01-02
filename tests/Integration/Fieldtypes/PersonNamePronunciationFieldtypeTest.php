@@ -91,3 +91,11 @@ it('names the part a message belongs to, and has no rules or names outside a fie
         ->and(new PersonNamePronunciation()->extraRules())->toBe([])
         ->and(new PersonNamePronunciation()->extraValidationAttributes())->toBe([]);
 });
+
+it('keys the rules by the part alone when the field has no handle', function (): void {
+    $field = new Field(null, ['type' => 'person_name_pronunciation']);
+    $fieldtype = mustBe(PersonNamePronunciation::class, $field->fieldtype(), 'person_name_pronunciation fieldtype');
+    $fieldtype->setField($field);
+
+    expect(array_keys($fieldtype->extraRules()))->toBe(['.first_name', '.middle_name', '.last_name']);
+});
