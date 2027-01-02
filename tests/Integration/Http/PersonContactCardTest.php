@@ -318,3 +318,20 @@ it('skips unsupported objects in augmented role rows', function (): void {
     $this->get('/people/contact-cards/people-example.vcf')->assertOk()
         ->assertSee('TITLE:Project Lead')->assertDontSee('Unsupported role');
 });
+
+it('splits the name into its parts when a lone initial prints with its period', function (string $middle, string $displayed): void {
+    Collection::computed('people', 'display_name_full', fn (): array => ['text' => $displayed]);
+    Collection::computed('people', 'display_name_full_with_credentials', fn (): array => ['text' => $displayed]);
+    contactCardEntry([
+        'person_name' => [
+            'first_name' => ['text' => 'Alex'],
+            'middle_name' => ['text' => $middle],
+            'last_name' => ['text' => 'Rivera'],
+        ],
+    ]);
+
+    $this->get('/people/contact-cards/people-example.vcf')->assertOk()->assertSee('N:Rivera;Alex;'.$middle.';;', false);
+})->with([
+    'a middle initial' => ['L', 'Alex L. Rivera'],
+    'a middle initial with its period' => ['L.', 'Alex L. Rivera'],
+]);
