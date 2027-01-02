@@ -133,8 +133,9 @@ class PersonNameBaseComputeds
      * A part's pronunciation is kept in `name_pronunciation` beside
      * `person_name` (UAMS-Web/uams-statamic-archive#3186), so a template that pronounces one part reads it
      * from here rather than from `person_name` itself. Each part is passed on
-     * as stored, so the pronounced output is the one the template produced
-     * when the pronunciation was kept inside `person_name`.
+     * as stored, except that a part that is one letter, or several single
+     * letters, prints each letter with its period (`L` as `L.`), as the display
+     * names do. The Person structured data reads the text from here.
      *
      * @param  Entry  $entry  The providers or people entry to process
      * @return array<string, mixed> The `first_name`, `middle_name` and
@@ -147,13 +148,17 @@ class PersonNameBaseComputeds
         // Join the legal name with the pronunciation kept beside it
         $personName = PersonNameComposite::fromEntry($entry) ?? [];
 
-        // Collect each pronounced part as stored
+        // Collect each pronounced part, printing a part that is a lone initial with its period
         $pairs = [];
 
         foreach (PersonNameComposite::PRONOUNCED_PARTS as $part) {
-            $pairs[$part] = \is_array($personName[$part] ?? null)
-                ? $personName[$part]
-                : null;
+            $pair = $personName[$part] ?? null;
+
+            if (\is_array($pair) && \is_string($pair['text'] ?? null)) {
+                $pair['text'] = PersonNameDisplayFormats::displayPart($pair['text']);
+            }
+
+            $pairs[$part] = \is_array($pair) ? $pair : null;
         }
 
         return $pairs;

@@ -86,7 +86,11 @@ final class PersonContactCard
 
         // Some display formats hide or replace legal names. Export only the displayed form.
         [$given, $middle, $family] = $parts;
-        $structured = $name === implode(' ', array_filter($parts, static fn (string $part): bool => $part !== ''))
+        $legalOrder = PersonNameDisplayFormats::joinParts(
+            PersonNameDisplayFormats::firstAndMiddle($given, $middle),
+            PersonNameDisplayFormats::displayPart($family)
+        );
+        $structured = $name === $legalOrder
             ? [$family, $given, $middle, '', $suffix]
             : [$name, '', '', '', $suffix];
 
