@@ -1,4 +1,12 @@
-Every setting the add-on reads. The provider merges five config files under their own keys, so a host overrides a value in its own `config/` directory or through the environment variable named below. The sixth file, `config/aether-people.php`, is the add-on's own settings file: it holds no settings, and `php artisan vendor:publish --tag=aether-people-config` copies that empty file to the host.
+Every setting the add-on reads. The provider merges five config files under their own keys, so a host overrides a value in its own `config/` directory or through the environment variable named below. The sixth file, `config/aether-people.php`, is the add-on's own settings file, described under [aether-people](#aether-people) below, and `php artisan vendor:publish --tag=aether-people-config` copies it to the host.
+
+## aether-people
+
+| Key | Values | Default | Effect |
+| --- | --- | --- | --- |
+| `aether-people.clinical_name.regulatory_credentials_only` | `true` or `false` | `false` | Which credentials the clinical name (`display_name_full_with_clinical_credentials`, printed by the provider lens header, the Find a Doc card and the clinical resources filter notice) shows. `false` shows every credential the person holds, in the order selected, so the name matches the WordPress site until launch. `true` keeps only the credentials whose term answers yes to both "Is this a clinical credential?" and "Is this a regulatory designation?". Switch it on after launch. Only a value of exactly `true` turns it on. |
+| `aether-people.dashboard_scans.schedule` | `true` or `false` | `true` | Whether the add-on schedules `people:scan-dashboard-lists`. See [Control Panel tools](Control-Panel-tools.md). |
+| `aether-people.dashboard_scans.cron` | a cron expression | `0 * * * *` | When the scheduled command runs. |
 
 ## people
 

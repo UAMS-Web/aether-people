@@ -516,10 +516,17 @@ final class PersonNameDisplayFormats
             $label = $c['label'];
             $prev = $byLabel[$label] ?? null;
 
-            if (
-                $prev === null
-                || $c['rank'] > $prev['rank']
-            ) {
+            if ($prev === null) {
+                $byLabel[$label] = $c;
+
+                continue;
+            }
+
+            // A higher rank replaces the row, and takes the place of the row it replaces, so the
+            // first option stays first when a first initial makes two patterns print the same text
+            // (UAMS-Web/aether-people#591)
+            if ($c['rank'] > $prev['rank']) {
+                $c['seq'] = $prev['seq'];
                 $byLabel[$label] = $c;
             }
         }

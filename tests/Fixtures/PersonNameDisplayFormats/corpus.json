@@ -168,6 +168,43 @@
             }
         },
         {
+            "label": "first name is an initial and the middle name is written out",
+            "include_nickname": true,
+            "value": {
+                "first_name": {
+                    "text": "G."
+                },
+                "last_name": {
+                    "text": "Frazier"
+                },
+                "no_middle_name": false,
+                "no_nickname": true,
+                "no_generational_suffix": true,
+                "middle_name": {
+                    "text": "Thomas"
+                }
+            }
+        },
+        {
+            "label": "first name is an initial, middle name written out, with a suffix",
+            "include_nickname": true,
+            "value": {
+                "first_name": {
+                    "text": "G."
+                },
+                "last_name": {
+                    "text": "Frazier"
+                },
+                "no_middle_name": false,
+                "no_nickname": true,
+                "no_generational_suffix": false,
+                "middle_name": {
+                    "text": "Thomas"
+                },
+                "generational_suffix": "Jr."
+            }
+        },
+        {
             "label": "nickname repeats the first name",
             "include_nickname": true,
             "value": {
