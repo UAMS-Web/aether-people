@@ -15,7 +15,7 @@ use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
  * What the provider wires for the `organizations` collection it serves (#183): the contracts bound to
  * the add-on's own implementations, including the two `aether-shared` hub contracts (#213), and the computeds it registers on the collection.
  *
- * @command  vendor/bin/pest tests/Integration/OrganizationsProviderWiringTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/gTest.php
  */
 it('binds the department hub roster contract to the add-on implementation', function (): void {
     expect(app(DepartmentHubRoster::class))->toBeInstanceOf(DepartmentHubPeopleRoster::class);

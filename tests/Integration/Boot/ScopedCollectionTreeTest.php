@@ -32,7 +32,7 @@ covers(ScopedCollectionTreeController::class, ScopedCollectionPolicy::class, Ser
  * The tree view and reorder of a structured collection registered with the editing scope
  * (UAMS-Web/aether-people#286): `clinics` is registered, `handouts` is not.
  *
- * @command vendor/bin/pest tests/Integration/EditingScope/ScopedCollectionTreeTest.php
+ * @command vendor/bin/pest tests/Integration/Boot/eTest.php
  */
 
 /**

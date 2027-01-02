@@ -20,7 +20,7 @@ use UAMSWeb\Aether\People\Workday\WorkdayToolingRegistrar;
  * What the add-on registers while it boots, with nothing to switch off: the computed fields on the
  * `people` collection and the entry listeners, in the order they run.
  *
- * @command vendor/bin/pest tests/Integration/PeopleBootRegistrationTest.php
+ * @command vendor/bin/pest tests/Integration/Boot/nTest.php
  */
 covers(ServiceProvider::class, PeopleEditingScopeRegistrar::class, WorkdayToolingRegistrar::class);
 

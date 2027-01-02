@@ -18,7 +18,7 @@ use UAMSWeb\Aether\People\Fieldtypes\TextPhoneticPair;
  * Each entry keeps the display, icon and group it had in the host's own fieldsets, so the picker lists the
  * same entries once the host stops declaring them.
  *
- * @command  vendor/bin/pest tests/Integration/PageBuilderRegistrationTest.php
+ * @command  vendor/bin/pest tests/Integration/Boot/nTest.php
  */
 it('registers the people blocks and the people set with the page builder', function (): void {
     $registry = app(BlockRegistry::class);
