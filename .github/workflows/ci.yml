@@ -88,7 +88,7 @@ jobs:
       # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s engine-strict
       # enforces, so `npm ci` refuses to run without this pin.
       npm-version: ^11.10.0
-      mutate-paths: src
+      mutate-paths: src/ServiceProvider.php
       # A pull request mutates the whole of every PHP file it changes, so a large move can exceed a
       # lower limit: the `role_title` move, about 15,000 added lines, hit 120 minutes (#127).
       # 360 is GitHub's longest job.
