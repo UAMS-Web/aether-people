@@ -13,6 +13,7 @@
 		{{ /partial:page_builder/components/card_body }}
 		{{ if item_date || (item_start_date && item_end_date) }}
 			{{ partial:page_builder/components/card_footer }}
+				<dt class="sr-only">{{ item_date ? 'Date' : 'Dates' }}</dt>
 				<dd class="small">
 					{{ if item_date }}
 						{{ item_date_prepend ? ( ( item_date_prepend | trim ) + ' ' ) : '' }}<time datetime="{{ item_date | format('c') }}">{{ item_date | ap_style_date }}</time>
