@@ -290,13 +290,8 @@ final class PersonNameDisplayFormats
 
         $candidates = [];
 
-        // Only the order of the seq values matters
-        // @pest-mutate-ignore: DecrementInteger, IncrementInteger
-        $seq = 0;
-
         $addGroup = static function (bool $withSuffix) use (
             &$candidates,
-            &$seq,
             $first,
             $middle,
             $last,
@@ -318,7 +313,6 @@ final class PersonNameDisplayFormats
                 ?string $label
             ) use (
                 &$candidates,
-                &$seq,
                 $group,
                 $withSuffix
             ): void {
@@ -338,7 +332,6 @@ final class PersonNameDisplayFormats
                     'label' => $label,
                     'group' => $group,
                     'rank' => $rank,
-                    'seq' => $seq++,
                 ];
             };
 
@@ -510,8 +503,7 @@ final class PersonNameDisplayFormats
 
         $byLabel = [];
 
-        // Candidates arrive in ascending seq order, so on an equal rank the row
-        // already kept has the lower seq and stays: no seq tie-break is needed
+        // Candidates arrive in display order, so on an equal rank the row already kept stays
         foreach ($candidates as $c) {
             $label = $c['label'];
             $prev = $byLabel[$label] ?? null;
@@ -522,19 +514,16 @@ final class PersonNameDisplayFormats
                 continue;
             }
 
-            // A higher rank replaces the row, and takes the place of the row it replaces, so the
-            // first option stays first when a first initial makes two patterns print the same text
-            // (UAMS-Web/aether-people#591)
+            // A higher rank replaces the row in place, so the first option stays first when a first
+            // initial makes two patterns print the same text (UAMS-Web/aether-people#591)
             if ($c['rank'] > $prev['rank']) {
-                $c['seq'] = $prev['seq'];
                 $byLabel[$label] = $c;
             }
         }
 
         unset($candidates, $c, $label, $prev);
 
-        // A row keeps the place of the first candidate with its label, and a replacement keeps that
-        // row's seq, so the rows are already in seq order
+        // A label keeps the place of its first candidate, which is the display order
         $out = [];
 
         foreach ($byLabel as $row) {
