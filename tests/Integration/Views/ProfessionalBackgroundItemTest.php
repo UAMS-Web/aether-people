@@ -77,3 +77,35 @@ it('gives a card without a date no date term', function (): void {
 
     expect($html)->not->toContain('sr-only');
 });
+
+it('prints neither the term nor a date when the date is empty or only half a range is given', function (array $data): void {
+    $html = professionalBackgroundCard($data);
+
+    expect($html)->not->toContain('sr-only')
+        ->and($html)->not->toContain('<time')
+        ->and($html)->not->toContain('<dd class="small">');
+})->with([
+    'a null date' => [['item_date' => null]],
+    'an empty date' => [['item_date' => '']],
+    'a null date with a prepend' => [['item_date' => null, 'item_date_prepend' => 'Completed']],
+    'a start date only' => [['item_start_date' => '2018-06-01']],
+    'an end date only' => [['item_end_date' => '2020-06-01']],
+    'a start date and an empty end date' => [['item_start_date' => '2018-06-01', 'item_end_date' => '']],
+    'an empty date beside a start date only' => [['item_date' => '', 'item_start_date' => '2018-06-01']],
+]);
+
+it('names a card that has both a date and a range "Date" and prints the date once', function (): void {
+    $html = professionalBackgroundCard(['item_date' => '2020-06-01', 'item_start_date' => '2018-06-01', 'item_end_date' => '2019-06-01']);
+
+    expect(substr_count($html, 'sr-only'))->toBe(1)
+        ->and($html)->toContain('<dt class="sr-only">Date</dt>');
+});
+
+it('prints the term once for each card that has a date and none for the card between', function (): void {
+    $html = professionalBackgroundCard(['item_date' => '2020-06-01'])
+        .professionalBackgroundCard([])
+        .professionalBackgroundCard(['item_date' => '2021-06-01']);
+
+    expect(substr_count($html, 'sr-only'))->toBe(2)
+        ->and(substr_count($html, '<time'))->toBe(2);
+});
