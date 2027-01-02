@@ -64,9 +64,19 @@ it('declares none of the clinical computed fields in the computed person fieldse
         ->and(array_filter($handles, fn (mixed $handle): bool => in_array($handle, ['brand_organizations', 'regions', 'asp_filter', 'clinical_provider_profile_eligible_query', 'clinical_provider_entry'], true)))->toBe([]);
 });
 
-it('does not mark the nickname as required, since a person may have none (UAMS-Web/aether-people#500)', function (): void {
-    $field = app(FieldRepository::class)->find('aether-people::uamsweb_common_people_name.nickname');
+it('keeps the nickname, pronunciation and display format inside the name field, and the nickname optional (UAMS-Web/aether-people#500, UAMS-Web/aether-people#601)', function (): void {
+    $field = app(FieldRepository::class)->find('aether-people::uamsweb_common_people_name.person_name');
+    $config = $field?->config() ?? [];
 
-    expect($field?->config()['require_text'] ?? null)->toBeFalse()
-        ->and($field?->isRequired())->toBeFalse();
+    // Each switch is left at its default of on, and none is set off
+    foreach (['include_nickname', 'include_phonetic', 'include_display_format'] as $switch) {
+        expect($config[$switch] ?? true)->toBeTrue();
+    }
+
+    expect($config['require_text'] ?? null)->toBeNull()
+        ->and($config['require_nickname'] ?? null)->toBeFalse();
+
+    foreach (['nickname', 'name_pronunciation', 'name_display_format'] as $handle) {
+        expect(app(FieldRepository::class)->find('aether-people::uamsweb_common_people_name.'.$handle))->toBeNull();
+    }
 });

@@ -212,3 +212,63 @@ it('drops a blank display format when splitting', function (): void {
 
     expect(PersonNameComposite::split($name)['name_display_format'])->toBeNull();
 });
+
+it('folds the three separate fields into the name and removes them', function (): void {
+    $split = PersonNameComposite::split(compositeWholeName());
+    $stored = ['title' => 'Leonard McCoy', ...$split];
+
+    $folded = PersonNameComposite::fold($stored);
+
+    expect($folded)->not->toBeNull()
+        ->and(array_keys($folded ?? []))->toBe(['title', 'person_name'])
+        ->and(PersonNameDisplayFormats::normalizeValue($folded['person_name'] ?? null))
+        ->toBe(PersonNameDisplayFormats::normalizeValue(compositeWholeName()));
+});
+
+it('folds to the same name every reader joined before the move', function (): void {
+    $stored = PersonNameComposite::split(compositeWholeName());
+    $folded = PersonNameComposite::fold($stored);
+
+    expect(PersonNameComposite::fromData(['person_name' => $folded['person_name'] ?? null]))
+        ->toBe(PersonNameComposite::fromData($stored));
+});
+
+it('has nothing to fold for a person holding none of the three fields', function (): void {
+    expect(PersonNameComposite::fold(['title' => 'Nobody', 'person_name' => compositeWholeName()]))->toBeNull();
+});
+
+it('folds a person holding only one of the three fields', function (): void {
+    $name = PersonNameComposite::split(compositeWholeName())['person_name'];
+
+    $folded = PersonNameComposite::fold(['person_name' => $name, 'name_display_format' => 'full_first_only@ns']);
+
+    expect($folded)->not->toBeNull()
+        ->and($folded['person_name']['display_format'] ?? null)->toBe('full_first_only@ns')
+        ->and($folded)->not->toHaveKey('name_display_format');
+});
+
+it('skips a separate field stored as null, as the reader does, and still removes it', function (): void {
+    $name = compositeWholeName();
+
+    $folded = PersonNameComposite::fold(['person_name' => $name, 'nickname' => null]);
+
+    expect($folded)->not->toBeNull()
+        ->and($folded['person_name']['nickname'] ?? null)->toBe($name['nickname'])
+        ->and($folded)->not->toHaveKey('nickname');
+});
+
+it('cannot fold into a person with no name, and leaves the fields where they are', function (): void {
+    expect(PersonNameComposite::fold(['nickname' => ['text' => 'Bones']]))->toBeNull()
+        ->and(PersonNameComposite::fold(['person_name' => null, 'nickname' => ['text' => 'Bones']]))->toBeNull();
+});
+
+it('returns null when folded a second time', function (): void {
+    $folded = PersonNameComposite::fold(PersonNameComposite::split(compositeWholeName()));
+
+    expect($folded)->not->toBeNull()
+        ->and(PersonNameComposite::fold($folded ?? []))->toBeNull();
+});
+
+it('lists the three separate fields', function (): void {
+    expect(PersonNameComposite::siblingHandles())->toBe(['nickname', 'name_pronunciation', 'name_display_format']);
+});

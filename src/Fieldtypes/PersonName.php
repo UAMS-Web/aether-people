@@ -117,6 +117,14 @@ class PersonName extends Fieldtype
                         ),
                         'default' => true,
                     ],
+                    'require_nickname' => [
+                        'type' => 'toggle',
+                        'display' => __('Require a nickname or "no nickname"'),
+                        'instructions' => __(
+                            'When enabled, a required name needs a nickname unless "no nickname" is ticked. When disabled, a person may have no nickname without ticking it.'
+                        ),
+                        'default' => true,
+                    ],
                     'include_phonetic' => [
                         'type' => 'toggle',
                         'display' => __('Include phonetic text'),
@@ -327,6 +335,11 @@ class PersonName extends Fieldtype
         // Each flag is read only as a condition, where a truthy value acts as true with or without the cast.
         // @pest-mutate-ignore: RemoveBooleanCast
         $includeNickname = (bool) ($config['include_nickname'] ?? true);
+        // A blueprint switches this off when a person may have no nickname without saying so
+        // (UAMS-Web/aether-people#601); each flag is read only as a condition, where a truthy value acts as true.
+        // owner: @joshdaugherty, review: 2027-01-30
+        // @pest-mutate-ignore: RemoveBooleanCast
+        $requireNickname = (bool) ($config['require_nickname'] ?? true);
         $mustText = $required || $requireText;
 
         $dot = static fn (string $path): string => $prefix.'.'.$path;
@@ -378,7 +391,7 @@ class PersonName extends Fieldtype
             $rules[$dot('no_nickname')] = ['boolean'];
             $rules[$dot('nickname')] = ['array'];
             $rules[$dot('nickname.text')] = $this->mergeTextRules(
-                $mustText,
+                $mustText && $requireNickname,
                 false,
                 'required_if:'.$thisDot('no_nickname').',false'
             );

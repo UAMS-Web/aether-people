@@ -12,13 +12,13 @@ use Statamic\Entries\Entry;
  * back into the single `person_name` value the name helpers read (UAMS-Web/uams-statamic-archive#3186,
  * decided on UAMS-Web/uams-statamic-archive#3130).
  *
- * Workday owns the legal name parts, which stay in `person_name`. The nickname,
- * the pronunciation of each legal part and the preferred display format live in
- * their own fields, which the Workday sync never writes. Every consumer that
- * reads a person's name reads it through `fromData()`, so it sees the same shape
- * it read before the split: a sibling field that holds a value wins, and one
- * that holds none leaves the `person_name` value as stored. An empty nickname reads as
- * no nickname. `split()` is the reverse, used once to move stored names apart.
+ * The nickname, the pronunciation of each legal part and the preferred display
+ * format are part of `person_name` again (UAMS-Web/aether-people#601), and
+ * `fold()` moves what the separate fields still hold into it. Until the content and
+ * the importer have moved, a person can still hold them in their own fields, so every
+ * consumer that reads a person's name reads it through `fromData()`: a sibling field that
+ * holds a value wins, and one that holds none leaves the `person_name` value as stored. An
+ * empty nickname reads as no nickname. `split()` is the reverse of the earlier move.
  */
 final class PersonNameComposite
 {
@@ -144,6 +144,57 @@ final class PersonNameComposite
         }
 
         return $joined;
+    }
+
+    /**
+     * The handles of the fields that keep a refinement beside `person_name`, which the move folds in.
+     *
+     * @return list<string>
+     */
+    public static function siblingHandles(): array
+    {
+        return [self::NICKNAME, self::PRONUNCIATION, self::DISPLAY_FORMAT];
+    }
+
+    /**
+     * An entry's stored data with the nickname, pronunciation and display format folded into `person_name`
+     * and the three fields removed, or null when there is nothing to move: the entry holds none of the
+     * three, or it holds no `person_name` to fold them into.
+     *
+     * The folded name is the one every reader already joins with `fromData()`, so the name printed does not
+     * change. A field stored as null is skipped, as `fromEntry()` skips it. Run on its own result it
+     * returns null, so a move can be repeated.
+     *
+     * @param  array<array-key, mixed>  $data  The entry's data as stored
+     * @return array<array-key, mixed>|null
+     */
+    public static function fold(array $data): ?array
+    {
+        $siblings = [];
+
+        foreach (self::siblingHandles() as $handle) {
+            if (\array_key_exists($handle, $data)) {
+                $siblings[] = $handle;
+            }
+        }
+
+        if ($siblings === []) {
+            return null;
+        }
+
+        $joined = self::fromData(array_filter($data, static fn (mixed $value): bool => $value !== null));
+
+        if ($joined === null) {
+            return null;
+        }
+
+        foreach ($siblings as $handle) {
+            unset($data[$handle]);
+        }
+
+        $data[self::PERSON_NAME] = $joined;
+
+        return $data;
     }
 
     /**

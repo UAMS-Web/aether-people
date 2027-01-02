@@ -80,9 +80,9 @@ class ProviderPeoplePersonNameComputedValues
     /**
      * `legal_name_pairs` computed: each legal name part with its pronunciation.
      *
-     * A part's pronunciation is kept in `name_pronunciation` beside
-     * `person_name` (UAMS-Web/uams-statamic-archive#3186), so a template that pronounces one part reads it
-     * from here rather than from `person_name` itself. Each part is passed on
+     * A part's pronunciation is kept in `person_name` (UAMS-Web/aether-people#601), or in
+     * `name_pronunciation` beside it until a person has been moved, so a template that pronounces one
+     * part reads it from here. Each part is passed on
      * as stored, except that a part that is one letter, or several single
      * letters, prints each letter with its period (`L` as `L.`), as the display
      * names do. The Person structured data reads the text from here.
