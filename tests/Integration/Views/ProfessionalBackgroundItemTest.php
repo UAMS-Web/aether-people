@@ -79,7 +79,7 @@ it('gives a card without a date no date term', function (): void {
 });
 
 it('prints neither the term nor a date when the date is empty or only half a range is given', function (array $data): void {
-    $html = professionalBackgroundCard($data);
+    $html = professionalBackgroundCard(array_combine(array_map('strval', array_keys($data)), $data));
 
     expect($html)->not->toContain('sr-only')
         ->and($html)->not->toContain('<time')
